@@ -32,7 +32,7 @@ export default async function HomePage({
 
   return (
     <>
-      <HomeClient />
+      <HomeClient key={locale} />
 
       <section className="py-12 md:py-20">
         <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
