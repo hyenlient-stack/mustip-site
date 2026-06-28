@@ -39,16 +39,22 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [langOpen, setLangOpen] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
+  const langRefDesktop = useRef<HTMLDivElement>(null);
+  const langRefMobile  = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inDesktop = langRefDesktop.current?.contains(target) ?? false;
+      const inMobile  = langRefMobile.current?.contains(target)  ?? false;
+      if (!inDesktop && !inMobile) {
         setLangOpen(false);
       }
     }
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
+    // click (not mousedown) so the option's onClick fires first —
+    // no race condition where the dropdown is removed before the click lands
+    document.addEventListener("click", onClickOutside);
+    return () => document.removeEventListener("click", onClickOutside);
   }, []);
 
   useEffect(() => {
@@ -159,7 +165,7 @@ export function Header() {
 
             {/* Language Dropdown */}
             <div
-              ref={langRef}
+              ref={langRefDesktop}
               className={clsx("relative", isPending && "opacity-50 pointer-events-none")}
             >
               <button
@@ -213,7 +219,7 @@ export function Header() {
           <div className="flex items-center gap-2 md:hidden">
             {/* Mobile Language Dropdown */}
             <div
-              ref={langRef}
+              ref={langRefMobile}
               className={clsx("relative", isPending && "opacity-50 pointer-events-none")}
             >
               <button
