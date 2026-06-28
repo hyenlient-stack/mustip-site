@@ -95,16 +95,14 @@ export function Header() {
         <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 md:gap-3">
             <Image src="/logo-header.png" alt={tc("logoAlt")} width={100} height={60} priority className="h-8 w-auto md:h-auto" />
-            {locale === "ko" && (
-              <span
-                className={clsx(
-                  "hidden xl:inline text-base xl:text-xl font-semibold whitespace-nowrap transition-colors",
-                  solidHeader ? "text-slate-900" : "text-white"
-                )}
-              >
-                {tc("firmName")}
-              </span>
-            )}
+            <span
+              className={clsx(
+                "hidden xl:inline text-base xl:text-xl font-semibold whitespace-nowrap transition-colors",
+                solidHeader ? "text-slate-900" : "text-white"
+              )}
+            >
+              {tc("firmName")}
+            </span>
           </Link>
 
           {/* Desktop Nav */}
