@@ -1,18 +1,19 @@
 {
   "_status": "STUB — English fallback until Japanese translation is complete. Replace all values with Japanese translations in Phase B.",
   "common": {
-    "home": "Home",
-    "firmName": "MUST Patent Law Firm",
-    "logoAlt": "MUST Logo",
-    "footerLogoAlt": "MUST Patent Law Firm Logo"
+    "home": "ホームへ",
+    "firmName": "マスト特許法律事務所",
+    "logoAlt": "マストロゴ",
+    "footerLogoAlt": "マスト特許法律事務所ロゴ",
+    "homeLabel": "ホーム"
   },
   "nav": {
-    "about": "About",
-    "practiceAreas": "Practice Areas",
-    "attorneys": "Attorneys",
-    "selfTrademark": "Easy Trademark Filing",
-    "filingInKorea": "Filing in Korea",
-    "contact": "Contact"
+    "about": "会社紹介",
+    "practiceAreas": "業務分野",
+    "attorneys": "弁理士紹介",
+    "selfTrademark": "商標簡単出願",
+    "filingInKorea": "韓国出願",
+    "contact": "お問い合わせ"
   },
   "about": {
     "metaTitle": "About",
@@ -65,7 +66,9 @@
     "errorConsent": "Please agree to the privacy policy."
   },
   "footer": {
-    "firmName": "MUST Patent Law Firm",
+    "firmName": "マスト特許法律事務所",
+    "updatesLink": "IPアップデート",
+    "filingLink": "韓国出願案内",
     "address": "312, 8 Beopwon-ro 8-gil, Songpa-gu, Seoul, Korea",
     "representative": "Representative Patent Attorney: Young-ae Kim",
     "tel": "TEL. +82-2-526-6710",
@@ -75,17 +78,17 @@
   },
   "home": {
     "heroTitle": "IP is not a cost. It's valuation.",
-    "heroSubtitle1": "Patents · Trademarks · Designs · Disputes · Technology Valuation",
-    "heroSubtitle2": "All-in-one IP Services for Business Growth",
-    "ctaConsult": "Contact Us",
-    "ctaClients": "View Our Clients",
-    "clientsTitle1": "Trusted by leading global organizations",
-    "clientsTitle2": "partnering with MUST Patent Law Firm",
-    "clientsSubtitle": "We strive to be a reliable partner you can always count on.",
-    "aboutHeading": "Your IP partner for filing in Korea",
-    "aboutBody": "MUST Patent Law Firm is a Seoul-based IP firm handling patents, trademarks, and designs — from filing and prosecution to disputes and IP valuation. We represent foreign applicants seeking Korean IP protection through PCT national phase entry, Paris Convention priority, Madrid Protocol, and Hague Agreement, with particular strength in biotech and pharmaceutical patents.",
-    "ctaFiling": "Filing in Korea",
-    "ctaAbout": "About Us"
+    "heroSubtitle1": "特許・商標・意匠・紛争・技術価値評価",
+    "heroSubtitle2": "ビジネス成長のためのオールインワンIPサービス",
+    "ctaConsult": "お問い合わせ",
+    "ctaClients": "主要クライアントを見る",
+    "clientsTitle1": "多様なグローバル企業が",
+    "clientsTitle2": "マスト特許法律事務所と共に歩んでいます",
+    "clientsSubtitle": "常に信頼されるパートナーであるよう努めてまいります。",
+    "aboutHeading": "知的財産の価値を高める総合IPパートナー",
+    "aboutBody": "マスト特許法律事務所はソウルに拠点を置く総合IP事務所です。特許・商標・意匠の出願・登録から紛争・技術価値評価まで対応し、外国出願人の韓国進入（PCT国内段階・パリ条約優先権・マドリッド・ハーグ）を英語でサポートします。バイオ・製薬分野に特に強みがあります。",
+    "ctaFiling": "韓国出願案内",
+    "ctaAbout": "会社紹介"
   },
   "practiceAreas": {
     "metaTitle": "Practice Areas",
@@ -572,7 +575,7 @@
     "guideSec6SelfButton": "Download Trademark Filing Guide"
   },
   "metadata": {
-    "siteName": "MUST Patent Law Firm",
-    "siteDescription": "Comprehensive IP Partner Elevating the Value of Intellectual Property (Patents · Trademarks · Designs · Disputes · Valuation)"
+    "siteName": "マスト特許法律事務所",
+    "siteDescription": "知的財産の価値を高める総合IPパートナー（特許・商標・意匠・紛争・価値評価）"
   }
 }
