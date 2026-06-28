@@ -9,7 +9,7 @@ import { routing } from "@/i18n/routing";
 
 const LOCALE_CONFIG: Record<string, { flag: string; label: string; short: string }> = {
   ko: { flag: "🇰🇷", label: "한국어", short: "KO" },
-  en: { flag: "🌐",  label: "English", short: "EN" },
+  en: { flag: "🇺🇸", label: "English", short: "EN" },
   ja: { flag: "🇯🇵", label: "日本語",  short: "JA" },
   zh: { flag: "🇨🇳", label: "中文",    short: "ZH" },
 };
@@ -163,6 +163,9 @@ export function Header() {
               </ul>
             </nav>
 
+            {/* Separator */}
+            <div className={clsx("h-5 w-px", solidHeader ? "bg-slate-200" : "bg-white/20")} />
+
             {/* Language Dropdown */}
             <div
               ref={langRefDesktop}
@@ -172,16 +175,15 @@ export function Header() {
                 type="button"
                 onClick={() => setLangOpen((o) => !o)}
                 className={clsx(
-                  "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-1 rounded-lg border px-2 py-1 text-base transition-colors",
                   solidHeader
-                    ? "text-slate-700 hover:bg-slate-100"
-                    : "text-white/90 hover:text-white hover:bg-white/10"
+                    ? "border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                    : "border-white/30 text-white hover:bg-white/10"
                 )}
               >
-                <span>{LOCALE_CONFIG[locale]?.flag ?? "🌐"}</span>
-                <span>{LOCALE_CONFIG[locale]?.short ?? locale.toUpperCase()}</span>
+                <span className="leading-none">{LOCALE_CONFIG[locale]?.flag ?? "🇺🇸"}</span>
                 <svg
-                  className={clsx("h-3.5 w-3.5 transition-transform", langOpen && "rotate-180")}
+                  className={clsx("h-3 w-3 transition-transform opacity-60", langOpen && "rotate-180")}
                   viewBox="0 0 20 20" fill="currentColor"
                 >
                   <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
@@ -189,24 +191,27 @@ export function Header() {
               </button>
 
               {langOpen && (
-                <div className="absolute right-0 top-full mt-1 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-lg z-50">
+                <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
+                  <div className="px-3 py-2 border-b border-slate-100">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Language</p>
+                  </div>
                   {routing.locales.map((l) => {
                     const cfg = LOCALE_CONFIG[l];
+                    const isActive = l === locale;
                     return (
                       <button
                         key={l}
                         type="button"
                         onClick={() => { switchLocale(l); setLangOpen(false); }}
                         className={clsx(
-                          "flex w-full items-center gap-2.5 px-4 py-2.5 text-sm transition-colors hover:bg-slate-50",
-                          l === locale ? "text-blue-600 font-semibold" : "text-slate-700"
+                          "flex w-full items-center gap-3 py-2.5 text-sm transition-colors hover:bg-slate-50",
+                          isActive
+                            ? "border-l-2 border-blue-500 pl-[10px] pr-3 bg-blue-50/50 text-blue-700 font-semibold"
+                            : "px-3 text-slate-700"
                         )}
                       >
-                        <span className="text-base leading-none">{cfg?.flag}</span>
+                        <span className="text-lg leading-none">{cfg?.flag}</span>
                         <span>{cfg?.label}</span>
-                        {l === locale && (
-                          <span className="ml-auto text-blue-600 text-xs">✓</span>
-                        )}
                       </button>
                     );
                   })}
@@ -226,14 +231,15 @@ export function Header() {
                 type="button"
                 onClick={() => setLangOpen((o) => !o)}
                 className={clsx(
-                  "flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
-                  solidHeader ? "text-slate-700 hover:bg-slate-100" : "text-white/90 hover:text-white"
+                  "flex items-center gap-0.5 rounded-lg border px-1.5 py-1 text-base transition-colors",
+                  solidHeader
+                    ? "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    : "border-white/30 text-white hover:bg-white/10"
                 )}
               >
-                <span className="text-sm">{LOCALE_CONFIG[locale]?.flag ?? "🌐"}</span>
-                <span>{LOCALE_CONFIG[locale]?.short ?? locale.toUpperCase()}</span>
+                <span className="leading-none">{LOCALE_CONFIG[locale]?.flag ?? "🇺🇸"}</span>
                 <svg
-                  className={clsx("h-3 w-3 transition-transform", langOpen && "rotate-180")}
+                  className={clsx("h-3 w-3 transition-transform opacity-60", langOpen && "rotate-180")}
                   viewBox="0 0 20 20" fill="currentColor"
                 >
                   <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
@@ -241,20 +247,26 @@ export function Header() {
               </button>
 
               {langOpen && (
-                <div className="absolute right-0 top-full mt-1 w-32 rounded-xl border border-slate-200 bg-white py-1 shadow-lg z-50">
+                <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
+                  <div className="px-3 py-2 border-b border-slate-100">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Language</p>
+                  </div>
                   {routing.locales.map((l) => {
                     const cfg = LOCALE_CONFIG[l];
+                    const isActive = l === locale;
                     return (
                       <button
                         key={l}
                         type="button"
                         onClick={() => { switchLocale(l); setLangOpen(false); }}
                         className={clsx(
-                          "flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-slate-50",
-                          l === locale ? "text-blue-600 font-semibold" : "text-slate-700"
+                          "flex w-full items-center gap-3 py-2.5 text-sm transition-colors hover:bg-slate-50",
+                          isActive
+                            ? "border-l-2 border-blue-500 pl-[10px] pr-3 bg-blue-50/50 text-blue-700 font-semibold"
+                            : "px-3 text-slate-700"
                         )}
                       >
-                        <span>{cfg?.flag}</span>
+                        <span className="text-lg leading-none">{cfg?.flag}</span>
                         <span>{cfg?.label}</span>
                       </button>
                     );
