@@ -56,6 +56,24 @@ export function AttorneysContent() {
       ],
     },
     {
+      name: t("featured9Name"),
+      roles: [t("featured9Role")],
+      photo: "/attorneys/%EC%9D%B4%EB%8F%99%EC%A4%80.jpg",
+      specialties: [
+        t("featured9Specialty1"),
+        t("featured9Specialty2"),
+        t("featured9Specialty3"),
+        t("featured9Specialty4"),
+      ],
+      education: [t("featured9Edu1"), t("featured9Edu2")],
+      activities: [],
+      career: [
+        t("featured9Career1"),
+        t("featured9Career2"),
+        t("featured9Career3"),
+      ],
+    },
+    {
       name: t("featured4Name"),
       roles: [t("featured4Role")],
       photo: "/attorneys/%EC%9E%84%EC%98%81%EB%9E%80.jpg",
