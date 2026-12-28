@@ -67,7 +67,7 @@ export default async function ContactPage({
           </h2>
         </div>
 
-        <div className="grid gap-0 md:gap-6 overflow-hidden rounded-2xl border bg-white shadow-sm md:grid-cols-2">
+        <div className="grid gap-0 md:gap-6 overflow-hidden card-surface md:grid-cols-2">
           {/* Map */}
           <div className="aspect-[16/10] w-full md:aspect-auto md:min-h-[360px]">
             <iframe

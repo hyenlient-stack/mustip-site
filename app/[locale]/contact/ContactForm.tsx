@@ -143,7 +143,7 @@ export default function ContactForm() {
           <label htmlFor="cf-name" className="text-sm font-medium text-slate-700">{t("nameLabel")}</label>
           <input
             id="cf-name"
-            className="mt-1 w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("namePlaceholder")}
@@ -156,7 +156,7 @@ export default function ContactForm() {
           <label htmlFor="cf-email" className="text-sm font-medium text-slate-700">{t("emailLabel")}</label>
           <input
             id="cf-email"
-            className="mt-1 w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("emailPlaceholder")}
@@ -179,7 +179,7 @@ export default function ContactForm() {
           <label htmlFor="cf-phone" className="text-sm font-medium text-slate-700">{t("phoneLabel")}</label>
           <input
             id="cf-phone"
-            className="mt-1 w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("phonePlaceholder")}
@@ -191,7 +191,7 @@ export default function ContactForm() {
           <label htmlFor="cf-category" className="text-sm font-medium text-slate-700">{t("categoryLabel")}</label>
           <select
             id="cf-category"
-            className="mt-1 w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -215,7 +215,7 @@ export default function ContactForm() {
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "email"
                   ? "border-slate-900 bg-slate-900 text-white"
-                  : "bg-white text-slate-700 hover:bg-surface",
+                  : "border-control bg-white text-slate-700 hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("email")}
             >
@@ -228,7 +228,7 @@ export default function ContactForm() {
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "phone"
                   ? "border-slate-900 bg-slate-900 text-white"
-                  : "bg-white text-slate-700 hover:bg-surface",
+                  : "border-control bg-white text-slate-700 hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("phone")}
             >
@@ -241,7 +241,7 @@ export default function ContactForm() {
           <label htmlFor="cf-link" className="text-sm font-medium text-slate-700">{t("linkLabel")}</label>
           <input
             id="cf-link"
-            className="mt-1 w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder={t("linkPlaceholder")}
@@ -254,7 +254,7 @@ export default function ContactForm() {
         <label htmlFor="cf-message" className="text-sm font-medium text-slate-700">{t("messageLabel")}</label>
         <textarea
           id="cf-message"
-          className="mt-1 min-h-[120px] md:min-h-[160px] w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+          className="mt-1 min-h-[120px] md:min-h-[160px] w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t("messagePlaceholder")}

@@ -55,7 +55,7 @@ function EmailTab() {
     <div className="grid gap-6 md:gap-10 md:grid-cols-2">
       {/* Left: Info */}
       <section className="order-2 md:order-1 space-y-4 md:space-y-5">
-        <div className="rounded-2xl border bg-white p-4 md:p-5 shadow-sm">
+        <div className="card-surface p-4 md:p-5">
           <div className="grid gap-3 text-sm text-slate-700">
             <div className="flex items-start gap-3">
               <svg
@@ -148,7 +148,7 @@ function EmailTab() {
       </section>
 
       {/* Right: Form */}
-      <section className="order-1 md:order-2 rounded-2xl border bg-white p-5 shadow-sm md:p-7">
+      <section className="order-1 md:order-2 card-surface p-5 md:p-7">
         <h2 className="text-lg font-semibold text-ink">
           {t("formTitle")}
         </h2>
@@ -167,7 +167,7 @@ function KakaoTab() {
 
   return (
     <div className="flex justify-center">
-      <div className="w-full max-w-md rounded-2xl border bg-white p-6 md:p-8 text-center shadow-sm">
+      <div className="w-full max-w-md card-surface p-6 md:p-8 text-center">
         {/* KakaoTalk icon */}
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEE500]">
           <svg

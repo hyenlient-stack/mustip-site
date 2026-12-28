@@ -18,6 +18,7 @@
   --color-brand: var(--color-blue-600);
   --color-brand-strong: var(--color-blue-700);
   --color-brand-soft: var(--color-blue-50);
+  --color-control: var(--color-slate-500); /* form control edge, 4.76:1 on white (WCAG 1.4.11) */
 
   --shadow-card: var(--shadow-sm);
   --radius-card: var(--radius-2xl);
@@ -32,6 +33,19 @@
   box-shadow: var(--shadow-card);
 }
 
+
+/* Tailwind v4 draws a bare `border` in the text colour (v3 used gray-200).
+   Restore a quiet default from the design system; explicit border-* colour
+   utilities still win. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+}
 
 body {
   background: var(--background);
