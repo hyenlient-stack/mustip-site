@@ -7,7 +7,7 @@ export async function ComingSoon({ title }: { title: string }) {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-20">
-      <div className="rounded-2xl border border-line bg-white p-10 shadow-sm">
+      <div className="card-surface p-10">
         <p className="text-sm font-medium text-ink-subtle">{t("label")}</p>
         <h1 className="mt-3 text-3xl font-extrabold text-ink md:text-4xl">
           {title}

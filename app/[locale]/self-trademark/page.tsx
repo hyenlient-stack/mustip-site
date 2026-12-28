@@ -52,7 +52,7 @@ export default async function SelfTrademarkPage({ params }: Props) {
               (key, i) => (
                 <div
                   key={key}
-                  className="rounded-2xl border border-line bg-white p-6 shadow-sm"
+                  className="card-surface p-6"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand font-bold text-lg">
                     {i + 1}

@@ -224,7 +224,7 @@ export function AttorneysContent() {
           <div
             key={person.name}
             ref={(el) => { allRefs.current[refIdx++] = el; }}
-            className="mt-8 md:mt-14 flex flex-col items-center gap-5 md:gap-8 rounded-2xl border border-line bg-white p-5 md:p-10 shadow-sm opacity-0 translate-y-8 transition-[opacity,transform] duration-700 md:flex-row md:gap-12"
+            className="mt-8 md:mt-14 flex flex-col items-center gap-5 md:gap-8 card-surface p-5 md:p-10 opacity-0 translate-y-8 transition-[opacity,transform] duration-700 md:flex-row md:gap-12"
           >
             <div className="h-48 w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 md:h-72 md:w-56">
               <img

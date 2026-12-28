@@ -66,7 +66,7 @@ export default async function UpdatesPage({
               {articles.map((article) => (
                 <li
                   key={article.slug}
-                  className="rounded-2xl border border-line bg-white p-6 shadow-sm hover:shadow-md transition"
+                  className="card-surface p-6"
                 >
                   <div className="flex items-center gap-2 text-xs text-ink-subtle mb-2">
                     <span>{article.date}</span>

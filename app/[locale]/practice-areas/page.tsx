@@ -91,9 +91,9 @@ export default async function PracticeAreasPage({
             {AREAS.map((area) => (
               <div
                 key={area.title}
-                className="group rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md"
+                className="card-surface p-6"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand">
                   {area.icon}
                 </div>
                 <h3 className="mt-5 text-lg font-bold text-ink">

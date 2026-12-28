@@ -67,7 +67,7 @@ export default async function AboutPage({
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             {items.map((it) => (
-              <div key={it.num} className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+              <div key={it.num} className="card-surface p-6">
                 <span className="text-sm font-bold text-brand">{it.num}.</span>
                 <h3 className="mt-1 text-lg font-bold text-ink">{it.title}</h3>
                 <p className="mt-2 leading-relaxed text-ink-muted">{it.desc}</p>

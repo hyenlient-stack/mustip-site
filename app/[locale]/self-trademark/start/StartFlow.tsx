@@ -1613,7 +1613,7 @@ function Step6({
       <p className="mt-2 text-sm text-ink-muted">{t("step6Desc")}</p>
 
       {/* 신청서 초안 카드 */}
-      <div className="mt-6 rounded-2xl border border-line bg-white shadow-sm overflow-hidden">
+      <div className="mt-6 card-surface overflow-hidden">
         {/* 상표 정보 헤더 */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 flex items-center gap-5">
           {logoPreviewUrl && (
