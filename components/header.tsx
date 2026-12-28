@@ -89,7 +89,7 @@ export function Header() {
                         <Link
                           href={item.href}
                           className={clsx(
-                            "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm lg:text-base font-bold whitespace-nowrap transition-all",
+                            "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm lg:text-base font-bold whitespace-nowrap transition-colors",
                             solidHeader
                               ? "bg-brand text-white hover:bg-brand-strong"
                               : "bg-white text-blue-700 hover:bg-brand-soft"
@@ -160,9 +160,13 @@ export function Header() {
 
       {/* Mobile Menu Overlay */}
       {menuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMenuOpen(false)}>
-          <div className="absolute inset-0 bg-black/30" />
-        </div>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={t("menuToggle")}
+          className="fixed inset-0 z-40 cursor-default bg-black/30 md:hidden"
+          onClick={() => setMenuOpen(false)}
+        />
       )}
 
       {/* Mobile Drawer */}

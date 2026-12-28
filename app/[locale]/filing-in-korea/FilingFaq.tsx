@@ -197,7 +197,7 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
               ].join(" ")}
             >
               {g.label}
-              <span className="ml-1.5 text-xs font-normal text-slate-400">
+              <span className="ml-1.5 text-xs font-normal text-ink-subtle">
                 · {g.items.length}
               </span>
             </button>

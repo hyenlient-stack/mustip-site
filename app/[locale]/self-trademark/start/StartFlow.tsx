@@ -957,7 +957,7 @@ function Step2({
             rows={3}
             className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
-          <p className="mt-1 text-xs text-slate-400 text-right">
+          <p className="mt-1 text-xs text-ink-subtle text-right">
             {businessDescription.length}/200
           </p>
           {businessDescription.trim() && !showAnalysis && (
@@ -1116,7 +1116,7 @@ function Step3({
             rows={3}
             className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
-          <p className="mt-1 text-xs text-slate-400 text-right">
+          <p className="mt-1 text-xs text-ink-subtle text-right">
             {otherDescription.length}/200
           </p>
 
@@ -1229,7 +1229,7 @@ function Step4({
             <div key={cat.id}>
               <h3 className="text-base font-bold text-ink flex items-center gap-2">
                 <span>{cat.icon}</span> {cat.label}
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-ink-subtle">
                   ({cat.subItems.length}{t("step4Count")})
                 </span>
               </h3>
@@ -1627,7 +1627,7 @@ function Step6({
             </div>
           )}
           <div>
-            <p className="text-xs font-medium text-blue-200 uppercase tracking-wider">
+            <p className="text-xs font-medium text-white uppercase tracking-wider">
               {t("step6TrademarkName")}
             </p>
             <p className="mt-1 text-2xl font-bold text-white">{trademarkName}</p>
@@ -1653,7 +1653,7 @@ function Step6({
 
         {/* 선택한 업종 */}
         <div className="px-6 py-4 border-b border-slate-100">
-          <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
+          <p className="text-xs font-medium text-ink-subtle uppercase tracking-wider mb-2">
             {t("step6Categories")}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -1670,7 +1670,7 @@ function Step6({
 
         {/* 지정상품 — 류별 */}
         <div className="px-6 py-4">
-          <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
+          <p className="text-xs font-medium text-ink-subtle uppercase tracking-wider mb-3">
             {t("step6SelectedGoods")}
           </p>
           <div className="space-y-4">
@@ -1680,7 +1680,7 @@ function Step6({
                   <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
                     {cls}
                   </span>
-                  <span className="text-xs text-slate-400">{items.length}{t("step6GoodsCount")}</span>
+                  <span className="text-xs text-ink-subtle">{items.length}{t("step6GoodsCount")}</span>
                 </div>
                 <div className="pl-1 space-y-0.5">
                   {items.map((g) => (
@@ -1725,7 +1725,7 @@ function Step6({
 function DraftCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-4 py-3 sm:px-6">
-      <p className="text-xs text-slate-400">{label}</p>
+      <p className="text-xs text-ink-subtle">{label}</p>
       <p className="mt-0.5 text-sm font-medium text-ink">{value}</p>
     </div>
   );
@@ -1934,7 +1934,7 @@ function SelfGuide({
       <div className="mx-auto max-w-3xl px-4 py-8 md:py-16">
         {/* 헤더 */}
         <div className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-ink">
             {t("guideTitle")}
           </h1>
           <p className="mt-2 text-sm text-ink-subtle">{t("guideSubtitle")}</p>
@@ -1942,13 +1942,13 @@ function SelfGuide({
 
         {/* 상표명 히어로 */}
         <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8 mb-8 text-center shadow-sm">
-          <p className="text-xs font-medium text-blue-200 uppercase tracking-wider">
+          <p className="text-xs font-medium text-white uppercase tracking-wider">
             {t("guideTrademarkLabel")}
           </p>
-          <p className="mt-2 text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+          <p className="mt-2 text-3xl md:text-4xl font-extrabold text-white">
             {trademarkName}
           </p>
-          <p className="mt-2 text-sm text-blue-200">
+          <p className="mt-2 text-sm text-white">
             {classCount}{t("guideClassUnit")} · {selectedGoodsList.length}{t("guideGoodsUnit")}
           </p>
         </div>

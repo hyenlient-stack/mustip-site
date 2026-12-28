@@ -129,10 +129,8 @@ export default function HomeClient() {
       <section id="clients" className="w-full bg-surface py-12 md:py-20 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="text-center">
-            <h2 className="text-xl md:text-4xl font-extrabold tracking-tight text-ink">
-              {t("clientsTitle1")}
-              <br />
-              {t("clientsTitle2")}
+            <h2 className="text-xl md:text-4xl font-extrabold text-ink text-balance">
+              {t("clientsTitle1")} {t("clientsTitle2")}
             </h2>
             <p className="mt-2 md:mt-3 text-xs md:text-base text-ink-muted">
               {t("clientsSubtitle")}

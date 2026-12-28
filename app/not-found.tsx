@@ -6,7 +6,7 @@ export default function GlobalNotFound() {
       <body className="min-h-dvh bg-white text-ink">
         <div className="mx-auto max-w-3xl px-6 py-16">
           <p className="text-sm font-semibold text-ink-subtle">404</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">
+          <h1 className="mt-3 text-3xl font-bold text-ink">
             페이지를 찾을 수 없습니다.
           </h1>
           <p className="mt-4 text-ink-muted">

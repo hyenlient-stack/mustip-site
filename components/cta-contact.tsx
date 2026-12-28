@@ -8,7 +8,7 @@ export async function CTAContact() {
   return (
     <section className="bg-surface py-12 md:py-20">
       <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
-        <h2 className="text-xl md:text-3xl font-extrabold tracking-tight text-ink">
+        <h2 className="text-xl md:text-3xl font-extrabold text-ink">
           {t("heading")}
         </h2>
         <p className="mt-2 md:mt-3 text-sm md:text-lg text-ink-muted">

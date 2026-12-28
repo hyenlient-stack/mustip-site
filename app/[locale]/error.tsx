@@ -15,7 +15,7 @@ export default function Error({
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <p className="text-sm font-semibold text-ink-subtle">{t("label")}</p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">
+      <h1 className="mt-3 text-3xl font-bold text-ink">
         {t("title")}
       </h1>
 

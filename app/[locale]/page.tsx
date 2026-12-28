@@ -37,7 +37,7 @@ export default async function HomePage({
       {locale !== "ko" && (
         <section className="py-12 md:py-20">
           <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
+            <h2 className="text-2xl font-extrabold text-ink md:text-3xl">
               {t("aboutHeading")}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">

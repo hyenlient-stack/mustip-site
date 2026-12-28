@@ -22,7 +22,7 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
       </div>
       <div className="mt-2 h-1.5 rounded-full bg-slate-100 md:hidden">
         <div
-          className="h-full rounded-full bg-brand transition-all duration-300"
+          className="h-full rounded-full bg-brand transition-[width] duration-300"
           style={{ width: `${(currentStep / totalSteps) * 100}%` }}
         />
       </div>
@@ -55,7 +55,7 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
                 <span
                   className={clsx(
                     "text-[11px] whitespace-nowrap",
-                    isActive ? "text-brand font-semibold" : "text-slate-400"
+                    isActive ? "text-brand font-semibold" : "text-ink-subtle"
                   )}
                 >
                   {stepLabels[i]}

@@ -82,7 +82,7 @@ export default async function PracticeAreasPage({
       <section className="py-10 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="text-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
+            <h2 className="text-2xl font-extrabold text-ink md:text-4xl">
               {t("sectionTitle")}
             </h2>
           </div>

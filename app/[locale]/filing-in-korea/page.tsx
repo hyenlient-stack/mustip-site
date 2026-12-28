@@ -93,7 +93,7 @@ export default async function FilingInKoreaPage({
           <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold tracking-wide text-blue-700 mb-4">
             Korea IP
           </span>
-          <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
+          <h2 className="text-2xl font-extrabold text-ink md:text-3xl">
             {t("introHeading")}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
@@ -109,7 +109,7 @@ export default async function FilingInKoreaPage({
             {t("faqHeading")}
           </h2>
           <FilingFaq groups={faqGroups} />
-          <p className="mt-6 text-xs text-slate-400">
+          <p className="mt-6 text-xs text-ink-subtle">
             {t("lastReviewed")}: {FAQ_LAST_REVIEWED}
           </p>
         </div>
@@ -159,7 +159,7 @@ export default async function FilingInKoreaPage({
           </div>
 
           {/* Disclaimer — outside card, muted */}
-          <p className="mt-4 px-1 text-xs text-slate-400">{t("disclaimer")}</p>
+          <p className="mt-4 px-1 text-xs text-ink-subtle">{t("disclaimer")}</p>
         </div>
       </section>
 

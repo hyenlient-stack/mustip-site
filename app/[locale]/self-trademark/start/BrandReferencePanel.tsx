@@ -49,7 +49,7 @@ export function BrandReferencePanel({
               type="button"
               onClick={() => toggle(brand.id)}
               className={clsx(
-                "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
+                "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow]",
                 isSelected
                   ? "border-indigo-400 bg-indigo-100 text-indigo-800 shadow-sm"
                   : "border-line bg-white text-ink-muted hover:border-indigo-200 hover:bg-indigo-50/50"

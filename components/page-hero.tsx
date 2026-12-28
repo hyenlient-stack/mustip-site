@@ -24,7 +24,7 @@ export function PageHero({
       )}
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 md:px-6 py-8 md:py-12 text-center text-white">
-        <h1 className="text-2xl font-extrabold tracking-tight md:text-5xl">
+        <h1 className="text-2xl font-extrabold md:text-5xl">
           {title}
         </h1>
         {subtitle && (
