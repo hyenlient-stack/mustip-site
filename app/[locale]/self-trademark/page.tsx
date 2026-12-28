@@ -38,10 +38,7 @@ export default async function SelfTrademarkPage({ params }: Props) {
       {/* Hook Section */}
       <section className="py-10 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <p className="text-sm font-semibold tracking-widest text-brand uppercase">
-            SELF TRADEMARK
-          </p>
-          <h2 className="mt-3 text-2xl md:text-4xl font-extrabold tracking-tight text-ink">
+          <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-ink">
             {t("hookTitle")}
           </h2>
           <p className="mt-4 max-w-2xl text-base md:text-lg text-ink-muted leading-relaxed">
@@ -85,10 +82,7 @@ export default async function SelfTrademarkPage({ params }: Props) {
       {/* Flow Section */}
       <section className="bg-surface py-10 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <p className="text-sm font-semibold tracking-widest text-brand uppercase">
-            PROCESS
-          </p>
-          <h2 className="mt-3 text-2xl md:text-4xl font-extrabold tracking-tight text-ink">
+          <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-ink">
             {t("flowTitle")}
           </h2>
 

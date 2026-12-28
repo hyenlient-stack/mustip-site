@@ -96,9 +96,6 @@ export function Header() {
                           )}
                         >
                           {t(item.key as Parameters<typeof t>[0])}
-                          <span className="inline-flex items-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-amber-900">
-                            BEST
-                          </span>
                         </Link>
                       </li>
                     );
@@ -202,11 +199,6 @@ export function Header() {
                 >
                   <span className="flex items-center gap-2">
                     {t(item.key as Parameters<typeof t>[0])}
-                    {isFeatured && (
-                      <span className="inline-flex items-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-amber-900">
-                        BEST
-                      </span>
-                    )}
                   </span>
                 </Link>
               </li>

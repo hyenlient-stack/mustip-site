@@ -1934,8 +1934,7 @@ function SelfGuide({
       <div className="mx-auto max-w-3xl px-4 py-8 md:py-16">
         {/* 헤더 */}
         <div className="mb-8">
-          <p className="text-sm font-semibold tracking-widest text-brand uppercase">SELF GUIDE</p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
             {t("guideTitle")}
           </h1>
           <p className="mt-2 text-sm text-ink-subtle">{t("guideSubtitle")}</p>

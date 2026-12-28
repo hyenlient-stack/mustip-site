@@ -61,10 +61,7 @@ export default async function AboutPage({
       <section className="py-6 md:py-12">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="text-center mb-10">
-            <p className="text-sm font-semibold tracking-widest text-brand">
-              {t("sectionLabel")}
-            </p>
-            <h2 className="mt-2 text-xl md:text-3xl font-extrabold tracking-tight text-ink">
+            <h2 className="text-xl md:text-3xl font-extrabold tracking-tight text-ink">
               {t("sectionTitle")}
             </h2>
           </div>

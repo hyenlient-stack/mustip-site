@@ -214,10 +214,7 @@ export function AttorneysContent() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         {/* Section Header */}
         <div className="text-center">
-          <p className="text-sm font-semibold tracking-widest text-brand">
-            {t("sectionLabel")}
-          </p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
             {t("sectionTitle")}
           </h2>
         </div>
