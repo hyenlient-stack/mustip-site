@@ -388,7 +388,7 @@ export function StartFlow() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           </div>
-          <h2 className="mt-6 text-2xl font-bold text-slate-900">
+          <h2 className="mt-6 text-2xl font-bold text-ink">
             {t("step7SubmitSuccess")}
           </h2>
         </div>
@@ -406,10 +406,10 @@ export function StartFlow() {
     return (
       <div className="pt-16 md:pt-20">
         <div className="mx-auto max-w-lg px-4 py-8 md:py-16">
-          <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+          <h2 className="text-xl md:text-2xl font-bold text-ink">
             {t("step7ContactTitle")}
           </h2>
-          <p className="mt-2 text-sm text-slate-600">{t("step7ContactDesc")}</p>
+          <p className="mt-2 text-sm text-ink-muted">{t("step7ContactDesc")}</p>
 
           <div className="mt-6 space-y-4">
             <div>
@@ -458,7 +458,7 @@ export function StartFlow() {
             <button
               type="button"
               onClick={() => { setPendingOption(null); setSendError(""); }}
-              className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
             >
               {t("step7ContactBack")}
             </button>
@@ -469,7 +469,7 @@ export function StartFlow() {
               className={clsx(
                 "flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors",
                 isContactValid
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  ? "bg-brand text-white hover:bg-brand-strong"
                   : "bg-slate-200 text-slate-400 cursor-not-allowed"
               )}
             >
@@ -482,7 +482,7 @@ export function StartFlow() {
         {showConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <div className="mx-4 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-              <p className="text-center text-base font-medium text-slate-900">
+              <p className="text-center text-base font-medium text-ink">
                 {pendingOption === "review"
                   ? t("step7ConfirmReview")
                   : t("step7ConfirmAgency")}
@@ -492,7 +492,7 @@ export function StartFlow() {
                   type="button"
                   disabled={sending}
                   onClick={() => setShowConfirm(false)}
-                  className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
                 >
                   {t("step7ConfirmNo")}
                 </button>
@@ -500,7 +500,7 @@ export function StartFlow() {
                   type="button"
                   disabled={sending}
                   onClick={handleConfirmSend}
-                  className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-strong transition-colors disabled:opacity-50"
                 >
                   {sending ? t("step7Sending") : t("step7ConfirmYes")}
                 </button>
@@ -519,7 +519,7 @@ export function StartFlow() {
           <button
             type="button"
             onClick={handleRestart}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:border-slate-400 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-sm text-ink-muted hover:border-slate-400 hover:text-ink hover:bg-surface transition-colors"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -646,7 +646,7 @@ export function StartFlow() {
                 "rounded-xl px-6 py-2.5 text-sm font-medium transition-colors",
                 step === 1
                   ? "text-slate-300 cursor-not-allowed"
-                  : "text-slate-600 hover:bg-slate-100"
+                  : "text-ink-muted hover:bg-slate-100"
               )}
             >
               {t("prev")}
@@ -658,7 +658,7 @@ export function StartFlow() {
               className={clsx(
                 "rounded-xl px-6 py-2.5 text-sm font-medium text-white transition-colors",
                 canGoNext()
-                  ? "bg-blue-600 hover:bg-blue-700"
+                  ? "bg-brand hover:bg-brand-strong"
                   : "bg-slate-300 cursor-not-allowed"
               )}
             >
@@ -671,7 +671,7 @@ export function StartFlow() {
             <button
               type="button"
               onClick={goPrev}
-              className="rounded-xl px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+              className="rounded-xl px-6 py-2.5 text-sm font-medium text-ink-muted hover:bg-slate-100 transition-colors"
             >
               {t("prev")}
             </button>
@@ -720,7 +720,7 @@ function Step1({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step1Title")}
       </h2>
 
@@ -735,7 +735,7 @@ function Step1({
             value={trademarkName}
             onChange={(e) => setTrademarkName(e.target.value)}
             placeholder={t("step1TrademarkNamePlaceholder")}
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition"
+            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition"
           />
         </div>
 
@@ -753,8 +753,8 @@ function Step1({
                 className={clsx(
                   "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   trademarkType === tt.value
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-brand bg-brand-soft text-blue-700"
+                    : "border-line text-ink-muted hover:bg-surface"
                 )}
               >
                 {tt.label}
@@ -769,7 +769,7 @@ function Step1({
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
               {t("step1LogoUpload")}
             </label>
-            <p className="text-xs text-slate-500 mb-2">
+            <p className="text-xs text-ink-subtle mb-2">
               {t("step1LogoUploadDesc")}
             </p>
 
@@ -781,9 +781,9 @@ function Step1({
                   setHasLogo(!e.target.checked);
                   if (e.target.checked) setLogoFile(null);
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
               />
-              <span className="text-sm text-slate-600">{t("step1NoLogo")}</span>
+              <span className="text-sm text-ink-muted">{t("step1NoLogo")}</span>
             </label>
 
             {hasLogo && !logoFile && (
@@ -791,11 +791,11 @@ function Step1({
                 type="file"
                 accept=".jpg,.jpeg,.png,.pdf"
                 onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                className="block w-full text-sm text-ink-subtle file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-soft file:text-blue-700 hover:file:bg-blue-100"
               />
             )}
             {logoFile && (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="mt-3 rounded-xl border border-line bg-surface p-3">
                 {logoFile.type.startsWith("image/") ? (
                   <img
                     src={URL.createObjectURL(logoFile)}
@@ -803,7 +803,7 @@ function Step1({
                     className="max-h-40 rounded-lg object-contain"
                   />
                 ) : (
-                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                  <div className="flex items-center gap-2 text-sm text-ink-muted">
                     <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                     </svg>
@@ -841,8 +841,8 @@ function Step1({
                 className={clsx(
                   "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   applicantType === a.value
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-brand bg-brand-soft text-blue-700"
+                    : "border-line text-ink-muted hover:bg-surface"
                 )}
               >
                 {a.label}
@@ -899,10 +899,10 @@ function Step2({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step2Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step2Desc")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step2Desc")}</p>
 
       <div className="mt-6 space-y-3">
         {usageOptions.map((opt) => {
@@ -915,20 +915,20 @@ function Step2({
               className={clsx(
                 "w-full rounded-xl border p-4 text-left transition-colors",
                 selected
-                  ? "border-blue-600 bg-blue-50"
-                  : "border-slate-200 hover:bg-slate-50"
+                  ? "border-brand bg-brand-soft"
+                  : "border-line hover:bg-surface"
               )}
             >
               <span
                 className={clsx(
                   "block text-sm font-medium",
-                  selected ? "text-blue-700" : "text-slate-900"
+                  selected ? "text-blue-700" : "text-ink"
                 )}
               >
                 {t(opt.labelKey as Parameters<TFunc>[0])}
               </span>
               {opt.exKey && (
-                <span className="mt-1 block text-xs text-slate-500">
+                <span className="mt-1 block text-xs text-ink-subtle">
                   {t(opt.exKey as Parameters<TFunc>[0])}
                 </span>
               )}
@@ -939,7 +939,7 @@ function Step2({
 
       {/* "아직 잘 모르겠어요" 선택 시 추가 입력 */}
       {usageTypes.includes("unknown") && (
-        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-6 rounded-xl border border-line bg-surface p-4">
           <label className="block text-sm font-medium text-slate-700 mb-1.5">
             {t("step2BusinessLabel")}
           </label>
@@ -955,7 +955,7 @@ function Step2({
             maxLength={200}
             placeholder={t("step2BusinessPlaceholder")}
             rows={3}
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
+            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
           <p className="mt-1 text-xs text-slate-400 text-right">
             {businessDescription.length}/200
@@ -972,13 +972,13 @@ function Step2({
 
           {showAnalysis && analyzedType && (
             <div className="mt-4 rounded-xl border border-blue-100 bg-white p-4">
-              <p className="text-sm text-slate-600">{t("step2AnalysisResult")}</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
+              <p className="text-sm text-ink-muted">{t("step2AnalysisResult")}</p>
+              <p className="mt-1 text-sm font-semibold text-ink">
                 {t(analysisLabelMap[analyzedType] as Parameters<TFunc>[0])}
               </p>
 
               {analyzedType === "unknown" && (
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                <p className="mt-2 text-xs text-ink-subtle leading-relaxed">
                   {t("step2UnknownGuide")}
                 </p>
               )}
@@ -990,7 +990,7 @@ function Step2({
                   className={clsx(
                     "rounded-lg px-4 py-2 text-xs font-medium transition-colors",
                     analysisConfirmed
-                      ? "bg-blue-600 text-white"
+                      ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   )}
                 >
@@ -1058,10 +1058,10 @@ function Step3({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step3Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step3Desc")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step3Desc")}</p>
 
       <div className="mt-6 grid grid-cols-3 sm:grid-cols-4 gap-2">
         {businessCategories.map((cat) => {
@@ -1079,15 +1079,15 @@ function Step3({
               className={clsx(
                 "rounded-lg border px-3 py-2.5 text-left transition-colors flex items-center gap-2",
                 selected
-                  ? "border-blue-600 bg-blue-50"
-                  : "border-slate-200 hover:bg-slate-50"
+                  ? "border-brand bg-brand-soft"
+                  : "border-line hover:bg-surface"
               )}
             >
               <span className="text-lg shrink-0">{cat.icon}</span>
               <span
                 className={clsx(
                   "text-xs font-medium leading-tight",
-                  selected ? "text-blue-700" : "text-slate-900"
+                  selected ? "text-blue-700" : "text-ink"
                 )}
               >
                 {cat.label}
@@ -1099,7 +1099,7 @@ function Step3({
 
       {/* "기타" 선택 시 사업 분야 설명 입력 */}
       {selectedCategories.includes("other") && (
-        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-6 rounded-xl border border-line bg-surface p-4">
           <label className="block text-sm font-medium text-slate-700 mb-1.5">
             {t("step3OtherLabel")}
           </label>
@@ -1114,7 +1114,7 @@ function Step3({
             maxLength={200}
             placeholder={t("step3OtherPlaceholder")}
             rows={3}
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
+            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
           <p className="mt-1 text-xs text-slate-400 text-right">
             {otherDescription.length}/200
@@ -1134,7 +1134,7 @@ function Step3({
             <div className="mt-4 rounded-xl border border-blue-100 bg-white p-4">
               {recommendedCategories.length > 0 ? (
                 <>
-                  <p className="text-sm text-slate-600">{t("step3RecommendResult")}</p>
+                  <p className="text-sm text-ink-muted">{t("step3RecommendResult")}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {recommendedCategories.map((catId) => {
                       const cat = businessCategories.find((c) => c.id === catId);
@@ -1142,7 +1142,7 @@ function Step3({
                       return (
                         <span
                           key={catId}
-                          className="inline-flex items-center gap-1 rounded-lg bg-blue-50 border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700"
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-soft border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700"
                         >
                           {cat.icon} {cat.label}
                         </span>
@@ -1152,13 +1152,13 @@ function Step3({
                   <button
                     type="button"
                     onClick={applyRecommendations}
-                    className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 transition-colors"
+                    className="mt-3 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white hover:bg-brand-strong transition-colors"
                   >
                     {t("step3ApplyRecommendation")}
                   </button>
                 </>
               ) : (
-                <p className="text-sm text-slate-500">{t("step3NoRecommend")}</p>
+                <p className="text-sm text-ink-subtle">{t("step3NoRecommend")}</p>
               )}
             </div>
           )}
@@ -1198,18 +1198,18 @@ function Step4({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step4Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step4Desc")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step4Desc")}</p>
 
       {/* 선택 현황 */}
       <div className="mt-4 flex items-center gap-2">
-        <span className="text-sm text-slate-600">{t("step4Selected")}</span>
+        <span className="text-sm text-ink-muted">{t("step4Selected")}</span>
         <span
           className={clsx(
             "text-sm font-bold",
-            count > 10 ? "text-amber-600" : "text-blue-600"
+            count > 10 ? "text-amber-600" : "text-brand"
           )}
         >
           {count}{t("step4Count")}
@@ -1227,7 +1227,7 @@ function Step4({
 
           return (
             <div key={cat.id}>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-bold text-ink flex items-center gap-2">
                 <span>{cat.icon}</span> {cat.label}
                 <span className="text-xs font-normal text-slate-400">
                   ({cat.subItems.length}{t("step4Count")})
@@ -1247,15 +1247,15 @@ function Step4({
                       className={clsx(
                         "flex items-center gap-3 rounded-xl border p-3 cursor-pointer transition-colors",
                         checked
-                          ? "border-blue-600 bg-blue-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand bg-brand-soft"
+                          : "border-line hover:bg-surface"
                       )}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(sub.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
                       />
                       <span
                         className={clsx(
@@ -1393,11 +1393,11 @@ function Step5({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step5Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step5Desc")}</p>
-      <p className="mt-1.5 text-xs text-slate-500">{t("step5DisclaimeGoods")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step5Desc")}</p>
+      <p className="mt-1.5 text-xs text-ink-subtle">{t("step5DisclaimeGoods")}</p>
 
       {/* 선택된 참고 브랜드 등록 정보 */}
       {selectedBrands.length > 0 && (
@@ -1418,7 +1418,7 @@ function Step5({
                         <span className="shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 font-medium text-indigo-700">
                           {reg.niceClass}
                         </span>
-                        <span className="text-slate-600">{reg.keyGoods.join(", ")}</span>
+                        <span className="text-ink-muted">{reg.keyGoods.join(", ")}</span>
                       </div>
                     ))}
                   </div>
@@ -1441,11 +1441,11 @@ function Step5({
 
           return (
             <div key={cls}>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
                   {cls}
                 </span>
-                <span className="text-xs font-normal text-slate-500">
+                <span className="text-xs font-normal text-ink-subtle">
                   {t("step5ClassSelected", { selected: selectedInClass, total: items.length })}
                 </span>
               </h3>
@@ -1458,15 +1458,15 @@ function Step5({
                       className={clsx(
                         "flex items-center gap-2.5 rounded-lg border px-3 py-2 cursor-pointer transition-colors",
                         checked
-                          ? "border-blue-600 bg-blue-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-brand bg-brand-soft"
+                          : "border-line hover:bg-surface"
                       )}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(g.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
                       />
                       <span
                         className={clsx(
@@ -1485,7 +1485,7 @@ function Step5({
                   <button
                     type="button"
                     onClick={() => handleExpand(cls)}
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                    className="text-xs text-brand hover:text-blue-800 font-medium transition-colors"
                   >
                     {t("step5ShowMore", { count: Math.min(remaining, STEP5_EXPAND_STEP) })}
                   </button>
@@ -1494,7 +1494,7 @@ function Step5({
                   <button
                     type="button"
                     onClick={() => handleCollapse(cls)}
-                    className="text-xs text-slate-500 hover:text-slate-700 font-medium transition-colors"
+                    className="text-xs text-ink-subtle hover:text-slate-700 font-medium transition-colors"
                   >
                     {t("step5ShowLess")}
                   </button>
@@ -1505,13 +1505,13 @@ function Step5({
         })}
       </div>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-        <p className="text-xs text-slate-600">{t("step5Note")}</p>
+      <div className="mt-6 rounded-xl border border-line bg-surface p-4 space-y-2">
+        <p className="text-xs text-ink-muted">{t("step5Note")}</p>
         <a
           href="https://www.kipo.go.kr/ko/goodsSortMng.do?menuCd=SCD0201115&parntMenuCd2=SCD0201114"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors"
+          className="inline-flex items-center gap-1 text-xs text-brand hover:text-blue-800 font-medium transition-colors"
         >
           {t("step5KiprisLink")} ↗
         </a>
@@ -1526,7 +1526,7 @@ function Step5({
 
       {/* 실시간 수수료 계산 */}
       {feeCalc.classCount > 0 && (
-        <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
+        <div className="mt-3 rounded-xl border border-blue-200 bg-brand-soft p-4">
           <p className="text-sm font-medium text-blue-800">{t("step5FeeEstimate")}</p>
           <div className="mt-2 space-y-1 text-xs text-blue-700">
             <p>{t("step5FeeClasses", { count: feeCalc.classCount, total: fmt(feeCalc.baseFee) })}</p>
@@ -1607,13 +1607,13 @@ function Step6({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step6Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step6Desc")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step6Desc")}</p>
 
       {/* 신청서 초안 카드 */}
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="mt-6 rounded-2xl border border-line bg-white shadow-sm overflow-hidden">
         {/* 상표 정보 헤더 */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 flex items-center gap-5">
           {logoPreviewUrl && (
@@ -1696,7 +1696,7 @@ function Step6({
       </div>
 
       {/* 특허청 수수료 */}
-      <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+      <div className="mt-5 rounded-2xl border border-blue-200 bg-brand-soft p-5">
         <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2">
           {t("step6FeeTitle")}
         </h3>
@@ -1716,7 +1716,7 @@ function Step6({
             <span>{fmt(feeCalc.total)}{t("step6FeeWon")}</span>
           </div>
         </div>
-        <p className="mt-2 text-xs text-blue-600">{t("step6FeeNote")}</p>
+        <p className="mt-2 text-xs text-brand">{t("step6FeeNote")}</p>
       </div>
     </div>
   );
@@ -1726,7 +1726,7 @@ function DraftCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-4 py-3 sm:px-6">
       <p className="text-xs text-slate-400">{label}</p>
-      <p className="mt-0.5 text-sm font-medium text-slate-900">{value}</p>
+      <p className="mt-0.5 text-sm font-medium text-ink">{value}</p>
     </div>
   );
 }
@@ -1752,7 +1752,7 @@ function Step7({
       titleKey: "step7SelfTitle",
       descKey: "step7SelfDesc",
       buttonKey: "step7SelfButton",
-      accent: "border-slate-200 hover:border-slate-400",
+      accent: "border-line hover:border-slate-400",
       features: [
         { key: "step7SelfF1", included: true },
         { key: "step7SelfF2", included: true },
@@ -1778,7 +1778,7 @@ function Step7({
       titleKey: "step7ReviewTitle",
       descKey: "step7ReviewDesc",
       buttonKey: "step7ReviewButton",
-      accent: "border-blue-600 bg-blue-50/50",
+      accent: "border-brand bg-brand-soft/50",
       features: [
         { key: "step7ReviewF1", included: true },
         { key: "step7ReviewF2", included: true },
@@ -1796,10 +1796,10 @@ function Step7({
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-bold text-slate-900">
+      <h2 className="text-xl md:text-2xl font-bold text-ink">
         {t("step7Title")}
       </h2>
-      <p className="mt-2 text-sm text-slate-600">{t("step7Desc")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("step7Desc")}</p>
 
       {/* 검토 필요사항 */}
       <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
@@ -1825,10 +1825,10 @@ function Step7({
               opt.accent
             )}
           >
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-ink">
               {t(opt.titleKey as Parameters<TFunc>[0])}
             </h3>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-ink-subtle">
               {t(opt.descKey as Parameters<TFunc>[0])}
             </p>
             <ul className="mt-3 flex-1 space-y-2">
@@ -1855,10 +1855,10 @@ function Step7({
               className={clsx(
                 "mt-4 w-full rounded-xl py-2.5 text-sm font-medium transition-colors",
                 opt.value === "review"
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  ? "bg-brand text-white hover:bg-brand-strong"
                   : opt.value === "agency"
                     ? "bg-slate-900 text-white hover:bg-slate-800"
-                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    : "bg-white border border-line text-slate-700 hover:bg-surface"
               )}
             >
               {t(opt.buttonKey as Parameters<TFunc>[0])}
@@ -1934,11 +1934,11 @@ function SelfGuide({
       <div className="mx-auto max-w-3xl px-4 py-8 md:py-16">
         {/* 헤더 */}
         <div className="mb-8">
-          <p className="text-sm font-semibold tracking-widest text-blue-600 uppercase">SELF GUIDE</p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+          <p className="text-sm font-semibold tracking-widest text-brand uppercase">SELF GUIDE</p>
+          <h1 className="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
             {t("guideTitle")}
           </h1>
-          <p className="mt-2 text-sm text-slate-500">{t("guideSubtitle")}</p>
+          <p className="mt-2 text-sm text-ink-subtle">{t("guideSubtitle")}</p>
         </div>
 
         {/* 상표명 히어로 */}
@@ -1955,7 +1955,7 @@ function SelfGuide({
         </div>
 
         {/* 선택 지정상품 — 류별 */}
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 mb-8">
+        <div className="rounded-2xl border border-blue-100 bg-brand-soft p-5 mb-8">
           <h2 className="text-sm font-bold text-blue-700 mb-4">{t("guideSelectedGoods")}</h2>
           <div className="space-y-4">
             {goodsByClass.map(([cls, items]) => (
@@ -2025,7 +2025,7 @@ function SelfGuide({
                 href="https://www.kipris.or.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2051,17 +2051,17 @@ function SelfGuide({
                 desc={t("guideSec2Method2Desc")}
               />
             </div>
-            <div className="mt-4 rounded-xl bg-slate-50 border border-slate-100 p-3">
+            <div className="mt-4 rounded-xl bg-surface border border-slate-100 p-3">
               <p className="text-xs font-medium text-slate-700 mb-1">{t("guideSec2DocsTitle")}</p>
-              <p className="text-xs text-slate-500">{t("guideSec2DocsIndividual")}</p>
-              <p className="text-xs text-slate-500">{t("guideSec2DocsCorp")}</p>
+              <p className="text-xs text-ink-subtle">{t("guideSec2DocsIndividual")}</p>
+              <p className="text-xs text-ink-subtle">{t("guideSec2DocsCorp")}</p>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <a
                 href="https://www.patent.go.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2096,7 +2096,7 @@ function SelfGuide({
             <ol className="mt-4 space-y-3">
               {sec3Steps.map((step, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm">
-                  <span className="flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+                  <span className="flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-ink-muted">
                     {i + 1}
                   </span>
                   <span className="text-slate-700 pt-0.5">{step}</span>
@@ -2108,7 +2108,7 @@ function SelfGuide({
                 href="https://www.patent.go.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2138,7 +2138,7 @@ function SelfGuide({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 hover:bg-surface transition-colors shadow-sm"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -2148,17 +2148,17 @@ function SelfGuide({
           </div>
 
           {/* 섹션 6: 진행 방식 변경 */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <h3 className="text-base font-bold text-slate-900">
+          <div className="rounded-2xl border border-line bg-surface p-5">
+            <h3 className="text-base font-bold text-ink">
               {t("guideSec6Title")}
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{t("guideSec6Desc")}</p>
-            <p className="mt-1 text-sm text-slate-600 leading-relaxed">{t("guideSec6Desc2")}</p>
+            <p className="mt-2 text-sm text-ink-muted leading-relaxed">{t("guideSec6Desc")}</p>
+            <p className="mt-1 text-sm text-ink-muted leading-relaxed">{t("guideSec6Desc2")}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {/* 출원 대행 */}
               <div className="rounded-2xl border border-blue-200 bg-white p-5 flex flex-col">
-                <h4 className="text-sm font-bold text-slate-900">{t("step7AgencyTitle")}</h4>
-                <p className="mt-1.5 text-xs text-slate-500">{t("step7AgencyDesc")}</p>
+                <h4 className="text-sm font-bold text-ink">{t("step7AgencyTitle")}</h4>
+                <p className="mt-1.5 text-xs text-ink-subtle">{t("step7AgencyDesc")}</p>
                 <ul className="mt-3 flex-1 space-y-2">
                   {(["step7AgencyF1","step7AgencyF2","step7AgencyF3","step7AgencyF4"] as const).map((key, i) => (
                     <li key={key} className="flex items-start gap-2">
@@ -2187,9 +2187,9 @@ function SelfGuide({
               </div>
 
               {/* 변리사 검토 및 출원 의뢰 */}
-              <div className="rounded-2xl border border-blue-600 bg-blue-50/50 p-5 flex flex-col">
-                <h4 className="text-sm font-bold text-slate-900">{t("step7ReviewTitle")}</h4>
-                <p className="mt-1.5 text-xs text-slate-500">{t("step7ReviewDesc")}</p>
+              <div className="rounded-2xl border border-brand bg-brand-soft/50 p-5 flex flex-col">
+                <h4 className="text-sm font-bold text-ink">{t("step7ReviewTitle")}</h4>
+                <p className="mt-1.5 text-xs text-ink-subtle">{t("step7ReviewDesc")}</p>
                 <ul className="mt-3 flex-1 space-y-2">
                   {(["step7ReviewF1","step7ReviewF2","step7ReviewF3","step7ReviewF4","step7ReviewF5"] as const).map((key) => (
                     <li key={key} className="flex items-start gap-2">
@@ -2203,7 +2203,7 @@ function SelfGuide({
                 <button
                   type="button"
                   onClick={() => onRequestService("review")}
-                  className="mt-4 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+                  className="mt-4 w-full rounded-xl bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-strong transition-colors"
                 >
                   {t("step7ReviewButton")}
                 </button>
@@ -2216,7 +2216,7 @@ function SelfGuide({
             <button
               type="button"
               onClick={onGoBack}
-              className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="rounded-xl border border-line bg-white px-6 py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
             >
               {t("prev")}
             </button>
@@ -2239,15 +2239,15 @@ function GuideSection({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+    <div className="rounded-2xl border border-line bg-white p-5 md:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
           {number}
         </span>
-        <h2 className="text-base font-bold text-slate-900">{title}</h2>
+        <h2 className="text-base font-bold text-ink">{title}</h2>
       </div>
       {desc && (
-        <p className="mt-3 text-sm text-slate-600 leading-relaxed">{desc}</p>
+        <p className="mt-3 text-sm text-ink-muted leading-relaxed">{desc}</p>
       )}
       {children}
     </div>
@@ -2256,9 +2256,9 @@ function GuideSection({
 
 function GuideStep({ label, desc }: { label: string; desc: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+    <div className="rounded-xl bg-surface border border-slate-100 p-3">
       <p className="text-sm font-medium text-slate-800">{label}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{desc}</p>
+      <p className="mt-0.5 text-xs text-ink-subtle">{desc}</p>
     </div>
   );
 }

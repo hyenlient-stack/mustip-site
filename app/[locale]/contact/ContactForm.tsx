@@ -215,7 +215,7 @@ export default function ContactForm() {
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "email"
                   ? "border-slate-900 bg-slate-900 text-white"
-                  : "bg-white text-slate-700 hover:bg-slate-50",
+                  : "bg-white text-slate-700 hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("email")}
             >
@@ -228,7 +228,7 @@ export default function ContactForm() {
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "phone"
                   ? "border-slate-900 bg-slate-900 text-white"
-                  : "bg-white text-slate-700 hover:bg-slate-50",
+                  : "bg-white text-slate-700 hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("phone")}
             >
@@ -261,10 +261,10 @@ export default function ContactForm() {
           maxLength={4000}
           required
         />
-        <div className="mt-1 text-xs text-slate-500">{message.length}/4000</div>
+        <div className="mt-1 text-xs text-ink-subtle">{message.length}/4000</div>
       </div>
 
-      <div className="rounded-xl border bg-slate-50 p-3">
+      <div className="rounded-xl border bg-surface p-3">
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
@@ -273,9 +273,9 @@ export default function ContactForm() {
             onChange={(e) => setConsent(e.target.checked)}
           />
           <span>
-            <span className="font-medium text-slate-900">{t("consentTitle")}</span>
+            <span className="font-medium text-ink">{t("consentTitle")}</span>
             {t("consentAgree")}
-            <span className="mt-1 block text-xs text-slate-500">
+            <span className="mt-1 block text-xs text-ink-subtle">
               {t("consentText")}
             </span>
           </span>
@@ -294,14 +294,14 @@ export default function ContactForm() {
         className={[
           "w-full rounded-xl px-4 py-2.5 text-sm font-medium",
           !canSubmit || loading
-            ? "cursor-not-allowed bg-slate-200 text-slate-500"
+            ? "cursor-not-allowed bg-slate-200 text-ink-subtle"
             : "bg-slate-900 text-white hover:bg-slate-800",
         ].join(" ")}
       >
         {loading ? t("submitting") : t("submitButton")}
       </button>
 
-      <p className="text-xs leading-5 text-slate-500">
+      <p className="text-xs leading-5 text-ink-subtle">
         {t("footerNote")}
       </p>
     </form>

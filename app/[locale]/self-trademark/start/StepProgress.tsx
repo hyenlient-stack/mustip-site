@@ -13,16 +13,16 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
     <div className="mb-8">
       {/* Mobile: simple text */}
       <div className="flex items-center justify-between md:hidden">
-        <span className="text-sm font-medium text-slate-900">
+        <span className="text-sm font-medium text-ink">
           {currentStep} / {totalSteps}
         </span>
-        <span className="text-sm text-slate-500">
+        <span className="text-sm text-ink-subtle">
           {stepLabels[currentStep - 1]}
         </span>
       </div>
       <div className="mt-2 h-1.5 rounded-full bg-slate-100 md:hidden">
         <div
-          className="h-full rounded-full bg-blue-600 transition-all duration-300"
+          className="h-full rounded-full bg-brand transition-all duration-300"
           style={{ width: `${(currentStep / totalSteps) * 100}%` }}
         />
       </div>
@@ -39,7 +39,7 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
                 <div
                   className={clsx(
                     "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors",
-                    isActive && "bg-blue-600 text-white",
+                    isActive && "bg-brand text-white",
                     isDone && "bg-blue-100 text-blue-700",
                     !isActive && !isDone && "bg-slate-100 text-slate-400"
                   )}
@@ -55,7 +55,7 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
                 <span
                   className={clsx(
                     "text-[11px] whitespace-nowrap",
-                    isActive ? "text-blue-600 font-semibold" : "text-slate-400"
+                    isActive ? "text-brand font-semibold" : "text-slate-400"
                   )}
                 >
                   {stepLabels[i]}

@@ -10,6 +10,15 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-ink: var(--color-slate-900);
+  --color-ink-muted: var(--color-slate-600);
+  --color-ink-subtle: var(--color-slate-500);
+  --color-line: var(--color-slate-200);
+  --color-surface: var(--color-slate-50);
+  --color-brand: var(--color-blue-600);
+  --color-brand-strong: var(--color-blue-700);
+  --color-brand-soft: var(--color-blue-50);
 }
 
 
@@ -18,12 +27,8 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* 키보드 포커스 가시화 */
-:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
 /* 선택: 본문 타이포그래피 살짝 보강 */
 .prose h1, .prose h2, .prose h3 { @apply font-semibold; }

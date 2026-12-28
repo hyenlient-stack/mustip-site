@@ -72,7 +72,7 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
     : "flex items-center gap-1.5 text-sm font-medium px-2 py-1.5 rounded-lg transition-colors";
 
   const triggerColor = solidHeader
-    ? "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
+    ? "text-slate-700 hover:text-ink hover:bg-slate-100"
     : "text-white/90 hover:text-white hover:bg-white/10";
 
   return (
@@ -129,7 +129,7 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 mt-1.5 w-36 rounded-lg border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-black/5 z-50"
+          className="absolute right-0 mt-1.5 w-36 rounded-lg border border-line bg-white py-1 shadow-lg ring-1 ring-black/5 z-50"
         >
           {routing.locales.map((l) => {
             const isActive = locale === l;
@@ -143,15 +143,15 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
                 className={clsx(
                   "flex w-full items-center justify-between gap-2 px-4 py-2 text-sm transition-colors text-left",
                   isActive
-                    ? "bg-slate-50 text-slate-900 font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-surface text-ink font-semibold"
+                    : "text-ink-muted hover:bg-surface hover:text-ink"
                 )}
               >
                 <span>{LOCALE_LABELS[l] ?? l}</span>
                 {isActive && (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 text-blue-600 shrink-0"
+                    className="h-4 w-4 text-brand shrink-0"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2.5}

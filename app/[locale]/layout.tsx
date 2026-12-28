@@ -86,7 +86,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <head>
         <meta name="google" content="notranslate" />
       </head>
-      <body className="min-h-dvh bg-white text-slate-900 antialiased">
+      <body className="min-h-dvh bg-white text-ink antialiased">
         <JsonLd data={[organizationLd(locale), websiteLd(locale)]} />
         <PHProvider>
           <Suspense fallback={null}>

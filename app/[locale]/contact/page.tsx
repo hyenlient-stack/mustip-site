@@ -35,16 +35,16 @@ export default async function ContactPage({
     <div className="mx-auto w-full max-w-6xl px-4 py-6 md:py-14">
       {/* Header */}
       <section className="mb-6 space-y-3 md:mb-10 md:space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-slate-600">
+        <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-ink-muted">
           <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
           {t("badge")}
         </div>
 
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink md:text-4xl">
           {t("title")}
         </h1>
 
-        <p className="max-w-2xl text-sm leading-6 text-slate-600 md:text-base md:leading-7">
+        <p className="max-w-2xl text-sm leading-6 text-ink-muted md:text-base md:leading-7">
           {t("intro1")}
           <br />
           {t("intro2")}
@@ -62,7 +62,7 @@ export default async function ContactPage({
           <span className="text-xs font-semibold tracking-widest text-slate-400">
             {t("locationLabel")}
           </span>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
             {t("locationTitle")}
           </h2>
         </div>
@@ -102,11 +102,11 @@ export default async function ContactPage({
                 />
               </svg>
               <div className="text-sm">
-                <div className="font-medium text-slate-900">
+                <div className="font-medium text-ink">
                   {t("addressLabel")}
                 </div>
-                <div className="mt-0.5 text-slate-600">{t("address")}</div>
-                <div className="mt-0.5 text-slate-500">{t("directions")}</div>
+                <div className="mt-0.5 text-ink-muted">{t("address")}</div>
+                <div className="mt-0.5 text-ink-subtle">{t("directions")}</div>
               </div>
             </div>
 
@@ -125,8 +125,8 @@ export default async function ContactPage({
                 />
               </svg>
               <div className="text-sm">
-                <div className="font-medium text-slate-900">{t("phone")}</div>
-                <div className="mt-0.5 text-slate-600">02-526-6710 (+82-2-526-6710)</div>
+                <div className="font-medium text-ink">{t("phone")}</div>
+                <div className="mt-0.5 text-ink-muted">02-526-6710 (+82-2-526-6710)</div>
               </div>
             </div>
 
@@ -145,10 +145,10 @@ export default async function ContactPage({
                 />
               </svg>
               <div className="text-sm">
-                <div className="font-medium text-slate-900">
+                <div className="font-medium text-ink">
                   {t("emailLabel")}
                 </div>
-                <div className="mt-0.5 text-slate-600">mustip@mustip.co.kr</div>
+                <div className="mt-0.5 text-ink-muted">mustip@mustip.co.kr</div>
               </div>
             </div>
           </div>

@@ -14,12 +14,12 @@ export default function Error({
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
-      <p className="text-sm font-semibold text-slate-500">{t("label")}</p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+      <p className="text-sm font-semibold text-ink-subtle">{t("label")}</p>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">
         {t("title")}
       </h1>
 
-      <p className="mt-4 text-slate-600">
+      <p className="mt-4 text-ink-muted">
         {process.env.NODE_ENV === "development" ? error.message : null}
       </p>
 
@@ -34,7 +34,7 @@ export default function Error({
 
         <Link
           href="/"
-          className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+          className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface"
         >
           {t("home")}
         </Link>

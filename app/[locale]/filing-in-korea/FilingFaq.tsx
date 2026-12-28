@@ -23,7 +23,7 @@ function RichAnswer({ text }: { text: string }) {
   const blocks = text.split(/\n\n+/);
 
   return (
-    <div className="space-y-3 text-sm leading-6 text-slate-600">
+    <div className="space-y-3 text-sm leading-6 text-ink-muted">
       {blocks.map((block, bi) => {
         const lines = block.split("\n");
         const isBulletBlock = lines.every((l) => l.startsWith("- "));
@@ -101,14 +101,14 @@ function AccordionItem({
       >
         {/* Q marker */}
         <span
-          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white"
+          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white"
           aria-hidden="true"
         >
           Q
         </span>
 
         {/* Question text */}
-        <span className="flex-1 text-sm font-medium leading-6 text-slate-900 md:text-base">
+        <span className="flex-1 text-sm font-medium leading-6 text-ink md:text-base">
           {item.q}
         </span>
 
@@ -137,11 +137,11 @@ function AccordionItem({
           id={panelId}
           role="region"
           aria-labelledby={headingId}
-          className="mb-2 flex gap-4 rounded-lg bg-slate-50 px-4 py-5"
+          className="mb-2 flex gap-4 rounded-lg bg-surface px-4 py-5"
         >
           {/* A marker */}
           <span
-            className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600"
+            className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-ink-muted"
             aria-hidden="true"
           >
             A
@@ -176,7 +176,7 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
       <div
         role="tablist"
         aria-label="FAQ categories"
-        className="flex gap-6 border-b border-slate-200"
+        className="flex gap-6 border-b border-line"
       >
         {groups.map((g) => {
           const isActive = g.key === activeKey;
@@ -192,8 +192,8 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
               className={[
                 "-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors",
                 isActive
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800",
+                  ? "border-brand text-brand"
+                  : "border-transparent text-ink-subtle hover:text-slate-800",
               ].join(" ")}
             >
               {g.label}

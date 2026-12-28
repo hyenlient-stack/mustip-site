@@ -64,14 +64,14 @@ export function NewsletterSignup() {
     <form onSubmit={onSubmit} className="space-y-4">
       {/* Heading row with mail icon */}
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
           </svg>
         </span>
         <div>
-          <h3 className="text-lg font-bold text-slate-900">{t("heading")}</h3>
-          <p className="mt-0.5 text-sm text-slate-600">{t("desc")}</p>
+          <h3 className="text-lg font-bold text-ink">{t("heading")}</h3>
+          <p className="mt-0.5 text-sm text-ink-muted">{t("desc")}</p>
         </div>
       </div>
 
@@ -120,7 +120,7 @@ export function NewsletterSignup() {
         </div>
       </div>
 
-      <label className="flex items-start gap-2 text-xs text-slate-600">
+      <label className="flex items-start gap-2 text-xs text-ink-muted">
         <input name="consent" type="checkbox" className="mt-0.5" />
         <span>{t("consent")}</span>
       </label>
@@ -132,7 +132,7 @@ export function NewsletterSignup() {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex w-full justify-center rounded-full bg-blue-600 px-6 py-3 text-base font-medium text-white transition hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+        className="inline-flex w-full justify-center rounded-full bg-brand px-6 py-3 text-base font-medium text-white transition hover:bg-brand-strong disabled:opacity-50 sm:w-auto"
       >
         {t("submit")}
       </button>

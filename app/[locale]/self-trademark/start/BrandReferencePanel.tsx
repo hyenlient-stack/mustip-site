@@ -52,7 +52,7 @@ export function BrandReferencePanel({
                 "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
                 isSelected
                   ? "border-indigo-400 bg-indigo-100 text-indigo-800 shadow-sm"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50"
+                  : "border-line bg-white text-ink-muted hover:border-indigo-200 hover:bg-indigo-50/50"
               )}
             >
               {/* 체크 아이콘 */}

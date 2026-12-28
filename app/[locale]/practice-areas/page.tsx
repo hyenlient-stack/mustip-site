@@ -82,10 +82,10 @@ export default async function PracticeAreasPage({
       <section className="py-10 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="text-center">
-            <p className="text-sm font-semibold tracking-widest text-blue-600">
+            <p className="text-sm font-semibold tracking-widest text-brand">
               {t("sectionLabel")}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
               {t("sectionTitle")}
             </h2>
           </div>
@@ -94,22 +94,22 @@ export default async function PracticeAreasPage({
             {AREAS.map((area) => (
               <div
                 key={area.title}
-                className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
+                className="group rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
                   {area.icon}
                 </div>
-                <h3 className="mt-5 text-lg font-bold text-slate-900">
+                <h3 className="mt-5 text-lg font-bold text-ink">
                   {area.title}
                 </h3>
-                <p className="text-sm text-slate-500">{area.en}</p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                <p className="text-sm text-ink-subtle">{area.en}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                   {area.desc}
                 </p>
-                <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
+                <ul className="mt-4 space-y-1.5 text-sm text-ink-muted">
                   {area.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                       {b}
                     </li>
                   ))}

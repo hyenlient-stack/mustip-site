@@ -56,7 +56,7 @@ export function Header() {
         className={clsx(
           "fixed top-0 z-50 w-full transition-colors",
           isHome && !scrolled && !menuOpen && "bg-transparent",
-          solidHeader && "bg-white/90 backdrop-blur border-b border-slate-200"
+          solidHeader && "bg-white/90 backdrop-blur border-b border-line"
         )}
       >
         <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
@@ -65,7 +65,7 @@ export function Header() {
             <span
               className={clsx(
                 "hidden xl:inline text-base xl:text-xl font-semibold whitespace-nowrap transition-colors",
-                solidHeader ? "text-slate-900" : "text-white"
+                solidHeader ? "text-ink" : "text-white"
               )}
             >
               {tc("firmName")}
@@ -91,8 +91,8 @@ export function Header() {
                           className={clsx(
                             "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm lg:text-base font-bold whitespace-nowrap transition-all",
                             solidHeader
-                              ? "bg-blue-600 text-white hover:bg-blue-700"
-                              : "bg-white text-blue-700 hover:bg-blue-50"
+                              ? "bg-brand text-white hover:bg-brand-strong"
+                              : "bg-white text-blue-700 hover:bg-brand-soft"
                           )}
                         >
                           {t(item.key as Parameters<typeof t>[0])}
@@ -116,8 +116,8 @@ export function Header() {
                               : "text-white/85 hover:text-white"),
                           solidHeader &&
                             (active
-                              ? "text-slate-900 border-b-2 border-slate-900"
-                              : "text-slate-600 hover:text-slate-900")
+                              ? "text-ink border-b-2 border-slate-900"
+                              : "text-ink-muted hover:text-ink")
                         )}
                       >
                         {t(item.key as Parameters<typeof t>[0])}
@@ -141,7 +141,7 @@ export function Header() {
               onClick={() => setMenuOpen(!menuOpen)}
               className={clsx(
                 "flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
-                solidHeader ? "text-slate-900" : "text-white"
+                solidHeader ? "text-ink" : "text-white"
               )}
               aria-label={t("menuToggle")}
               aria-expanded={menuOpen}
@@ -194,10 +194,10 @@ export function Header() {
                   className={clsx(
                     "block rounded-xl px-4 py-3 text-base font-medium transition-colors",
                     isFeatured
-                      ? "bg-blue-600 text-white font-bold"
+                      ? "bg-brand text-white font-bold"
                       : active
-                        ? "bg-slate-100 text-slate-900 font-semibold"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-slate-100 text-ink font-semibold"
+                        : "text-ink-muted hover:bg-surface hover:text-ink"
                   )}
                 >
                   <span className="flex items-center gap-2">

@@ -69,17 +69,17 @@ export default async function UpdateArticlePage({
       {/* PageHero provides the single h1 for this page */}
       <PageHero title={article.title[lang]} />
       <article className="mx-auto max-w-3xl px-4 md:px-6 py-12 md:py-20">
-        <Link href="/updates" className="text-sm text-blue-600 hover:underline">
+        <Link href="/updates" className="text-sm text-brand hover:underline">
           ← {t("backToList")}
         </Link>
-        <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+        <div className="mt-4 flex items-center gap-2 text-xs text-ink-subtle">
           <span>{article.date}</span>
           <span>·</span>
-          <span className="text-blue-600 font-medium">
+          <span className="text-brand font-medium">
             {CATEGORY_LABELS[article.category][lang]}
           </span>
         </div>
-        <p className="mt-4 text-lg leading-relaxed text-slate-600">
+        <p className="mt-4 text-lg leading-relaxed text-ink-muted">
           {article.summary[lang]}
         </p>
         {article.body?.[lang] && (
@@ -94,7 +94,7 @@ export default async function UpdateArticlePage({
             href={article.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-block text-sm text-blue-600 hover:underline"
+            className="mt-6 inline-block text-sm text-brand hover:underline"
           >
             {t("sourceLink")} ↗
           </a>

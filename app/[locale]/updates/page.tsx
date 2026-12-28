@@ -56,37 +56,37 @@ export default async function UpdatesPage({
       <PageHero title={t("heroTitle")} subtitle={t("heroSubtitle")} />
       <section className="py-10 md:py-20">
         <div className="mx-auto max-w-4xl px-4 md:px-6">
-          <p className="text-sm font-semibold tracking-widest text-blue-600">
+          <p className="text-sm font-semibold tracking-widest text-brand">
             {t("sectionLabel")}
           </p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
             {t("sectionTitle")}
           </h2>
           {articles.length === 0 ? (
-            <p className="mt-8 text-slate-500">{t("noArticles")}</p>
+            <p className="mt-8 text-ink-subtle">{t("noArticles")}</p>
           ) : (
             <ul className="mt-8 space-y-6">
               {articles.map((article) => (
                 <li
                   key={article.slug}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition"
+                  className="rounded-2xl border border-line bg-white p-6 shadow-sm hover:shadow-md transition"
                 >
-                  <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                  <div className="flex items-center gap-2 text-xs text-ink-subtle mb-2">
                     <span>{article.date}</span>
                     <span>·</span>
-                    <span className="text-blue-600 font-medium">
+                    <span className="text-brand font-medium">
                       {CATEGORY_LABELS[article.category][lang]}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-ink">
                     {article.title[lang]}
                   </h3>
-                  <p className="mt-2 text-slate-600 leading-relaxed">
+                  <p className="mt-2 text-ink-muted leading-relaxed">
                     {article.summary[lang]}
                   </p>
                   <Link
                     href={`/updates/${article.slug}`}
-                    className="mt-3 inline-block text-sm font-medium text-blue-600 hover:underline"
+                    className="mt-3 inline-block text-sm font-medium text-brand hover:underline"
                   >
                     {t("readMore")} →
                   </Link>

@@ -107,7 +107,7 @@ export default function HomeClient() {
           <div className="mt-6 md:mt-8 flex flex-wrap items-center justify-center gap-3 md:gap-4">
             <Link
               href="/contact"
-              className="inline-flex rounded-full bg-blue-600 px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-blue-700 transition"
+              className="inline-flex rounded-full bg-brand px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-brand-strong transition"
             >
               {t("ctaConsult")}
             </Link>
@@ -126,15 +126,15 @@ export default function HomeClient() {
       </section>
 
       {/* CLIENT LOGOS */}
-      <section id="clients" className="w-full bg-slate-50 py-12 md:py-20 scroll-mt-20">
+      <section id="clients" className="w-full bg-surface py-12 md:py-20 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="text-center">
-            <h2 className="text-xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-xl md:text-4xl font-extrabold tracking-tight text-ink">
               {t("clientsTitle1")}
               <br />
               {t("clientsTitle2")}
             </h2>
-            <p className="mt-2 md:mt-3 text-xs md:text-base text-slate-600">
+            <p className="mt-2 md:mt-3 text-xs md:text-base text-ink-muted">
               {t("clientsSubtitle")}
             </p>
           </div>

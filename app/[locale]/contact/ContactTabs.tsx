@@ -19,8 +19,8 @@ export default function ContactTabs() {
           className={[
             "flex-1 md:flex-none px-4 md:px-5 py-3 text-sm font-medium transition-colors text-center",
             activeTab === "email"
-              ? "border-b-2 border-slate-900 text-slate-900"
-              : "text-slate-500 hover:text-slate-700",
+              ? "border-b-2 border-slate-900 text-ink"
+              : "text-ink-subtle hover:text-slate-700",
           ].join(" ")}
           onClick={() => setActiveTab("email")}
         >
@@ -31,8 +31,8 @@ export default function ContactTabs() {
           className={[
             "flex-1 md:flex-none px-4 md:px-5 py-3 text-sm font-medium transition-colors text-center",
             activeTab === "kakao"
-              ? "border-b-2 border-slate-900 text-slate-900"
-              : "text-slate-500 hover:text-slate-700",
+              ? "border-b-2 border-slate-900 text-ink"
+              : "text-ink-subtle hover:text-slate-700",
           ].join(" ")}
           onClick={() => setActiveTab("kakao")}
         >
@@ -72,8 +72,8 @@ function EmailTab() {
                 />
               </svg>
               <div>
-                <div className="font-medium text-slate-900">{t("phone")}</div>
-                <div className="text-slate-600">02-526-6710 (+82-2-526-6710)</div>
+                <div className="font-medium text-ink">{t("phone")}</div>
+                <div className="text-ink-muted">02-526-6710 (+82-2-526-6710)</div>
               </div>
             </div>
 
@@ -92,10 +92,10 @@ function EmailTab() {
                 />
               </svg>
               <div>
-                <div className="font-medium text-slate-900">
+                <div className="font-medium text-ink">
                   {t("emailLabel")}
                 </div>
-                <div className="text-slate-600">mustip@mustip.co.kr</div>
+                <div className="text-ink-muted">mustip@mustip.co.kr</div>
               </div>
             </div>
 
@@ -119,18 +119,18 @@ function EmailTab() {
                 />
               </svg>
               <div>
-                <div className="font-medium text-slate-900">
+                <div className="font-medium text-ink">
                   {t("addressLabel")}
                 </div>
-                <div className="text-slate-600">{t("address")}</div>
+                <div className="text-ink-muted">{t("address")}</div>
               </div>
             </div>
           </div>
 
           <hr className="my-4" />
 
-          <div className="space-y-2 text-sm text-slate-600">
-            <div className="font-medium text-slate-900">
+          <div className="space-y-2 text-sm text-ink-muted">
+            <div className="font-medium text-ink">
               {t("quickTipsTitle")}
             </div>
             <ul className="list-disc space-y-1 pl-5">
@@ -142,17 +142,17 @@ function EmailTab() {
           </div>
         </div>
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-xs leading-5 text-ink-subtle">
           {t("autoReplyNote")}
         </p>
       </section>
 
       {/* Right: Form */}
       <section className="order-1 md:order-2 rounded-2xl border bg-white p-5 shadow-sm md:p-7">
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold text-ink">
           {t("formTitle")}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">{t("formSubtitle")}</p>
+        <p className="mt-1 text-sm text-ink-muted">{t("formSubtitle")}</p>
 
         <div className="mt-6">
           <ContactForm />
@@ -179,11 +179,11 @@ function KakaoTab() {
           </svg>
         </div>
 
-        <h3 className="mt-5 text-xl font-semibold text-slate-900">
+        <h3 className="mt-5 text-xl font-semibold text-ink">
           {t("kakaoTitle")}
         </h3>
 
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-3 text-sm leading-6 text-ink-muted">
           {t("kakaoDesc")}
         </p>
 
@@ -199,7 +199,7 @@ function KakaoTab() {
           {t("kakaoButton")}
         </a>
 
-        <div className="mt-6 space-y-1 text-xs text-slate-500">
+        <div className="mt-6 space-y-1 text-xs text-ink-subtle">
           <p>{t("kakaoHours")}</p>
           <p>{t("kakaoNote")}</p>
         </div>

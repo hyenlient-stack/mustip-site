@@ -49,10 +49,10 @@ export default async function AboutPage({
 
       <section className="py-10 md:py-20">
         <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
             {t("introHeading")}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 md:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
             {t("intro")}
           </p>
         </div>
@@ -61,19 +61,19 @@ export default async function AboutPage({
       <section className="py-6 md:py-12">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="text-center mb-10">
-            <p className="text-sm font-semibold tracking-widest text-blue-600">
+            <p className="text-sm font-semibold tracking-widest text-brand">
               {t("sectionLabel")}
             </p>
-            <h2 className="mt-2 text-xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-xl md:text-3xl font-extrabold tracking-tight text-ink">
               {t("sectionTitle")}
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             {items.map((it) => (
-              <div key={it.num} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <span className="text-sm font-bold text-blue-600">{it.num}.</span>
-                <h3 className="mt-1 text-lg font-bold text-slate-900">{it.title}</h3>
-                <p className="mt-2 leading-relaxed text-slate-600">{it.desc}</p>
+              <div key={it.num} className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <span className="text-sm font-bold text-brand">{it.num}.</span>
+                <h3 className="mt-1 text-lg font-bold text-ink">{it.title}</h3>
+                <p className="mt-2 leading-relaxed text-ink-muted">{it.desc}</p>
               </div>
             ))}
           </div>

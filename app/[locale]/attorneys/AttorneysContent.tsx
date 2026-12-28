@@ -214,10 +214,10 @@ export function AttorneysContent() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         {/* Section Header */}
         <div className="text-center">
-          <p className="text-sm font-semibold tracking-widest text-blue-600">
+          <p className="text-sm font-semibold tracking-widest text-brand">
             {t("sectionLabel")}
           </p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-4xl">
             {t("sectionTitle")}
           </h2>
         </div>
@@ -227,7 +227,7 @@ export function AttorneysContent() {
           <div
             key={person.name}
             ref={(el) => { allRefs.current[refIdx++] = el; }}
-            className="mt-8 md:mt-14 flex flex-col items-center gap-5 md:gap-8 rounded-2xl border border-slate-200 bg-white p-5 md:p-10 shadow-sm opacity-0 translate-y-8 transition-all duration-700 md:flex-row md:gap-12"
+            className="mt-8 md:mt-14 flex flex-col items-center gap-5 md:gap-8 rounded-2xl border border-line bg-white p-5 md:p-10 shadow-sm opacity-0 translate-y-8 transition-all duration-700 md:flex-row md:gap-12"
           >
             <div className="h-48 w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 md:h-72 md:w-56">
               <img
@@ -240,14 +240,14 @@ export function AttorneysContent() {
             <div className="flex-1 min-w-0 text-center md:text-left">
               <div className="flex flex-wrap justify-center gap-2 md:justify-start">
                 {person.roles.length > 0 ? person.roles.map((r) => (
-                  <span key={r} className="inline-block rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white">
+                  <span key={r} className="inline-block rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">
                     {r}
                   </span>
                 )) : (
                   <span className="inline-block px-3 py-1 text-xs invisible">placeholder</span>
                 )}
               </div>
-              <h3 className="mt-3 text-2xl font-bold text-slate-900 md:text-3xl">
+              <h3 className="mt-3 text-2xl font-bold text-ink md:text-3xl">
                 {person.name}
               </h3>
 
@@ -255,31 +255,31 @@ export function AttorneysContent() {
                 {person.specialties.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700"
+                    className="rounded-full border border-blue-200 bg-brand-soft px-3 py-1 text-xs font-medium text-blue-700"
                   >
                     {s}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-4 md:mt-6 grid gap-6 md:gap-10 text-sm text-slate-600 md:grid-cols-2">
+              <div className="mt-4 md:mt-6 grid gap-6 md:gap-10 text-sm text-ink-muted md:grid-cols-2">
                 <div>
-                  <h4 className="font-semibold text-slate-900">{t("education")}</h4>
+                  <h4 className="font-semibold text-ink">{t("education")}</h4>
                   <ul className="mt-2 space-y-1">
                     {person.education.map((e) => (
                       <li key={e} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                         {e}
                       </li>
                     ))}
                   </ul>
                   {person.activities.length > 0 && (
                     <>
-                      <h4 className="mt-4 font-semibold text-slate-900">{t("activities")}</h4>
+                      <h4 className="mt-4 font-semibold text-ink">{t("activities")}</h4>
                       <ul className="mt-2 space-y-1">
                         {person.activities.map((a) => (
                           <li key={a} className="flex items-start gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                             {a}
                           </li>
                         ))}
@@ -288,11 +288,11 @@ export function AttorneysContent() {
                   )}
                 </div>
                 <div>
-                  <h4 className="font-semibold text-slate-900">{t("career")}</h4>
+                  <h4 className="font-semibold text-ink">{t("career")}</h4>
                   <ul className="mt-2 space-y-1">
                     {person.career.map((c) => (
                       <li key={c} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                         {c}
                       </li>
                     ))}

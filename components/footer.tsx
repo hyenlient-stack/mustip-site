@@ -8,8 +8,8 @@ export async function Footer() {
   const locale = await getLocale();
 
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10 text-sm text-slate-600">
+    <footer className="border-t border-line bg-white">
+      <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10 text-sm text-ink-muted">
         {/* 뉴스레터 */}
         {locale !== "ko" && (
           <div className="mb-8 md:mb-10">
@@ -30,7 +30,7 @@ export async function Footer() {
               height={120}
               className="h-10 w-auto"
             />
-            <span className="text-base font-semibold text-slate-900">
+            <span className="text-base font-semibold text-ink">
               {t("firmName")}
             </span>
           </div>
@@ -48,7 +48,7 @@ export async function Footer() {
               {t("emailLabel")}{" "}
               <a
                 href={`mailto:${t("email")}`}
-                className="underline hover:text-slate-900"
+                className="underline hover:text-ink"
               >
                 {t("email")}
               </a>
@@ -57,20 +57,20 @@ export async function Footer() {
         </div>
 
         {/* 구분선 */}
-        <div className="my-8 border-t border-slate-200" />
+        <div className="my-8 border-t border-line" />
 
         {/* Quick Links */}
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/updates" className="text-sm text-slate-600 hover:text-slate-900 transition">
+          <Link href="/updates" className="text-sm text-ink-muted hover:text-ink transition">
             {t("updatesLink")}
           </Link>
-          <Link href="/filing-in-korea" className="text-sm text-slate-600 hover:text-slate-900 transition">
+          <Link href="/filing-in-korea" className="text-sm text-ink-muted hover:text-ink transition">
             {t("filingLink")}
           </Link>
         </div>
 
         {/* 하단 저작권 */}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-subtle">
           {t("copyright", { year: new Date().getFullYear() })}
         </p>
       </div>
