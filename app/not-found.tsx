@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function GlobalNotFound() {
   return (
     <html lang="ko" className="scroll-smooth">
-      <body className="min-h-dvh bg-white text-ink antialiased">
+      <body className="min-h-dvh bg-white text-ink">
         <div className="mx-auto max-w-3xl px-6 py-16">
           <p className="text-sm font-semibold text-ink-subtle">404</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">
