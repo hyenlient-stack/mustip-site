@@ -15,6 +15,7 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 007 | [Backdrop div and transition-all](007-interaction-semantics.md) | B-8a, G-4, G-5 | — | **done**, merged to main | `cbb5e67` (base `b61b442`) |
 | 008 | ["BEST" badge: remove](008-best-badge.md) | UR-1, DEC-5, LK-01 | — | **done**, merged to main | `b61b442` (base `18b155d`) |
 | 009 | [Korean word-break](009-korean-word-break.md) | owner request, KR-7 spirit | TOUCHES-DS | **done**, merged to main | see `git log` (base `067a250`) |
+| 010 | [Unused translation keys](010-unused-translation-keys.md) | housekeeping | — | **done**, merged to main | see `git log` (base `8f1fb31`) |
 
 All forks closed by the owner on 2026-12-28; no plan is blocked.
 
