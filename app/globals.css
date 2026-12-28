@@ -38,6 +38,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Korean breaks between words, not inside them. Scoped to ko: Japanese and
+   Chinese have no spaces, so keep-all would stop them from wrapping at all. */
+html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 /* 키보드 포커스 가시화 */
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
