@@ -1,24 +1,21 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import clsx from "clsx";
 import { StepProgress } from "./StepProgress";
 import { BrandReferencePanel } from "./BrandReferencePanel";
 import { brandReferences, categoryBrands } from "@/lib/self-trademark/brand-references";
 import posthog from "posthog-js";
-import type { BrandReference } from "@/lib/self-trademark/types";
 import { businessCategories } from "@/lib/self-trademark/categories";
 import { analyzeBusinessDescription, analyzeCategoryDescription } from "@/lib/self-trademark/analyze";
-import { recommendGoods, countNiceClasses } from "@/lib/self-trademark/recommend";
+import { recommendGoods } from "@/lib/self-trademark/recommend";
 import type {
   TrademarkType,
   ApplicantType,
   UsageType,
   GoodsCandidate,
   ServiceOption,
-  ApplicationData,
 } from "@/lib/self-trademark/types";
 
 const TOTAL_STEPS = 7;
@@ -181,17 +178,6 @@ export function StartFlow() {
     () => recommendedGoods.filter((g) => selectedGoods.includes(g.id)),
     [recommendedGoods, selectedGoods]
   );
-
-  // Initialize goods selection when entering step 5
-  const initGoods = useCallback(() => {
-    if (!goodsInitialized) {
-      const essentialIds = recommendedGoods
-        .filter((g) => g.type === "essential")
-        .map((g) => g.id);
-      setSelectedGoods(essentialIds);
-      setGoodsInitialized(true);
-    }
-  }, [recommendedGoods, goodsInitialized]);
 
   // Analyze business description
   const analyzedType = useMemo(() => {
