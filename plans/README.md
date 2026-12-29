@@ -17,6 +17,7 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 009 | [Korean word-break](009-korean-word-break.md) | owner request, KR-7 spirit | TOUCHES-DS | **done**, merged to main | see `git log` (base `067a250`) |
 | 010 | [Unused translation keys](010-unused-translation-keys.md) | housekeeping | — | **done**, merged to main | see `git log` (base `8f1fb31`) |
 | 011 | [Default border colour, contact cards](011-border-default-and-contact-cards.md) | US-004, DEC-2/3, WCAG 1.4.11 | TOUCHES-DS | **done**, merged to main | see `git log` (base `1ad3197`) |
+| 012 | [Colour scale, second pass](012-color-tokens-2.md) | B-2, US-004 | TOUCHES-DS | **done**, merged to main | see `git log` (base `dde15eb`) |
 
 All forks closed by the owner on 2026-12-28; no plan is blocked.
 
