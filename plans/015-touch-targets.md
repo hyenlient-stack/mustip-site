@@ -1,6 +1,6 @@
 # 015 — Touch targets under 44 px on phones (REQUIRES-APPROVAL)
 
-**Status:** blocked on owner · **Flags:** REQUIRES-APPROVAL (fork below); TOUCHES-DS
+**Status:** DONE, merged to main (commit "feat(ux): 44px touch targets and press feedback"). Owner chose the hybrid on 2026-12-29: `@utility hit-area` (centred ::before of at least 44×44, look unchanged) on the header logo/menu/language button, footer links, CTA pills, the update/restart text buttons and the newsletter consent label; visible `min-h-11` on contact fields, reply toggles, submit and the trademark-flow buttons; footer row gap 8→24 px so extended areas do not overlap. Verified for 56 small-looking targets at 390 px by sampling the four edge points of the 44×44 box with `elementFromPoint`: all resolve to the element; the only misses were the Next.js dev indicator (dev only). Not covered: desktop (KR-3d is soft and was not filed), landscape phones, a screen reader pass. Known side effect: header text anti-aliasing switches from greyscale to subpixel in headless screenshots (no position or colour change). · **Flags:** fork closed. Was: REQUIRES-APPROVAL (fork below); TOUCHES-DS
 **Rules:** KR-3 (hard: 44×44 px hit area on touch screens, neighbours must not overlap); KR-3d is the soft desktop version and is not filed · canon public-2026.11.06-1 / 2ff9cedd…ab78f (re-read and re-verified 2026-12-29) · measured in Chromium against `main` after plan 012
 
 ## Problem (measured at 390 px, interactive elements, inline text links excluded: 9 of those are exempt under WCAG 2.5.8)

@@ -1,6 +1,6 @@
 # 017 — Pressed buttons give no feedback (REQUIRES-APPROVAL)
 
-**Status:** blocked on owner · **Flags:** REQUIRES-APPROVAL, TOUCHES-DS
+**Status:** DONE, merged to main (same commit as 015). Owner chose Route A on 2026-12-29: one `@media (prefers-reduced-motion: no-preference)` rule in `app/globals.css` (`button:not(:disabled):not(.no-press):active, [role=button], .press:active { scale: .96; transition: scale 80ms }`), `.press` on the CTA links, `.no-press` on the 8 FAQ rows and the full-screen menu backdrop. Verified by pressing: regular button and `.press` link → 0.96, disabled and reduced-motion → none, FAQ rows → none. Release snaps back instantly where the element already has its own `transition-*` utility (a utility on the element wins over the base transition); acceptable. · **Flags:** fork closed. Was: REQUIRES-APPROVAL, TOUCHES-DS
 **Rules:** KR-10 (hard: a pressed button responds with `scale(0.96)`; no feedback is a finding) versus UR-1 (nothing visible ships unless requested) · canon public-2026.11.06-1 / 2ff9cedd…ab78f (re-read and re-verified 2026-12-29) · measured in Chromium against `main` after plan 012
 
 ## Problem

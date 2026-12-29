@@ -20,11 +20,11 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 012 | [Colour scale, second pass](012-color-tokens-2.md) | B-2, US-004 | TOUCHES-DS | **done**, merged to main | see `git log` (base `dde15eb`) |
 | 013 | [Step-number contrast](013-step-number-contrast.md) | DEC-6 | — | **done**, merged to main | see `git log` |
 | 014 | [Contact "LOCATION" eyebrow](014-contact-location-eyebrow.md) | DEC-7 (decided in 004) | — | **done**, merged to main | see `git log` |
-| 015 | [Touch targets on phones](015-touch-targets.md) | KR-3 | REQUIRES-APPROVAL, TOUCHES-DS | blocked on owner | — |
+| 015 | [Touch targets on phones](015-touch-targets.md) | KR-3 | REQUIRES-APPROVAL, TOUCHES-DS | **done**, merged to main | see `git log` |
 | 016 | [Icon-tile grid](016-icon-tile-grid.md) | DEC-8 | REQUIRES-APPROVAL | **done**, merged to main (owner chose B) | see `git log` |
-| 017 | [Press feedback](017-press-feedback.md) | KR-10 vs UR-1 | REQUIRES-APPROVAL, TOUCHES-DS | blocked on owner | — |
+| 017 | [Press feedback](017-press-feedback.md) | KR-10 vs UR-1 | REQUIRES-APPROVAL, TOUCHES-DS | **done**, merged to main | see `git log` |
 
-Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): 013, 014 and 016 are done; the owner decided 015 (hybrid: invisible hit areas for links/header, bigger visible fields) and 017 (add press feedback globally) on 2026-12-29, both being executed next.
+Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 
 ## Execution order
 1. 001 first (design-system source; 005 B2 uses its `border-line` token).
