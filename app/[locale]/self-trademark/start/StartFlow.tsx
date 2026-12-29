@@ -413,7 +413,7 @@ export function StartFlow() {
 
           <div className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-ink-body mb-1">
                 {t("step7ContactName")} <span className="text-red-500">*</span>
               </label>
               <input
@@ -425,7 +425,7 @@ export function StartFlow() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-ink-body mb-1">
                 {t("step7ContactPhone")} <span className="text-red-500">*</span>
               </label>
               <input
@@ -437,7 +437,7 @@ export function StartFlow() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-ink-body mb-1">
                 {t("step7ContactEmail")} <span className="text-red-500">*</span>
               </label>
               <input
@@ -458,7 +458,7 @@ export function StartFlow() {
             <button
               type="button"
               onClick={() => { setPendingOption(null); setSendError(""); }}
-              className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+              className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
             >
               {t("step7ContactBack")}
             </button>
@@ -492,7 +492,7 @@ export function StartFlow() {
                   type="button"
                   disabled={sending}
                   onClick={() => setShowConfirm(false)}
-                  className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+                  className="flex-1 rounded-xl border border-line py-2.5 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
                 >
                   {t("step7ConfirmNo")}
                 </button>
@@ -727,7 +727,7 @@ function Step1({
       <div className="mt-6 space-y-6">
         {/* 상표명 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label className="block text-sm font-medium text-ink-body mb-1.5">
             {t("step1TrademarkName")} *
           </label>
           <input
@@ -741,7 +741,7 @@ function Step1({
 
         {/* 상표 형태 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label className="block text-sm font-medium text-ink-body mb-1.5">
             {t("step1TrademarkType")}
           </label>
           <div className="flex flex-wrap gap-2">
@@ -753,7 +753,7 @@ function Step1({
                 className={clsx(
                   "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   trademarkType === tt.value
-                    ? "border-brand bg-brand-soft text-blue-700"
+                    ? "border-brand bg-brand-soft text-brand-strong"
                     : "border-line text-ink-muted hover:bg-surface"
                 )}
               >
@@ -766,7 +766,7 @@ function Step1({
         {/* 로고 업로드 */}
         {(trademarkType === "logo" || trademarkType === "combined") && (
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className="block text-sm font-medium text-ink-body mb-1.5">
               {t("step1LogoUpload")}
             </label>
             <p className="text-xs text-ink-subtle mb-2">
@@ -791,7 +791,7 @@ function Step1({
                 type="file"
                 accept=".jpg,.jpeg,.png,.pdf"
                 onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-ink-subtle file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-soft file:text-blue-700 hover:file:bg-blue-100"
+                className="block w-full text-sm text-ink-subtle file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-soft file:text-brand-strong hover:file:bg-blue-100"
               />
             )}
             {logoFile && (
@@ -824,7 +824,7 @@ function Step1({
 
         {/* 출원인 유형 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label className="block text-sm font-medium text-ink-body mb-1.5">
             {t("step1ApplicantType")}
           </label>
           <div className="flex gap-2">
@@ -841,7 +841,7 @@ function Step1({
                 className={clsx(
                   "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   applicantType === a.value
-                    ? "border-brand bg-brand-soft text-blue-700"
+                    ? "border-brand bg-brand-soft text-brand-strong"
                     : "border-line text-ink-muted hover:bg-surface"
                 )}
               >
@@ -922,7 +922,7 @@ function Step2({
               <span
                 className={clsx(
                   "block text-sm font-medium",
-                  selected ? "text-blue-700" : "text-ink"
+                  selected ? "text-brand-strong" : "text-ink"
                 )}
               >
                 {t(opt.labelKey as Parameters<TFunc>[0])}
@@ -940,7 +940,7 @@ function Step2({
       {/* "아직 잘 모르겠어요" 선택 시 추가 입력 */}
       {usageTypes.includes("unknown") && (
         <div className="mt-6 rounded-xl border border-line bg-surface p-4">
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label className="block text-sm font-medium text-ink-body mb-1.5">
             {t("step2BusinessLabel")}
           </label>
           <textarea
@@ -964,7 +964,7 @@ function Step2({
             <button
               type="button"
               onClick={handleAnalyze}
-              className="mt-3 rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+              className="mt-3 rounded-xl bg-ink px-5 py-2 text-sm font-medium text-white hover:bg-ink-hover transition-colors"
             >
               {t("step2AnalyzeButton")}
             </button>
@@ -991,7 +991,7 @@ function Step2({
                     "rounded-lg px-4 py-2 text-xs font-medium transition-colors",
                     analysisConfirmed
                       ? "bg-brand text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      : "bg-slate-100 text-ink-body hover:bg-slate-200"
                   )}
                 >
                   {t("step2Confirm")}
@@ -1002,7 +1002,7 @@ function Step2({
                     setShowAnalysis(false);
                     setAnalysisConfirmed(false);
                   }}
-                  className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-200 transition-colors"
+                  className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-medium text-ink-body hover:bg-slate-200 transition-colors"
                 >
                   {t("step2Change")}
                 </button>
@@ -1087,7 +1087,7 @@ function Step3({
               <span
                 className={clsx(
                   "text-xs font-medium leading-tight",
-                  selected ? "text-blue-700" : "text-ink"
+                  selected ? "text-brand-strong" : "text-ink"
                 )}
               >
                 {cat.label}
@@ -1100,7 +1100,7 @@ function Step3({
       {/* "기타" 선택 시 사업 분야 설명 입력 */}
       {selectedCategories.includes("other") && (
         <div className="mt-6 rounded-xl border border-line bg-surface p-4">
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label className="block text-sm font-medium text-ink-body mb-1.5">
             {t("step3OtherLabel")}
           </label>
           <textarea
@@ -1124,7 +1124,7 @@ function Step3({
             <button
               type="button"
               onClick={() => setShowRecommendation(true)}
-              className="mt-3 rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+              className="mt-3 rounded-xl bg-ink px-5 py-2 text-sm font-medium text-white hover:bg-ink-hover transition-colors"
             >
               {t("step3Analyze")}
             </button>
@@ -1142,7 +1142,7 @@ function Step3({
                       return (
                         <span
                           key={catId}
-                          className="inline-flex items-center gap-1 rounded-lg bg-brand-soft border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700"
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-soft border border-blue-200 px-3 py-1.5 text-sm font-medium text-brand-strong"
                         >
                           {cat.icon} {cat.label}
                         </span>
@@ -1260,7 +1260,7 @@ function Step4({
                       <span
                         className={clsx(
                           "text-sm",
-                          checked ? "text-blue-700 font-medium" : "text-slate-700"
+                          checked ? "text-brand-strong font-medium" : "text-ink-body"
                         )}
                       >
                         {sub.label}
@@ -1471,7 +1471,7 @@ function Step5({
                       <span
                         className={clsx(
                           "text-sm",
-                          checked ? "text-blue-700 font-medium" : "text-slate-700"
+                          checked ? "text-brand-strong font-medium" : "text-ink-body"
                         )}
                       >
                         {g.name}
@@ -1494,7 +1494,7 @@ function Step5({
                   <button
                     type="button"
                     onClick={() => handleCollapse(cls)}
-                    className="text-xs text-ink-subtle hover:text-slate-700 font-medium transition-colors"
+                    className="text-xs text-ink-subtle hover:text-ink-body font-medium transition-colors"
                   >
                     {t("step5ShowLess")}
                   </button>
@@ -1528,7 +1528,7 @@ function Step5({
       {feeCalc.classCount > 0 && (
         <div className="mt-3 rounded-xl border border-blue-200 bg-brand-soft p-4">
           <p className="text-sm font-medium text-blue-800">{t("step5FeeEstimate")}</p>
-          <div className="mt-2 space-y-1 text-xs text-blue-700">
+          <div className="mt-2 space-y-1 text-xs text-brand-strong">
             <p>{t("step5FeeClasses", { count: feeCalc.classCount, total: fmt(feeCalc.baseFee) })}</p>
             {feeCalc.surcharge > 0 && (
               <p>{t("step5FeeSurcharge", { total: fmt(feeCalc.surcharge) })}</p>
@@ -1660,7 +1660,7 @@ function Step6({
             {categoryLabels.map((label) => (
               <span
                 key={label}
-                className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+                className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-ink-body"
               >
                 {label}
               </span>
@@ -1684,7 +1684,7 @@ function Step6({
                 </div>
                 <div className="pl-1 space-y-0.5">
                   {items.map((g) => (
-                    <p key={g.id} className="text-sm text-slate-700 leading-relaxed">
+                    <p key={g.id} className="text-sm text-ink-body leading-relaxed">
                       · {g.name}
                     </p>
                   ))}
@@ -1843,7 +1843,7 @@ function Step7({
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   )}
-                  <span className={clsx("text-xs leading-snug", f.included ? "text-slate-700" : "text-slate-400")}>
+                  <span className={clsx("text-xs leading-snug", f.included ? "text-ink-body" : "text-slate-400")}>
                     {t(f.key as Parameters<TFunc>[0])}
                   </span>
                 </li>
@@ -1857,8 +1857,8 @@ function Step7({
                 opt.value === "review"
                   ? "bg-brand text-white hover:bg-brand-strong"
                   : opt.value === "agency"
-                    ? "bg-slate-900 text-white hover:bg-slate-800"
-                    : "bg-white border border-line text-slate-700 hover:bg-surface"
+                    ? "bg-ink text-white hover:bg-ink-hover"
+                    : "bg-white border border-line text-ink-body hover:bg-surface"
               )}
             >
               {t(opt.buttonKey as Parameters<TFunc>[0])}
@@ -1955,7 +1955,7 @@ function SelfGuide({
 
         {/* 선택 지정상품 — 류별 */}
         <div className="rounded-2xl border border-blue-100 bg-brand-soft p-5 mb-8">
-          <h2 className="text-sm font-bold text-blue-700 mb-4">{t("guideSelectedGoods")}</h2>
+          <h2 className="text-sm font-bold text-brand-strong mb-4">{t("guideSelectedGoods")}</h2>
           <div className="space-y-4">
             {goodsByClass.map(([cls, items]) => (
               <div key={cls}>
@@ -1967,7 +1967,7 @@ function SelfGuide({
                 </div>
                 <div className="pl-1 space-y-0.5">
                   {items.map((g) => (
-                    <p key={g.id} className="text-sm text-slate-700 leading-relaxed">· {g.name}</p>
+                    <p key={g.id} className="text-sm text-ink-body leading-relaxed">· {g.name}</p>
                   ))}
                 </div>
               </div>
@@ -2024,7 +2024,7 @@ function SelfGuide({
                 href="https://www.kipris.or.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2051,7 +2051,7 @@ function SelfGuide({
               />
             </div>
             <div className="mt-4 rounded-xl bg-surface border border-slate-100 p-3">
-              <p className="text-xs font-medium text-slate-700 mb-1">{t("guideSec2DocsTitle")}</p>
+              <p className="text-xs font-medium text-ink-body mb-1">{t("guideSec2DocsTitle")}</p>
               <p className="text-xs text-ink-subtle">{t("guideSec2DocsIndividual")}</p>
               <p className="text-xs text-ink-subtle">{t("guideSec2DocsCorp")}</p>
             </div>
@@ -2060,7 +2060,7 @@ function SelfGuide({
                 href="https://www.patent.go.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2077,7 +2077,7 @@ function SelfGuide({
           >
             <ul className="mt-4 space-y-2">
               {[t("guideSec3Check1"), t("guideSec3Check2"), t("guideSec3Check3"), t("guideSec3Check4")].map((item, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
+                <li key={i} className="flex items-start gap-2.5 text-sm text-ink-body">
                   <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -2098,7 +2098,7 @@ function SelfGuide({
                   <span className="flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-ink-muted">
                     {i + 1}
                   </span>
-                  <span className="text-slate-700 pt-0.5">{step}</span>
+                  <span className="text-ink-body pt-0.5">{step}</span>
                 </li>
               ))}
             </ol>
@@ -2107,7 +2107,7 @@ function SelfGuide({
                 href="https://www.patent.go.kr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
               >
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -2124,7 +2124,7 @@ function SelfGuide({
           >
             <ul className="mt-4 space-y-2">
               {sec5Items.map((item, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
+                <li key={i} className="flex items-start gap-2.5 text-sm text-ink-body">
                   <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-slate-400" />
                   {item}
                 </li>
@@ -2137,7 +2137,7 @@ function SelfGuide({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 hover:bg-surface transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-ink-body hover:bg-surface transition-colors shadow-sm"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -2170,7 +2170,7 @@ function SelfGuide({
                           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       )}
-                      <span className={clsx("text-xs leading-snug", i < 2 ? "text-slate-700" : "text-slate-400")}>
+                      <span className={clsx("text-xs leading-snug", i < 2 ? "text-ink-body" : "text-slate-400")}>
                         {t(key)}
                       </span>
                     </li>
@@ -2179,7 +2179,7 @@ function SelfGuide({
                 <button
                   type="button"
                   onClick={() => onRequestService("agency")}
-                  className="mt-4 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+                  className="mt-4 w-full rounded-xl bg-ink py-2.5 text-sm font-medium text-white hover:bg-ink-hover transition-colors"
                 >
                   {t("step7AgencyButton")}
                 </button>
@@ -2195,7 +2195,7 @@ function SelfGuide({
                       <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
-                      <span className="text-xs leading-snug text-slate-700">{t(key)}</span>
+                      <span className="text-xs leading-snug text-ink-body">{t(key)}</span>
                     </li>
                   ))}
                 </ul>
@@ -2215,7 +2215,7 @@ function SelfGuide({
             <button
               type="button"
               onClick={onGoBack}
-              className="rounded-xl border border-line bg-white px-6 py-2.5 text-sm font-medium text-slate-700 hover:bg-surface transition-colors"
+              className="rounded-xl border border-line bg-white px-6 py-2.5 text-sm font-medium text-ink-body hover:bg-surface transition-colors"
             >
               {t("prev")}
             </button>

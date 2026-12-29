@@ -52,7 +52,7 @@ export default async function HomePage({
               </Link>
               <Link
                 href="/about"
-                className="inline-flex rounded-full border border-slate-300 px-6 py-3 text-sm font-medium text-slate-700 hover:bg-surface transition"
+                className="inline-flex rounded-full border border-slate-300 px-6 py-3 text-sm font-medium text-ink-body hover:bg-surface transition"
               >
                 {t("ctaAbout")}
               </Link>

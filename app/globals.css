@@ -13,6 +13,8 @@
   --color-ink: var(--color-slate-900);
   --color-ink-muted: var(--color-slate-600);
   --color-ink-subtle: var(--color-slate-500);
+  --color-ink-body: var(--color-slate-700);
+  --color-ink-hover: var(--color-slate-800);
   --color-line: var(--color-slate-200);
   --color-surface: var(--color-slate-50);
   --color-brand: var(--color-blue-600);

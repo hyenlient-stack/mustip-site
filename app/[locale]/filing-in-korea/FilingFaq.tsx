@@ -211,7 +211,7 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
           id={`panel-${activeGroup.key}`}
           role="tabpanel"
           aria-labelledby={`tab-${activeGroup.key}`}
-          className="divide-y divide-slate-200"
+          className="divide-y divide-line"
         >
           {activeGroup.items.map((item, i) => (
             <AccordionItem

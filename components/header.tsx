@@ -92,7 +92,7 @@ export function Header() {
                             "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm lg:text-base font-bold whitespace-nowrap transition-colors",
                             solidHeader
                               ? "bg-brand text-white hover:bg-brand-strong"
-                              : "bg-white text-blue-700 hover:bg-brand-soft"
+                              : "bg-white text-brand-strong hover:bg-brand-soft"
                           )}
                         >
                           {t(item.key as Parameters<typeof t>[0])}
@@ -113,7 +113,7 @@ export function Header() {
                               : "text-white/85 hover:text-white"),
                           solidHeader &&
                             (active
-                              ? "text-ink border-b-2 border-slate-900"
+                              ? "text-ink border-b-2 border-ink"
                               : "text-ink-muted hover:text-ink")
                         )}
                       >

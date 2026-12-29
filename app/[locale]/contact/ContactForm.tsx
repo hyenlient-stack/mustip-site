@@ -110,7 +110,7 @@ export default function ContactForm() {
 
         <button
           type="button"
-          className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          className="mt-4 rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-hover"
           onClick={() => {
             setStatus("idle");
             setName("");
@@ -140,10 +140,10 @@ export default function ContactForm() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <label htmlFor="cf-name" className="text-sm font-medium text-slate-700">{t("nameLabel")}</label>
+          <label htmlFor="cf-name" className="text-sm font-medium text-ink-body">{t("nameLabel")}</label>
           <input
             id="cf-name"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("namePlaceholder")}
@@ -153,10 +153,10 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="cf-email" className="text-sm font-medium text-slate-700">{t("emailLabel")}</label>
+          <label htmlFor="cf-email" className="text-sm font-medium text-ink-body">{t("emailLabel")}</label>
           <input
             id="cf-email"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("emailPlaceholder")}
@@ -176,10 +176,10 @@ export default function ContactForm() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <label htmlFor="cf-phone" className="text-sm font-medium text-slate-700">{t("phoneLabel")}</label>
+          <label htmlFor="cf-phone" className="text-sm font-medium text-ink-body">{t("phoneLabel")}</label>
           <input
             id="cf-phone"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("phonePlaceholder")}
@@ -188,10 +188,10 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="cf-category" className="text-sm font-medium text-slate-700">{t("categoryLabel")}</label>
+          <label htmlFor="cf-category" className="text-sm font-medium text-ink-body">{t("categoryLabel")}</label>
           <select
             id="cf-category"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -206,7 +206,7 @@ export default function ContactForm() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <p id="cf-reply-label" className="text-sm font-medium text-slate-700">{t("replyMethodLabel")}</p>
+          <p id="cf-reply-label" className="text-sm font-medium text-ink-body">{t("replyMethodLabel")}</p>
           <div className="mt-1 flex gap-2" role="group" aria-labelledby="cf-reply-label">
             <button
               type="button"
@@ -214,8 +214,8 @@ export default function ContactForm() {
               className={[
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "email"
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-control bg-white text-slate-700 hover:bg-surface",
+                  ? "border-ink bg-ink text-white"
+                  : "border-control bg-white text-ink-body hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("email")}
             >
@@ -227,8 +227,8 @@ export default function ContactForm() {
               className={[
                 "flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "phone"
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-control bg-white text-slate-700 hover:bg-surface",
+                  ? "border-ink bg-ink text-white"
+                  : "border-control bg-white text-ink-body hover:bg-surface",
               ].join(" ")}
               onClick={() => setReplyMethod("phone")}
             >
@@ -238,10 +238,10 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="cf-link" className="text-sm font-medium text-slate-700">{t("linkLabel")}</label>
+          <label htmlFor="cf-link" className="text-sm font-medium text-ink-body">{t("linkLabel")}</label>
           <input
             id="cf-link"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder={t("linkPlaceholder")}
@@ -251,10 +251,10 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="cf-message" className="text-sm font-medium text-slate-700">{t("messageLabel")}</label>
+        <label htmlFor="cf-message" className="text-sm font-medium text-ink-body">{t("messageLabel")}</label>
         <textarea
           id="cf-message"
-          className="mt-1 min-h-[120px] md:min-h-[160px] w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-200"
+          className="mt-1 min-h-[120px] md:min-h-[160px] w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t("messagePlaceholder")}
@@ -265,7 +265,7 @@ export default function ContactForm() {
       </div>
 
       <div className="rounded-xl border bg-surface p-3">
-        <label className="flex items-start gap-2 text-sm text-slate-700">
+        <label className="flex items-start gap-2 text-sm text-ink-body">
           <input
             type="checkbox"
             className="mt-1 h-4 w-4"
@@ -295,7 +295,7 @@ export default function ContactForm() {
           "w-full rounded-xl px-4 py-2.5 text-sm font-medium",
           !canSubmit || loading
             ? "cursor-not-allowed bg-slate-200 text-ink-subtle"
-            : "bg-slate-900 text-white hover:bg-slate-800",
+            : "bg-ink text-white hover:bg-ink-hover",
         ].join(" ")}
       >
         {loading ? t("submitting") : t("submitButton")}

@@ -19,8 +19,8 @@ export default function ContactTabs() {
           className={[
             "flex-1 md:flex-none px-4 md:px-5 py-3 text-sm font-medium transition-colors text-center",
             activeTab === "email"
-              ? "border-b-2 border-slate-900 text-ink"
-              : "text-ink-subtle hover:text-slate-700",
+              ? "border-b-2 border-ink text-ink"
+              : "text-ink-subtle hover:text-ink-body",
           ].join(" ")}
           onClick={() => setActiveTab("email")}
         >
@@ -31,8 +31,8 @@ export default function ContactTabs() {
           className={[
             "flex-1 md:flex-none px-4 md:px-5 py-3 text-sm font-medium transition-colors text-center",
             activeTab === "kakao"
-              ? "border-b-2 border-slate-900 text-ink"
-              : "text-ink-subtle hover:text-slate-700",
+              ? "border-b-2 border-ink text-ink"
+              : "text-ink-subtle hover:text-ink-body",
           ].join(" ")}
           onClick={() => setActiveTab("kakao")}
         >
@@ -56,7 +56,7 @@ function EmailTab() {
       {/* Left: Info */}
       <section className="order-2 md:order-1 space-y-4 md:space-y-5">
         <div className="card-surface p-4 md:p-5">
-          <div className="grid gap-3 text-sm text-slate-700">
+          <div className="grid gap-3 text-sm text-ink-body">
             <div className="flex items-start gap-3">
               <svg
                 className="mt-0.5 h-5 w-5 shrink-0 text-slate-400"

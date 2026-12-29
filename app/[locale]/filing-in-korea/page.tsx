@@ -90,7 +90,7 @@ export default async function FilingInKoreaPage({
       <section className="py-10 md:py-16">
         <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
           {/* Eyebrow chip */}
-          <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold tracking-wide text-blue-700 mb-4">
+          <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold tracking-wide text-brand-strong mb-4">
             Korea IP
           </span>
           <h2 className="text-2xl font-extrabold text-ink md:text-3xl">
@@ -142,7 +142,7 @@ export default async function FilingInKoreaPage({
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                   </svg>
                 </span>
-                <span className="text-sm font-medium text-slate-700">{t("associatesPoint1")}</span>
+                <span className="text-sm font-medium text-ink-body">{t("associatesPoint1")}</span>
               </li>
             </ul>
 

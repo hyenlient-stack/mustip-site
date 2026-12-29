@@ -252,7 +252,7 @@ export function AttorneysContent() {
                 {person.specialties.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full border border-blue-200 bg-brand-soft px-3 py-1 text-xs font-medium text-blue-700"
+                    className="rounded-full border border-blue-200 bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong"
                   >
                     {s}
                   </span>
