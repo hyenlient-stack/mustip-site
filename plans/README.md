@@ -23,6 +23,9 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 015 | [Touch targets on phones](015-touch-targets.md) | KR-3 | REQUIRES-APPROVAL, TOUCHES-DS | **done**, merged to main | see `git log` |
 | 016 | [Icon-tile grid](016-icon-tile-grid.md) | DEC-8 | REQUIRES-APPROVAL | **done**, merged to main (owner chose B) | see `git log` |
 | 017 | [Press feedback](017-press-feedback.md) | KR-10 vs UR-1 | REQUIRES-APPROVAL, TOUCHES-DS | **done**, merged to main | see `git log` |
+| 018 | [Control edges](018-control-edges.md) | DEC-2, WCAG 1.4.11 | — | **done**, merged to main | `95144a3` |
+| 019 | [Status colours](019-status-colours.md) | B-2, US-004, DEC-6 | TOUCHES-DS | **done**, merged to main | `95144a3` |
+| 020 | [Dead code, orphan i18n, B-6a check](020-dead-code-and-i18n.md) | housekeeping | — | **done**, merged to main | `95144a3` |
 
 Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 
@@ -31,8 +34,15 @@ Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (
 2. 003 (font), then 005 (card component, after 001).
 3. 002, 004, 006, 007, 008: independent and mechanical; any order. 004 and 008 delete markup, so run them before 002/006 to avoid editing lines that disappear.
 
-## Not planned
-- B-1 in email HTML (`api/contact`, `api/trademark-request`), the OG image and the Kakao brand colours: accepted exceptions (see plan 001).
-- B-6a (loading/error state), B-3 arbitrary values and E-3: detector heuristics, not verified by hand in this run.
-- DEC-5 client logos on the home page (`HomeClient.tsx`, `public/clients/*`) and the "10년 이상" claims: not filed as fabricated; the owner should confirm each client agreed to display its logo.
-- KR-3 touch targets, ST-3, ST-4, KR-4: need a rendered measurement; no screenshots were taken in this audit, so these are unknown, not passed.
+## Where the audit stands (2026-12-29, after plan 020)
+Detector findings 503 → 201 (B-2 412 → 132, C-6 19 → 0, G-4 2 → 0, B-8a 1 → 0, DS-2a 3 → 2). Measured in Chromium at 390 px: no contrast failure on non-image text except disabled controls; every non-inline touch target has a 44×44 hit area (sampled at its edges).
+
+## Accepted, not planned
+- B-1 (46) in email HTML (`api/contact`, `api/trademark-request`), the OG image and the Kakao brand colours: inline hex is required there.
+- B-2 (132) is now one-off fills, icon greys, focus rings and pale edges (`slate-400` 29, `slate-100` 21, `blue-500` 21, `blue-100` 20 …); an alias per step would add names, not structure.
+- `indigo-*` in the brand-reference panel: one component, one accent, left as is.
+- DS-2a (2): `--background` and `--foreground` in `:root` are the token source itself.
+- G-5 (1): `duration-700` on the attorneys scroll-reveal is an intentional entrance (KR-15). G-6 (1): the mobile progress bar animates `width`; a `scaleX` rewrite squared its rounded end cap.
+- B-3 (10), B-7 (1), E-3 / E-5 / E-8: single-site arbitrary values and decorative gradients/shadows; the owner kept the card and gradient look (plan 005 B2).
+- C-4 (1): the small uppercase kicker above the price in the self-guide banner (StartFlow); not above a section heading.
+- Unchecked: ST-3 / ST-4 / KR-4 (need frame-by-frame rendering), ST-1 (whether inline SVG icons come from one set), DEC-5 (customer logos need the owner's confirmation that each client agreed).
