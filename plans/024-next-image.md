@@ -29,5 +29,5 @@ In production (`next start`): team banner 1.9 MB → 171 KB at 1920 w; a hero ph
 Non-logo image boxes identical to before; screenshot diffs 0.00–0.06 % strong pixels (compression noise); 550 images on 6 pages × 2 viewports: 0 broken, 0 non-200; `tsc`, `pnpm lint` (now 0 problems, no warnings), production build and `next start`; e2e 42/42.
 Two e2e runs failed on `contact-form` with 4 workers (the dev server was resizing images while compiling pages). Alone they pass (3/3 repeats). `playwright.config.ts` now sets `workers: 2`; 42/42 in 2.4 min.
 
-## Optional follow-up (needs the owner's OK)
+## Follow-up (DONE as plan 025)
 Convert the two CMYK logos to sRGB **with colour management** and replace the files: saves about 1.5 MB on the home page. It changes two client-supplied files, so it should be checked against Chrome's rendering of the originals before it is committed, and the clients' brand colours must stay unaltered.
