@@ -6,6 +6,9 @@ const PORT = 3000;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // The dev server compiles pages and resizes images on demand; with the default (half the CPU
+  // cores) a small machine overloads it and unrelated tests time out. Two workers is steady.
+  workers: 2,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
