@@ -1,5 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com';
+// Same default and normalisation as lib/site.ts, so the sitemap and the pages never disagree.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const LOCALES = ['ko', 'en', 'ja', 'zh'];
 
 // Pages that do not exist in a locale (they redirect elsewhere); kept out of the sitemap and of hreflang.
