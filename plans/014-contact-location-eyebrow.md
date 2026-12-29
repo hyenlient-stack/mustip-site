@@ -1,6 +1,6 @@
 # 014 — Remove the leftover "LOCATION" eyebrow on the contact page
 
-**Status:** open · **Flags:** none; the owner already decided "remove" for eyebrows in plan 004 (Route A)
+**Status:** DONE, merged to main (same commit as 013). 4 `locationLabel` keys removed, contact renders in ko/en/ja/zh, page height −28 px. Was: · **Flags:** none; the owner already decided "remove" for eyebrows in plan 004 (Route A)
 **Rules:** DEC-7 (hard), ST-5 (soft) · canon public-2026.11.06-1 / 2ff9cedd…ab78f (re-read and re-verified 2026-12-29) · measured in Chromium against `main` after plan 012
 
 ## Problem

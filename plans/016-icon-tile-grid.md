@@ -1,6 +1,6 @@
 # 016 — Practice-area cards are an identical icon-tile grid (REQUIRES-APPROVAL)
 
-**Status:** blocked on owner · **Flags:** REQUIRES-APPROVAL
+**Status:** DONE, merged to main (same commit as 013). Owner chose Route B on 2026-12-29: `@utility icon-tile` in `app/globals.css` and `className="icon-tile"` on the practice-area cards; practice-areas screenshots pixel-identical at 1280 and 390 px. · **Flags:** none; fork closed. Was: REQUIRES-APPROVAL
 **Rules:** DEC-8 (hard), DEC-1 · canon public-2026.11.06-1 / 2ff9cedd…ab78f (re-read and re-verified 2026-12-29) · measured in Chromium against `main` after plan 012
 
 ## Problem

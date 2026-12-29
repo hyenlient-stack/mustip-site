@@ -1,6 +1,6 @@
 # 013 — Inactive step numbers in the trademark flow are too faint
 
-**Status:** open · **Flags:** none (no owner fork)
+**Status:** DONE, merged to main (commit "fix(ui): darken step numbers, drop contact eyebrow, declare the icon tile"). Re-measured: 0 contrast failures on the step circles. Was: · **Flags:** none (no owner fork)
 **Rules:** DEC-6 (hard), WCAG 1.4.3 · canon public-2026.11.06-1 / 2ff9cedd…ab78f (re-read and re-verified 2026-12-29) · measured in Chromium against `main` after plan 012
 
 ## Problem
