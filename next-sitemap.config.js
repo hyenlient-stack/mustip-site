@@ -2,21 +2,39 @@
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com';
 const LOCALES = ['ko', 'en', 'ja', 'zh'];
 
+// Pages that do not exist in a locale (they redirect elsewhere); kept out of the sitemap and of hreflang.
+const EXCLUDE = [
+  ...LOCALES.map(l => `/${l}/insights`),
+  ...['en', 'ja', 'zh'].flatMap(l => [`/${l}/self-trademark`, `/${l}/self-trademark/start`]),
+  '/ko/filing-in-korea',
+];
+const isExcluded = p => EXCLUDE.includes(p);
+
 module.exports = {
   siteUrl: SITE,
   generateRobotsTxt: true,
   sitemapSize: 5000,
   changefreq: 'weekly',
   priority: 0.7,
-  exclude: [
-    ...LOCALES.map(l => `/${l}/insights`),
-    ...['en', 'ja', 'zh'].flatMap(l => [`/${l}/self-trademark`, `/${l}/self-trademark/start`]),
-    '/ko/filing-in-korea',
-  ],
-  alternateRefs: [
-    ...LOCALES.map(l => ({ href: `${SITE}/${l}`, hreflang: l })),
-    { href: `${SITE}/en`, hreflang: 'x-default' },
-  ],
+  exclude: EXCLUDE,
+  // Per-page hreflang alternates. A global `alternateRefs` list makes next-sitemap append the
+  // page path (already locale-prefixed) to each locale URL, producing /ko/en/about.
+  // Only locales where the page really exists are listed (see EXCLUDE).
+  transform: async (config, path) => {
+    const m = path.match(/^\/(ko|en|ja|zh)(\/.*)?$/);
+    const rest = m ? (m[2] || '') : null;
+    const alternateRefs = rest === null ? [] : [
+      ...LOCALES.filter(l => !isExcluded(`/${l}${rest}`)).map(l => ({ href: `${SITE}/${l}${rest}`, hreflang: l, hrefIsAbsolute: true })),
+      ...(isExcluded(`/en${rest}`) ? [] : [{ href: `${SITE}/en${rest}`, hreflang: 'x-default', hrefIsAbsolute: true }]),
+    ];
+    return {
+      loc: path,
+      changefreq: config.changefreq,
+      priority: config.priority,
+      lastmod: new Date().toISOString(),
+      alternateRefs,
+    };
+  },
   robotsTxtOptions: {
     policies: [
       { userAgent: '*', allow: '/' },
