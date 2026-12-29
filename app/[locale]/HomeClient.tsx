@@ -6,12 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 
-/**
- * `unoptimized`: the file is a CMYK JPEG with an embedded print profile. Browsers apply that profile
- * when they show the original; the image optimiser would convert it to RGB without it and shift the
- * client's brand colours. Serve those files as they are.
- */
-type ClientLogo = { src: string; alt: string; scale?: number; unoptimized?: boolean };
+type ClientLogo = { src: string; alt: string; scale?: number };
 
 type MarqueeStyle = React.CSSProperties & {
   ["--duration"]?: string;
@@ -41,7 +36,7 @@ const CLIENT_LOGOS_ROW_1 = [
 
 const CLIENT_LOGOS_ROW_2 = [
   { src: "/clients/toolgen_logo.png", alt: "ToolGen" },
-  { src: "/clients/cellbion_logo.jpg", alt: "CellBion", unoptimized: true },
+  { src: "/clients/cellbion_logo.jpg", alt: "CellBion" },
   { src: "/clients/sg_bioscience_logo.png", alt: "SG Bioscience" },
   { src: "/clients/hysens_logo.png", alt: "HysensBio" },
   { src: "/clients/ibex_logo.png", alt: "Ibex Medical Systems", scale: 1.2 },
@@ -51,7 +46,7 @@ const CLIENT_LOGOS_ROW_2 = [
   { src: "/clients/green_mineral_logo.png", alt: "Green Mineral" },
   { src: "/clients/immunabs.png", alt: "ImmunAbs" },
   { src: "/clients/neuroxt_logo.png", alt: "NeuroXT" },
-  { src: "/clients/farmi_logo.jpg", alt: "Farmi", unoptimized: true },
+  { src: "/clients/farmi_logo.jpg", alt: "Farmi" },
   { src: "/clients/ohlab_logo.png", alt: "OhLab", scale: 1.4 },
   { src: "/clients/pb_logo.jpg", alt: "PB Immune Therapeutics" },
   { src: "/clients/pine_logo.png", alt: "Pine Digital Health", scale: 1.2 },
@@ -226,7 +221,6 @@ function LogoGroup({
               alt={l.alt}
               fill
               sizes="(min-width: 768px) 170px, 100px"
-              unoptimized={l.unoptimized}
               className="object-contain opacity-90 hover:opacity-100 transition"
               style={{ transform: `scale(${l.scale ?? 1})` }}
             />
