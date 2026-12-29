@@ -27,6 +27,8 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 019 | [Status colours](019-status-colours.md) | B-2, US-004, DEC-6 | TOUCHES-DS | **done**, merged to main | `95144a3` |
 | 020 | [Dead code, orphan i18n, B-6a check](020-dead-code-and-i18n.md) | housekeeping | — | **done**, merged to main | `95144a3` |
 | 021 | [Sitemap hreflang](021-sitemap-hreflang.md) | SEO correctness | — | **done**, merged to main | `6e81fb6` |
+| 022 | [Site URL guard, lint, generated files](022-site-url-guard-and-repo-cleanup.md) | build safety | — | **done**, merged to main | see `git log` |
+| 023 | [e2e coverage](023-e2e-coverage.md) | tests | — | **done**, merged to main | see `git log` |
 
 Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 
@@ -48,9 +50,8 @@ Detector findings 503 → 201 (B-2 412 → 132, C-6 19 → 0, G-4 2 → 0, B-8a 
 - C-4 (1): the small uppercase kicker above the price in the self-guide banner (StartFlow); not above a section heading.
 - Unchecked: ST-3 / ST-4 / KR-4 (need frame-by-frame rendering), ST-1 (whether inline SVG icons come from one set), DEC-5 (customer logos need the owner's confirmation that each client agreed).
 
-## Before pushing and deploying (checked 2026-12-29)
-- **Set `NEXT_PUBLIC_SITE_URL` in the hosting environment.** Unset, `lib/site.ts` falls back to `http://localhost:3000` (canonical links, hreflang, JSON-LD, OG URLs, `metadataBase`) while `next-sitemap.config.js` falls back to `https://yourdomain.com`. The two defaults differ and neither is a real domain. `.env.local` only has the two PostHog keys.
-- `pnpm build` passes (46 static pages, 1 min 22 s, no errors). `pnpm exec tsc --noEmit` passes. The existing e2e suite passes 6/6.
-- `pnpm lint` reports 7,717 problems because ESLint also scans the old branch folders in `.worktrees/`. Project source only (`app components lib i18n e2e` and the root configs): 0 errors, 11 warnings (6 unused variables, 5 `<img>`), all older than this work. Adding `.worktrees/**` to the ESLint ignores would make `pnpm lint` meaningful again.
-- Every `pnpm build` rewrites the tracked `public/sitemap*.xml` and `public/robots.txt` (postbuild). They were restored after the check run; do not commit them with the placeholder domain.
-- Nothing has been pushed. All work is on the local `main`.
+## Before deploying (updated after plans 022 and 023)
+- **Set `NEXT_PUBLIC_SITE_URL` (https origin, no path) in the hosting environment.** A hosted build (`VERCEL`/`CI`) now fails without it instead of shipping localhost URLs.
+- The host must run the package `build` script (`pnpm build`), not `next build` directly: the sitemap and `robots.txt` come from the `postbuild` hook and are no longer committed.
+- `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` (0 errors, 5 `<img>` warnings) and the e2e suite (42 tests) all pass.
+- Two old branches are kept as they were: `feat/aeo-geo-seo` (on the remote) and `feat/updates-archive` (local only, 11 commits). Push or archive the second one before cleaning up.
