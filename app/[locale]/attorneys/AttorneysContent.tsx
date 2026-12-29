@@ -1,6 +1,7 @@
 // app/[locale]/attorneys/AttorneysContent.tsx
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 
@@ -226,11 +227,13 @@ export function AttorneysContent() {
             ref={(el) => { allRefs.current[refIdx++] = el; }}
             className="mt-8 md:mt-14 flex flex-col items-center gap-5 md:gap-8 card-surface p-5 md:p-10 opacity-0 translate-y-8 transition-[opacity,transform] duration-700 md:flex-row md:gap-12"
           >
-            <div className="h-48 w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 md:h-72 md:w-56">
-              <img
+            <div className="relative h-48 w-36 shrink-0 overflow-hidden rounded-2xl bg-slate-100 md:h-72 md:w-56">
+              <Image
                 src={person.photo}
                 alt={`${person.name} ${person.roles.join(" ")}`}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(min-width: 768px) 224px, 144px"
+                className="object-cover"
               />
             </div>
 

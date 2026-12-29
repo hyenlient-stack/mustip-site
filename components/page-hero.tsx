@@ -1,4 +1,6 @@
 // components/page-hero.tsx
+import Image from "next/image";
+
 export function PageHero({
   title,
   subtitle,
@@ -12,10 +14,13 @@ export function PageHero({
     <section className="relative flex min-h-[140px] items-center justify-center overflow-hidden md:min-h-[220px]">
       {backgroundImage ? (
         <>
-          <img
+          <Image
             src={backgroundImage}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-black/50" />
         </>

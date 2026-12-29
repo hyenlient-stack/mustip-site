@@ -1,11 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 
-type ClientLogo = { src: string; alt: string; scale?: number };
+/**
+ * `unoptimized`: the file is a CMYK JPEG with an embedded print profile. Browsers apply that profile
+ * when they show the original; the image optimiser would convert it to RGB without it and shift the
+ * client's brand colours. Serve those files as they are.
+ */
+type ClientLogo = { src: string; alt: string; scale?: number; unoptimized?: boolean };
 
 type MarqueeStyle = React.CSSProperties & {
   ["--duration"]?: string;
@@ -35,7 +41,7 @@ const CLIENT_LOGOS_ROW_1 = [
 
 const CLIENT_LOGOS_ROW_2 = [
   { src: "/clients/toolgen_logo.png", alt: "ToolGen" },
-  { src: "/clients/cellbion_logo.jpg", alt: "CellBion" },
+  { src: "/clients/cellbion_logo.jpg", alt: "CellBion", unoptimized: true },
   { src: "/clients/sg_bioscience_logo.png", alt: "SG Bioscience" },
   { src: "/clients/hysens_logo.png", alt: "HysensBio" },
   { src: "/clients/ibex_logo.png", alt: "Ibex Medical Systems", scale: 1.2 },
@@ -45,7 +51,7 @@ const CLIENT_LOGOS_ROW_2 = [
   { src: "/clients/green_mineral_logo.png", alt: "Green Mineral" },
   { src: "/clients/immunabs.png", alt: "ImmunAbs" },
   { src: "/clients/neuroxt_logo.png", alt: "NeuroXT" },
-  { src: "/clients/farmi_logo.jpg", alt: "Farmi" },
+  { src: "/clients/farmi_logo.jpg", alt: "Farmi", unoptimized: true },
   { src: "/clients/ohlab_logo.png", alt: "OhLab", scale: 1.4 },
   { src: "/clients/pb_logo.jpg", alt: "PB Immune Therapeutics" },
   { src: "/clients/pine_logo.png", alt: "Pine Digital Health", scale: 1.2 },
@@ -80,12 +86,14 @@ export default function HomeClient() {
               )}
               aria-hidden={!active}
             >
-              <img
+              <Image
                 key={`${img.src}-${index}`}
                 src={img.src}
                 alt={img.alt}
-                className={clsx("h-full w-full object-cover", active ? "animate-kenburns" : "")}
-                loading={i === 0 ? "eager" : "lazy"}
+                fill
+                sizes="100vw"
+                priority={i === 0}
+                className={clsx("object-cover", active ? "animate-kenburns" : "")}
               />
             </div>
           );
@@ -212,13 +220,15 @@ function LogoGroup({
     <div className="flex items-center gap-6 pr-6 md:gap-12 md:pr-12" aria-hidden={ariaHidden}>
       {logos.map((l, idx) => (
         <div key={`${l.src}-${idx}`} className="shrink-0 flex items-center justify-center">
-          <div className="h-8 md:h-12 w-[100px] md:w-[170px] flex items-center justify-center">
-            <img
+          <div className="relative h-8 md:h-12 w-[100px] md:w-[170px] flex items-center justify-center">
+            <Image
               src={l.src}
               alt={l.alt}
-              className="max-h-full max-w-full object-contain opacity-90 hover:opacity-100 transition"
+              fill
+              sizes="(min-width: 768px) 170px, 100px"
+              unoptimized={l.unoptimized}
+              className="object-contain opacity-90 hover:opacity-100 transition"
               style={{ transform: `scale(${l.scale ?? 1})` }}
-              loading="lazy"
             />
           </div>
         </div>

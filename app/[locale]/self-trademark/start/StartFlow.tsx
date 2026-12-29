@@ -18,6 +18,23 @@ import type {
   ServiceOption,
 } from "@/lib/self-trademark/types";
 
+/**
+ * Preview of the logo file the visitor just picked. It is a blob: URL of a local file, so there
+ * is nothing for the image optimiser to fetch; a plain <img> is the right element. The object URL
+ * is created once per file and revoked when the file changes or the preview goes away.
+ */
+function LogoPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  if (!url) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- blob: preview of a local file, see above
+  return <img src={url} alt={file.name} className="max-h-40 rounded-lg object-contain" />;
+}
+
 const TOTAL_STEPS = 7;
 const STORAGE_KEY = "self-trademark-draft";
 
@@ -783,11 +800,7 @@ function Step1({
             {logoFile && (
               <div className="mt-3 rounded-xl border border-line bg-surface p-3">
                 {logoFile.type.startsWith("image/") ? (
-                  <img
-                    src={URL.createObjectURL(logoFile)}
-                    alt={logoFile.name}
-                    className="max-h-40 rounded-lg object-contain"
-                  />
+                  <LogoPreview file={logoFile} />
                 ) : (
                   <div className="flex items-center gap-2 text-sm text-ink-muted">
                     <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
