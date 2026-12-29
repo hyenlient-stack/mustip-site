@@ -52,6 +52,10 @@ test.describe("sitemap hreflang alternates", () => {
     expect(field.lastmod).toBeUndefined();
   });
 
+  test("the sitemap index does not list itself", () => {
+    expect(sitemapConfig.robotsTxtOptions.additionalSitemaps).toBeUndefined();
+  });
+
   test("the redirect-only pages are excluded from the sitemap", () => {
     for (const p of ["/en/self-trademark", "/ja/self-trademark/start", "/zh/self-trademark", "/ko/filing-in-korea", "/en/insights"]) {
       expect(sitemapConfig.exclude).toContain(p);

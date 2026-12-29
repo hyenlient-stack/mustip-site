@@ -50,6 +50,7 @@ module.exports = {
       { userAgent: 'Google-Extended', allow: '/' },
       { userAgent: 'Applebot-Extended', allow: '/' },
     ],
-    additionalSitemaps: [`${SITE}/sitemap.xml`],
+    // No additionalSitemaps: sitemap.xml is itself the index, and listing it here made the
+    // index point back at itself. robots.txt already lists the index automatically.
   },
 };
