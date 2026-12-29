@@ -1,7 +1,12 @@
 // lib/structured-data.ts
 import { site } from "@/lib/site";
 
-const ORG_ID = `${site.url}/#organization`;
+export const ORG_ID = `${site.url}/#organization`;
+
+/** Stable node id for an attorney, shared by the attorneys page and article authorship. */
+export function personId(locale: string, key: string) {
+  return `${site.url}/${locale}/attorneys#${key}`;
+}
 
 export function organizationLd(locale: string) {
   const localeName: Record<string, string> = {
@@ -77,6 +82,8 @@ export function websiteLd(locale: string) {
 }
 
 export type PersonInput = {
+  id?: string;
+  url?: string;
   name: string;
   jobTitle?: string;
   knowsAbout?: string[];
@@ -90,6 +97,8 @@ export function personLd(p: PersonInput) {
     name: p.name,
     worksFor: { "@id": ORG_ID },
   };
+  if (p.id) ld["@id"] = p.id;
+  if (p.url) ld.url = p.url;
   if (p.jobTitle) ld.jobTitle = p.jobTitle;
   if (p.knowsAbout?.length) ld.knowsAbout = p.knowsAbout;
   if (p.alumniOf?.length) ld.alumniOf = p.alumniOf;

@@ -5,7 +5,8 @@ import { PageHero } from "@/components/page-hero";
 import { CTAContact } from "@/components/cta-contact";
 import { AttorneysContent } from "./AttorneysContent";
 import { JsonLd } from "@/components/json-ld";
-import { personLd } from "@/lib/structured-data";
+import { personLd, personId } from "@/lib/structured-data";
+import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
@@ -32,20 +33,22 @@ export default async function AttorneysPage({
   setRequestLocale(locale);
   const t = await getTranslations("attorneys");
 
-  // Person JSON-LD for each attorney (index 3 does not exist)
+  // Person JSON-LD for each attorney (key order matches the page; index 3 sits after 4)
   const tAtty = await getTranslations({ locale, namespace: "attorneys" });
   type AttyKey = Parameters<typeof tAtty>[0];
-  const people = [
-    personLd({ name: tAtty("featured1Name" as AttyKey), jobTitle: tAtty("featured1Role" as AttyKey) }),
-    personLd({ name: tAtty("featured2Name" as AttyKey), jobTitle: tAtty("featured2Role" as AttyKey) }),
-    personLd({ name: tAtty("featured9Name" as AttyKey), jobTitle: tAtty("featured9Role" as AttyKey) }),
-    personLd({ name: tAtty("featured4Name" as AttyKey), jobTitle: tAtty("featured4Role" as AttyKey) }),
-    personLd({ name: tAtty("featured3Name" as AttyKey), jobTitle: tAtty("featured3Role" as AttyKey) }),
-    personLd({ name: tAtty("featured5Name" as AttyKey) }),
-    personLd({ name: tAtty("featured6Name" as AttyKey), jobTitle: tAtty("featured6Role" as AttyKey) }),
-    personLd({ name: tAtty("featured7Name" as AttyKey), jobTitle: tAtty("featured7Role" as AttyKey) }),
-    personLd({ name: tAtty("featured8Name" as AttyKey), jobTitle: tAtty("featured8Role" as AttyKey) }),
-  ];
+  const has = (k: string) => tAtty.has(k as AttyKey);
+  const people = [1, 2, 9, 4, 3, 5, 6, 7, 8].map((n) => {
+    const key = `featured${n}`;
+    const knowsAbout: string[] = [];
+    for (let i = 1; has(`${key}Specialty${i}`); i++) knowsAbout.push(tAtty(`${key}Specialty${i}` as AttyKey));
+    return personLd({
+      id: personId(locale, key),
+      url: `${site.url}/${locale}/attorneys`,
+      name: tAtty(`${key}Name` as AttyKey),
+      jobTitle: has(`${key}Role`) ? tAtty(`${key}Role` as AttyKey) : undefined,
+      knowsAbout,
+    });
+  });
 
   return (
     <>

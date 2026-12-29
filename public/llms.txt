@@ -16,6 +16,11 @@
 - Attorneys: /en/attorneys
 - Contact: /en/contact
 
+## Other languages
+- Korean (한국어): /ko, /ko/practice-areas, /ko/attorneys
+- Japanese (日本語): /ja, /ja/filing-in-korea
+- Chinese (中文): /zh, /zh/filing-in-korea
+
 ## Contact
 - Email: mustip@mustip.co.kr
 - Phone: +82-2-526-6710

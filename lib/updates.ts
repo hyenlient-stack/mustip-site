@@ -10,6 +10,12 @@ export type UpdateArticle = {
   body?: Partial<Record<UpdateLang, string>>;
   tags?: string[];
   sourceUrl?: string;
+  /** ISO date of the last substantive revision; defaults to `date`. */
+  updated?: string;
+  /** Attorney key in the `attorneys` messages (e.g. "featured1"); becomes the Article author. */
+  author?: string;
+  /** Drafts are never listed, routed or put in the sitemap. */
+  draft?: boolean;
 };
 
 export const UPDATE_ARTICLES: UpdateArticle[] = [
@@ -30,18 +36,20 @@ export const UPDATE_ARTICLES: UpdateArticle[] = [
       zh: "韩国特许厅（KIPO）宣布自2026年7月1日起调整商标申请及注册的官费。本文介绍每类基本费用的变化以及在线申请折扣是否保留。",
     },
     tags: ["trademark", "fees", "kipo"],
+    // Placeholder copy, not a verified notice. Remove `draft` only after an attorney has checked it.
+    draft: true,
   },
   // TODO(firm): 실제 최신 법령·판례 소식으로 교체. 위 샘플은 예시입니다.
 ];
 
 export function getAllArticles(): UpdateArticle[] {
-  return [...UPDATE_ARTICLES].sort(
+  return UPDATE_ARTICLES.filter((a) => !a.draft).sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 }
 
 export function getArticleBySlug(slug: string): UpdateArticle | undefined {
-  return UPDATE_ARTICLES.find((a) => a.slug === slug);
+  return UPDATE_ARTICLES.find((a) => a.slug === slug && !a.draft);
 }
 
 export const CATEGORY_LABELS: Record<UpdateCategory, Record<UpdateLang, string>> = {

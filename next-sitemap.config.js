@@ -32,7 +32,9 @@ module.exports = {
       loc: path,
       changefreq: config.changefreq,
       priority: config.priority,
-      lastmod: new Date().toISOString(),
+      // No lastmod: the build time says nothing about when a page changed, and a date that is
+      // always "now" teaches search engines to ignore the field. Article dates return with the
+      // content system (plan step 2).
       alternateRefs,
     };
   },

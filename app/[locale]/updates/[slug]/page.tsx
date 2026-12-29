@@ -8,6 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { pageMetadata } from "@/lib/metadata";
 import { getArticleBySlug, getAllArticles, CATEGORY_LABELS, type UpdateLang } from "@/lib/updates";
 import { site } from "@/lib/site";
+import { ORG_ID, personId } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
   const slugs = getAllArticles().map((a) => a.slug);
@@ -47,21 +48,30 @@ export default async function UpdateArticlePage({
   const lang: UpdateLang = (["ko", "en", "ja", "zh"] as UpdateLang[]).includes(locale as UpdateLang)
     ? (locale as UpdateLang) : "en";
 
-  const articleLd = {
+  const tAtty = await getTranslations("attorneys");
+  type AttyKey = Parameters<typeof tAtty>[0];
+  const authorName =
+    article.author && tAtty.has(`${article.author}Name` as AttyKey)
+      ? tAtty(`${article.author}Name` as AttyKey)
+      : undefined;
+  const pageUrl = `${site.url}/${locale}/updates/${slug}`;
+
+  const articleLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title[lang],
     description: article.summary[lang],
     datePublished: article.date,
-    dateModified: article.date,
-    publisher: {
-      "@type": "Organization",
-      name: site.nameEn,
-      url: site.url,
-    },
+    dateModified: article.updated ?? article.date,
+    publisher: { "@id": ORG_ID },
     inLanguage: locale,
-    url: `${site.url}/${locale}/updates/${slug}`,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    image: `${site.url}/api/og?locale=${locale}`,
   };
+  if (article.author && authorName) {
+    articleLd.author = { "@type": "Person", "@id": personId(locale, article.author), name: authorName };
+  }
 
   return (
     <>

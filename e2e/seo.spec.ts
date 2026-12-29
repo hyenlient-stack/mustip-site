@@ -47,6 +47,11 @@ test.describe("sitemap hreflang alternates", () => {
     }
   });
 
+  test("pages carry no build-time lastmod", async () => {
+    const field = await sitemapConfig.transform({ changefreq: "weekly", priority: 0.7 }, "/en/about");
+    expect(field.lastmod).toBeUndefined();
+  });
+
   test("the redirect-only pages are excluded from the sitemap", () => {
     for (const p of ["/en/self-trademark", "/ja/self-trademark/start", "/zh/self-trademark", "/ko/filing-in-korea", "/en/insights"]) {
       expect(sitemapConfig.exclude).toContain(p);
