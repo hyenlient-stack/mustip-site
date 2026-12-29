@@ -26,6 +26,7 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 018 | [Control edges](018-control-edges.md) | DEC-2, WCAG 1.4.11 | — | **done**, merged to main | `95144a3` |
 | 019 | [Status colours](019-status-colours.md) | B-2, US-004, DEC-6 | TOUCHES-DS | **done**, merged to main | `95144a3` |
 | 020 | [Dead code, orphan i18n, B-6a check](020-dead-code-and-i18n.md) | housekeeping | — | **done**, merged to main | `95144a3` |
+| 021 | [Sitemap hreflang](021-sitemap-hreflang.md) | SEO correctness | — | **done**, merged to main | `6e81fb6` |
 
 Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 
@@ -46,3 +47,10 @@ Detector findings 503 → 201 (B-2 412 → 132, C-6 19 → 0, G-4 2 → 0, B-8a 
 - B-3 (10), B-7 (1), E-3 / E-5 / E-8: single-site arbitrary values and decorative gradients/shadows; the owner kept the card and gradient look (plan 005 B2).
 - C-4 (1): the small uppercase kicker above the price in the self-guide banner (StartFlow); not above a section heading.
 - Unchecked: ST-3 / ST-4 / KR-4 (need frame-by-frame rendering), ST-1 (whether inline SVG icons come from one set), DEC-5 (customer logos need the owner's confirmation that each client agreed).
+
+## Before pushing and deploying (checked 2026-12-29)
+- **Set `NEXT_PUBLIC_SITE_URL` in the hosting environment.** Unset, `lib/site.ts` falls back to `http://localhost:3000` (canonical links, hreflang, JSON-LD, OG URLs, `metadataBase`) while `next-sitemap.config.js` falls back to `https://yourdomain.com`. The two defaults differ and neither is a real domain. `.env.local` only has the two PostHog keys.
+- `pnpm build` passes (46 static pages, 1 min 22 s, no errors). `pnpm exec tsc --noEmit` passes. The existing e2e suite passes 6/6.
+- `pnpm lint` reports 7,717 problems because ESLint also scans the old branch folders in `.worktrees/`. Project source only (`app components lib i18n e2e` and the root configs): 0 errors, 11 warnings (6 unused variables, 5 `<img>`), all older than this work. Adding `.worktrees/**` to the ESLint ignores would make `pnpm lint` meaningful again.
+- Every `pnpm build` rewrites the tracked `public/sitemap*.xml` and `public/robots.txt` (postbuild). They were restored after the check run; do not commit them with the placeholder domain.
+- Nothing has been pushed. All work is on the local `main`.
