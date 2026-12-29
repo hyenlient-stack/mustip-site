@@ -60,11 +60,11 @@ export async function Footer() {
         <div className="my-8 border-t border-line" />
 
         {/* Quick Links */}
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/updates" className="text-sm text-ink-muted hover:text-ink transition">
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-6">
+          <Link href="/updates" className="hit-area text-sm text-ink-muted hover:text-ink transition">
             {t("updatesLink")}
           </Link>
-          <Link href="/filing-in-korea" className="text-sm text-ink-muted hover:text-ink transition">
+          <Link href="/filing-in-korea" className="hit-area text-sm text-ink-muted hover:text-ink transition">
             {t("filingLink")}
           </Link>
         </div>

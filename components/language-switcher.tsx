@@ -68,8 +68,8 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
   }
 
   const triggerBase = compact
-    ? "flex items-center gap-1 text-xs font-medium px-1.5 py-1 rounded transition-colors"
-    : "flex items-center gap-1.5 text-sm font-medium px-2 py-1.5 rounded-lg transition-colors";
+    ? "hit-area flex items-center gap-1 text-xs font-medium px-1.5 py-1 rounded transition-colors"
+    : "hit-area flex items-center gap-1.5 text-sm font-medium px-2 py-1.5 rounded-lg transition-colors";
 
   const triggerColor = solidHeader
     ? "text-ink-body hover:text-ink hover:bg-slate-100"

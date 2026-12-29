@@ -61,6 +61,32 @@
   color: var(--color-brand);
 }
 
+/* Hit area (KR-3): keeps the look, extends the pressable area to at least
+   44x44 px. Only for elements that are not already absolutely positioned. */
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Press feedback (KR-10): a pressed button shrinks to 0.96. Not for disabled
+   buttons, and off for people who asked for reduced motion. Opt out with .no-press. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not(.no-press):active,
+  [role="button"]:not(.no-press):active,
+  .press:active {
+    scale: 0.96;
+    transition: scale 80ms ease-out;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

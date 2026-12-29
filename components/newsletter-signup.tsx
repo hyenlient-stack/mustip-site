@@ -120,7 +120,7 @@ export function NewsletterSignup() {
         </div>
       </div>
 
-      <label className="flex items-start gap-2 text-xs text-ink-muted">
+      <label className="hit-area flex items-start gap-2 text-xs text-ink-muted">
         <input name="consent" type="checkbox" className="mt-0.5" />
         <span>{t("consent")}</span>
       </label>

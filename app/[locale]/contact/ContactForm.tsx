@@ -143,7 +143,7 @@ export default function ContactForm() {
           <label htmlFor="cf-name" className="text-sm font-medium text-ink-body">{t("nameLabel")}</label>
           <input
             id="cf-name"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
+            className="mt-1 min-h-11 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("namePlaceholder")}
@@ -156,7 +156,7 @@ export default function ContactForm() {
           <label htmlFor="cf-email" className="text-sm font-medium text-ink-body">{t("emailLabel")}</label>
           <input
             id="cf-email"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
+            className="mt-1 min-h-11 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("emailPlaceholder")}
@@ -179,7 +179,7 @@ export default function ContactForm() {
           <label htmlFor="cf-phone" className="text-sm font-medium text-ink-body">{t("phoneLabel")}</label>
           <input
             id="cf-phone"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
+            className="mt-1 min-h-11 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("phonePlaceholder")}
@@ -191,7 +191,7 @@ export default function ContactForm() {
           <label htmlFor="cf-category" className="text-sm font-medium text-ink-body">{t("categoryLabel")}</label>
           <select
             id="cf-category"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
+            className="mt-1 min-h-11 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -212,7 +212,7 @@ export default function ContactForm() {
               type="button"
               aria-pressed={replyMethod === "email"}
               className={[
-                "flex-1 rounded-xl border px-3 py-2 text-sm",
+                "min-h-11 flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "email"
                   ? "border-ink bg-ink text-white"
                   : "border-control bg-white text-ink-body hover:bg-surface",
@@ -225,7 +225,7 @@ export default function ContactForm() {
               type="button"
               aria-pressed={replyMethod === "phone"}
               className={[
-                "flex-1 rounded-xl border px-3 py-2 text-sm",
+                "min-h-11 flex-1 rounded-xl border px-3 py-2 text-sm",
                 replyMethod === "phone"
                   ? "border-ink bg-ink text-white"
                   : "border-control bg-white text-ink-body hover:bg-surface",
@@ -241,7 +241,7 @@ export default function ContactForm() {
           <label htmlFor="cf-link" className="text-sm font-medium text-ink-body">{t("linkLabel")}</label>
           <input
             id="cf-link"
-            className="mt-1 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
+            className="mt-1 min-h-11 w-full rounded-xl border border-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-line"
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder={t("linkPlaceholder")}
@@ -292,7 +292,7 @@ export default function ContactForm() {
         type="submit"
         disabled={!canSubmit || loading}
         className={[
-          "w-full rounded-xl px-4 py-2.5 text-sm font-medium",
+          "min-h-11 w-full rounded-xl px-4 py-2.5 text-sm font-medium",
           !canSubmit || loading
             ? "cursor-not-allowed bg-slate-200 text-ink-subtle"
             : "bg-ink text-white hover:bg-ink-hover",

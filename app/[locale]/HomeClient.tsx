@@ -107,7 +107,7 @@ export default function HomeClient() {
           <div className="mt-6 md:mt-8 flex flex-wrap items-center justify-center gap-3 md:gap-4">
             <Link
               href="/contact"
-              className="inline-flex rounded-full bg-brand px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-brand-strong transition"
+              className="hit-area press inline-flex rounded-full bg-brand px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-brand-strong transition"
             >
               {t("ctaConsult")}
             </Link>
@@ -117,7 +117,7 @@ export default function HomeClient() {
               onClick={() => {
                 document.getElementById("clients")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="inline-flex rounded-full border border-white/80 px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-white hover:text-black transition"
+              className="hit-area inline-flex rounded-full border border-white/80 px-5 py-2.5 text-sm md:text-base md:px-6 md:py-3 font-medium hover:bg-white hover:text-black transition"
             >
               {t("ctaClients")}
             </button>

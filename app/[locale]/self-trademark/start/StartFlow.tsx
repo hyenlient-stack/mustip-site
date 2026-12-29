@@ -519,7 +519,7 @@ export function StartFlow() {
           <button
             type="button"
             onClick={handleRestart}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-sm text-ink-muted hover:border-slate-400 hover:text-ink hover:bg-surface transition-colors"
+            className="hit-area inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-sm text-ink-muted hover:border-slate-400 hover:text-ink hover:bg-surface transition-colors"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -643,7 +643,7 @@ export function StartFlow() {
               onClick={goPrev}
               disabled={step === 1}
               className={clsx(
-                "rounded-xl px-6 py-2.5 text-sm font-medium transition-colors",
+                "min-h-11 rounded-xl px-6 py-2.5 text-sm font-medium transition-colors",
                 step === 1
                   ? "text-slate-300 cursor-not-allowed"
                   : "text-ink-muted hover:bg-slate-100"
@@ -656,7 +656,7 @@ export function StartFlow() {
               onClick={goNext}
               disabled={!canGoNext()}
               className={clsx(
-                "rounded-xl px-6 py-2.5 text-sm font-medium text-white transition-colors",
+                "min-h-11 rounded-xl px-6 py-2.5 text-sm font-medium text-white transition-colors",
                 canGoNext()
                   ? "bg-brand hover:bg-brand-strong"
                   : "bg-slate-300 cursor-not-allowed"
@@ -671,7 +671,7 @@ export function StartFlow() {
             <button
               type="button"
               onClick={goPrev}
-              className="rounded-xl px-6 py-2.5 text-sm font-medium text-ink-muted hover:bg-slate-100 transition-colors"
+              className="min-h-11 rounded-xl px-6 py-2.5 text-sm font-medium text-ink-muted hover:bg-slate-100 transition-colors"
             >
               {t("prev")}
             </button>
@@ -751,7 +751,7 @@ function Step1({
                 type="button"
                 onClick={() => setTrademarkType(tt.value)}
                 className={clsx(
-                  "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
+                  "min-h-11 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   trademarkType === tt.value
                     ? "border-brand bg-brand-soft text-brand-strong"
                     : "border-line text-ink-muted hover:bg-surface"
@@ -839,7 +839,7 @@ function Step1({
                 type="button"
                 onClick={() => setApplicantType(a.value)}
                 className={clsx(
-                  "rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
+                  "min-h-11 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
                   applicantType === a.value
                     ? "border-brand bg-brand-soft text-brand-strong"
                     : "border-line text-ink-muted hover:bg-surface"

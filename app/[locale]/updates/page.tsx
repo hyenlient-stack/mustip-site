@@ -83,7 +83,7 @@ export default async function UpdatesPage({
                   </p>
                   <Link
                     href={`/updates/${article.slug}`}
-                    className="mt-3 inline-block text-sm font-medium text-brand hover:underline"
+                    className="hit-area mt-3 inline-block text-sm font-medium text-brand hover:underline"
                   >
                     {t("readMore")} →
                   </Link>

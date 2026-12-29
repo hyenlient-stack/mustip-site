@@ -16,7 +16,7 @@ export async function CTAContact() {
         </p>
         <Link
           href="/contact"
-          className="mt-6 md:mt-8 inline-flex rounded-full bg-brand px-6 md:px-8 py-2.5 md:py-3 text-sm md:text-base font-medium text-white transition hover:bg-brand-strong"
+          className="hit-area press mt-6 md:mt-8 inline-flex rounded-full bg-brand px-6 md:px-8 py-2.5 md:py-3 text-sm md:text-base font-medium text-white transition hover:bg-brand-strong"
         >
           {t("button")}
         </Link>

@@ -60,7 +60,7 @@ export function Header() {
         )}
       >
         <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 md:gap-3">
+          <Link href="/" className="hit-area flex items-center gap-2 md:gap-3">
             <Image src="/logo-header.png" alt={tc("logoAlt")} width={100} height={60} priority className="h-8 w-auto md:h-auto" />
             <span
               className={clsx(
@@ -137,7 +137,7 @@ export function Header() {
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               className={clsx(
-                "flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+                "hit-area flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
                 solidHeader ? "text-ink" : "text-white"
               )}
               aria-label={t("menuToggle")}
@@ -164,7 +164,7 @@ export function Header() {
           type="button"
           tabIndex={-1}
           aria-label={t("menuToggle")}
-          className="fixed inset-0 z-40 cursor-default bg-black/30 md:hidden"
+          className="no-press fixed inset-0 z-40 cursor-default bg-black/30 md:hidden"
           onClick={() => setMenuOpen(false)}
         />
       )}

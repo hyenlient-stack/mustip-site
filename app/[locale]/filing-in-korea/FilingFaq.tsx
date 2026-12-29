@@ -94,7 +94,7 @@ function AccordionItem({
       <button
         id={headingId}
         type="button"
-        className="flex w-full items-start gap-4 py-5 text-left"
+        className="no-press flex w-full items-start gap-4 py-5 text-left"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
