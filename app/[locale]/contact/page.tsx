@@ -59,10 +59,7 @@ export default async function ContactPage({
       {/* Location */}
       <section>
         <div className="mb-6">
-          <span className="text-xs font-semibold tracking-widest text-ink-subtle">
-            {t("locationLabel")}
-          </span>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             {t("locationTitle")}
           </h2>
         </div>

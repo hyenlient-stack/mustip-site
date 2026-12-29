@@ -93,7 +93,7 @@ export default async function PracticeAreasPage({
                 key={area.title}
                 className="card-surface p-6"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <div className="icon-tile">
                   {area.icon}
                 </div>
                 <h3 className="mt-5 text-lg font-bold text-ink">

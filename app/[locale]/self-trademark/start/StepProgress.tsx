@@ -41,7 +41,7 @@ export function StepProgress({ currentStep, totalSteps, stepLabels }: StepProgre
                     "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors",
                     isActive && "bg-brand text-white",
                     isDone && "bg-blue-100 text-brand-strong",
-                    !isActive && !isDone && "bg-slate-100 text-slate-400"
+                    !isActive && !isDone && "bg-slate-100 text-ink-muted"
                   )}
                 >
                   {isDone ? (

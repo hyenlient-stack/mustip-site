@@ -49,6 +49,18 @@
   }
 }
 
+/* Icon tile for a set of equivalent peers (the six practice areas). */
+@utility icon-tile {
+  display: flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
