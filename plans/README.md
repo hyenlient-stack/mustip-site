@@ -29,6 +29,7 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 021 | [Sitemap hreflang](021-sitemap-hreflang.md) | SEO correctness | — | **done**, merged to main | `6e81fb6` |
 | 022 | [Site URL guard, lint, generated files](022-site-url-guard-and-repo-cleanup.md) | build safety | — | **done**, merged to main | see `git log` |
 | 023 | [e2e coverage](023-e2e-coverage.md) | tests | — | **done**, merged to main | see `git log` |
+| 024 | [next/image](024-next-image.md) | performance | — | **done**, merged to main | see `git log` |
 
 Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 
@@ -53,5 +54,6 @@ Detector findings 503 → 201 (B-2 412 → 132, C-6 19 → 0, G-4 2 → 0, B-8a 
 ## Before deploying (updated after plans 022 and 023)
 - **Set `NEXT_PUBLIC_SITE_URL` (https origin, no path) in the hosting environment.** A hosted build (`VERCEL`/`CI`) now fails without it instead of shipping localhost URLs.
 - The host must run the package `build` script (`pnpm build`), not `next build` directly: the sitemap and `robots.txt` come from the `postbuild` hook and are no longer committed.
-- `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` (0 errors, 5 `<img>` warnings) and the e2e suite (42 tests) all pass.
+- `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` (0 problems) and the e2e suite (42 tests, 2 workers) all pass.
+- Images go through `next/image` (plan 024); two CMYK client logos are deliberately served as they are.
 - Two old branches are kept as they were: `feat/aeo-geo-seo` (on the remote) and `feat/updates-archive` (local only, 11 commits). Push or archive the second one before cleaning up.
