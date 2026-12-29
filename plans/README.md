@@ -58,3 +58,14 @@ Detector findings 503 → 201 (B-2 412 → 132, C-6 19 → 0, G-4 2 → 0, B-8a 
 - `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` (0 problems) and the e2e suite (42 tests, 2 workers) all pass.
 - Images go through `next/image` (plans 024, 025); the two former CMYK client logos are now sRGB files (originals in git history).
 - Two old branches are kept as they were: `feat/aeo-geo-seo` (on the remote) and `feat/updates-archive` (local only, 11 commits). Push or archive the second one before cleaning up.
+
+## Branch and worktree cleanup (2026-12-29)
+Removed on the owner's instruction after each tip was checked to be preserved elsewhere.
+| Branch | Tip | Where the work lives now |
+|---|---|---|
+| `feat/i18n-ja-zh` | `3a2d35f` (remote tip `8a36dbe`) | merged into `main` (PR #2) |
+| `feat/og-updates` | `6d7c733` | merged into `main` |
+| `feat/aeo-geo-seo` | `4ed3108` | the same dynamic-OG-image change exists in `main` as `ec4f5ef`; the commit itself is in the tag below. **PR #1 was closed** by deleting its branch |
+| `feat/updates-archive` | `7838115` (remote tip `c0585a6`) | remote tag `archive/updates-archive` (includes the flag + dropdown language switcher variant and the ja/zh work of 2026-06-28). **PR #3 was closed** by deleting its branch |
+
+Restore a branch from the tag: `git fetch origin tag archive/updates-archive && git checkout -b feat/updates-archive archive/updates-archive`. The tag contains the tips of the three feature branches, so `git branch feat/aeo-geo-seo 4ed3108` also works. A closed PR can be reopened on GitHub after the branch is restored. The two worktrees under `.worktrees/` were removed; the folder is empty.
