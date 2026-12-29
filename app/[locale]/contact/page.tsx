@@ -36,7 +36,7 @@ export default async function ContactPage({
       {/* Header */}
       <section className="mb-6 space-y-3 md:mb-10 md:space-y-4">
         <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-ink-muted">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="inline-block h-2 w-2 rounded-full bg-success" />
           {t("badge")}
         </div>
 

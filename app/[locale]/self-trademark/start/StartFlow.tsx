@@ -383,8 +383,8 @@ export function StartFlow() {
     return (
       <div className="pt-16 md:pt-20">
         <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
-            <svg className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-soft">
+            <svg className="h-8 w-8 text-success" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           </div>
@@ -414,44 +414,44 @@ export function StartFlow() {
           <div className="mt-6 space-y-4">
             <div>
               <label className="block text-sm font-medium text-ink-body mb-1">
-                {t("step7ContactName")} <span className="text-red-500">*</span>
+                {t("step7ContactName")} <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder={t("step7ContactNamePlaceholder")}
-                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                className="w-full rounded-xl border border-control px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-ink-body mb-1">
-                {t("step7ContactPhone")} <span className="text-red-500">*</span>
+                {t("step7ContactPhone")} <span className="text-danger">*</span>
               </label>
               <input
                 type="tel"
                 value={clientPhone}
                 onChange={(e) => setClientPhone(e.target.value)}
                 placeholder={t("step7ContactPhonePlaceholder")}
-                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                className="w-full rounded-xl border border-control px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-ink-body mb-1">
-                {t("step7ContactEmail")} <span className="text-red-500">*</span>
+                {t("step7ContactEmail")} <span className="text-danger">*</span>
               </label>
               <input
                 type="email"
                 value={clientEmail}
                 onChange={(e) => setClientEmail(e.target.value)}
                 placeholder={t("step7ContactEmailPlaceholder")}
-                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                className="w-full rounded-xl border border-control px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
               />
             </div>
           </div>
 
           {sendError && (
-            <p className="mt-4 text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2.5">{sendError}</p>
+            <p className="mt-4 text-sm text-danger-ink bg-danger-soft rounded-xl px-4 py-2.5">{sendError}</p>
           )}
 
           <div className="mt-8 flex gap-3">
@@ -735,7 +735,7 @@ function Step1({
             value={trademarkName}
             onChange={(e) => setTrademarkName(e.target.value)}
             placeholder={t("step1TrademarkNamePlaceholder")}
-            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition"
+            className="w-full rounded-xl border border-control px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition"
           />
         </div>
 
@@ -781,7 +781,7 @@ function Step1({
                   setHasLogo(!e.target.checked);
                   if (e.target.checked) setLogoFile(null);
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
+                className="h-4 w-4 rounded border-control text-brand focus:ring-blue-500"
               />
               <span className="text-sm text-ink-muted">{t("step1NoLogo")}</span>
             </label>
@@ -813,7 +813,7 @@ function Step1({
                 <button
                   type="button"
                   onClick={() => setLogoFile(null)}
-                  className="mt-2 text-xs text-red-500 hover:text-red-700 font-medium"
+                  className="mt-2 text-xs text-danger hover:text-danger-ink font-medium"
                 >
                   {t("step1RemoveLogo")}
                 </button>
@@ -955,7 +955,7 @@ function Step2({
             maxLength={200}
             placeholder={t("step2BusinessPlaceholder")}
             rows={3}
-            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
+            className="w-full rounded-xl border border-control px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
           <p className="mt-1 text-xs text-ink-subtle text-right">
             {businessDescription.length}/200
@@ -1114,7 +1114,7 @@ function Step3({
             maxLength={200}
             placeholder={t("step3OtherPlaceholder")}
             rows={3}
-            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
+            className="w-full rounded-xl border border-control px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition resize-none"
           />
           <p className="mt-1 text-xs text-ink-subtle text-right">
             {otherDescription.length}/200
@@ -1209,13 +1209,13 @@ function Step4({
         <span
           className={clsx(
             "text-sm font-bold",
-            count > 10 ? "text-amber-600" : "text-brand"
+            count > 10 ? "text-warning-ink" : "text-brand"
           )}
         >
           {count}{t("step4Count")}
         </span>
         {count > 10 && (
-          <span className="text-xs text-amber-600">
+          <span className="text-xs text-warning-ink">
             ({t("step4OverLimit", { extra: count - 10 })})
           </span>
         )}
@@ -1255,7 +1255,7 @@ function Step4({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(sub.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-control text-brand focus:ring-blue-500"
                       />
                       <span
                         className={clsx(
@@ -1466,7 +1466,7 @@ function Step5({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(g.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-control text-brand focus:ring-blue-500"
                       />
                       <span
                         className={clsx(
@@ -1518,10 +1518,10 @@ function Step5({
       </div>
 
       {/* 수수료 안내 */}
-      <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-sm font-medium text-amber-800">{t("step5FeeTitle")}</p>
-        <p className="mt-1.5 text-xs text-amber-700 font-medium">{t("step5FeePerClass")}</p>
-        <p className="mt-1 text-xs text-amber-700">{t("step5FeeLine1")}</p>
+      <div className="mt-4 rounded-xl border border-warning-line bg-warning-soft p-4">
+        <p className="text-sm font-medium text-warning-ink">{t("step5FeeTitle")}</p>
+        <p className="mt-1.5 text-xs text-warning-ink font-medium">{t("step5FeePerClass")}</p>
+        <p className="mt-1 text-xs text-warning-ink">{t("step5FeeLine1")}</p>
       </div>
 
       {/* 실시간 수수료 계산 */}
@@ -1802,14 +1802,14 @@ function Step7({
       <p className="mt-2 text-sm text-ink-muted">{t("step7Desc")}</p>
 
       {/* 검토 필요사항 */}
-      <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-        <h3 className="text-sm font-bold text-amber-900 mb-3">
+      <div className="mt-4 rounded-2xl border border-warning-line bg-warning-soft p-5">
+        <h3 className="text-sm font-bold text-warning-ink mb-3">
           {t("step7ReviewListTitle")}
         </h3>
         <ul className="space-y-2">
           {reviews.map((r, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm text-amber-800">
-              <span className="mt-0.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-400" />
+            <li key={i} className="flex items-start gap-2 text-sm text-warning-ink">
+              <span className="mt-0.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-warning" />
               {r}
             </li>
           ))}
@@ -1835,7 +1835,7 @@ function Step7({
               {opt.features.map((f) => (
                 <li key={f.key} className="flex items-start gap-2">
                   {f.included ? (
-                    <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                    <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                   ) : (
@@ -2015,8 +2015,8 @@ function SelfGuide({
               />
             </div>
             <div className="mt-4 flex items-start gap-3">
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex-1">
-                <p className="text-xs text-amber-800">{t("guideSec1Note")}</p>
+              <div className="rounded-xl bg-warning-soft border border-warning-line px-4 py-3 flex-1">
+                <p className="text-xs text-warning-ink">{t("guideSec1Note")}</p>
               </div>
             </div>
             <div className="mt-4">
@@ -2162,7 +2162,7 @@ function SelfGuide({
                   {(["step7AgencyF1","step7AgencyF2","step7AgencyF3","step7AgencyF4"] as const).map((key, i) => (
                     <li key={key} className="flex items-start gap-2">
                       {i < 2 ? (
-                        <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                        <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                         </svg>
                       ) : (
@@ -2192,7 +2192,7 @@ function SelfGuide({
                 <ul className="mt-3 flex-1 space-y-2">
                   {(["step7ReviewF1","step7ReviewF2","step7ReviewF3","step7ReviewF4","step7ReviewF5"] as const).map((key) => (
                     <li key={key} className="flex items-start gap-2">
-                      <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                      <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
                       <span className="text-xs leading-snug text-ink-body">{t(key)}</span>

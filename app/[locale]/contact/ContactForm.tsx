@@ -100,9 +100,9 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-2xl border bg-emerald-50 p-5">
-        <div className="text-base font-semibold text-emerald-900">{t("successTitle")}</div>
-        <div className="mt-2 text-sm leading-6 text-emerald-800">
+      <div className="rounded-2xl border bg-success-soft p-5">
+        <div className="text-base font-semibold text-success-ink">{t("successTitle")}</div>
+        <div className="mt-2 text-sm leading-6 text-success-ink">
           {t("successMessage")}
           <br />
           {t("successSpam")}
@@ -167,7 +167,7 @@ export default function ContactForm() {
             aria-describedby={emailInvalid ? "cf-email-error" : undefined}
           />
           {emailInvalid && (
-            <div id="cf-email-error" role="alert" aria-live="polite" className="mt-1 text-xs text-rose-600">
+            <div id="cf-email-error" role="alert" aria-live="polite" className="mt-1 text-xs text-danger-ink">
               {t("emailInvalid")}
             </div>
           )}
@@ -283,7 +283,7 @@ export default function ContactForm() {
       </div>
 
       {status === "error" && (
-        <div role="alert" aria-live="polite" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <div role="alert" aria-live="polite" className="rounded-xl border border-danger-line bg-danger-soft p-3 text-sm text-danger-ink">
           {errorMsg || t("genericError")}
         </div>
       )}

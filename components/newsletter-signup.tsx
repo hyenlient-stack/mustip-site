@@ -57,7 +57,7 @@ export function NewsletterSignup() {
   }
 
   if (status === "ok") {
-    return <p className="text-sm text-emerald-700">{t("success")}</p>;
+    return <p className="text-sm text-success-ink">{t("success")}</p>;
   }
 
   return (
@@ -93,7 +93,7 @@ export function NewsletterSignup() {
           type="email"
           required
           placeholder={t("emailPlaceholder")}
-          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          className="w-full rounded-xl border border-control px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
         />
       </div>
 
@@ -105,7 +105,7 @@ export function NewsletterSignup() {
             name="name"
             type="text"
             placeholder={t("namePlaceholder")}
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="w-full rounded-xl border border-control px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
           />
         </div>
         <div>
@@ -115,7 +115,7 @@ export function NewsletterSignup() {
             name="org"
             type="text"
             placeholder={t("orgPlaceholder")}
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="w-full rounded-xl border border-control px-4 py-3 text-base transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
           />
         </div>
       </div>
@@ -126,7 +126,7 @@ export function NewsletterSignup() {
       </label>
 
       {status === "error" && (
-        <p role="alert" aria-live="polite" className="text-xs text-red-600">{error}</p>
+        <p role="alert" aria-live="polite" className="text-xs text-danger-ink">{error}</p>
       )}
 
       <button
