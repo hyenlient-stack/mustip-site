@@ -24,6 +24,8 @@ export async function generateMetadata({
     path: "/updates",
     title: t("metaTitle"),
     description: t("metaDescription"),
+    // An index with nothing in it is thin content. Indexing starts with the first real article.
+    noindex: getAllArticles().length === 0,
   });
 }
 

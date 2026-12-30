@@ -87,3 +87,71 @@ test("the Naver Search Advisor ownership tag is in every language's head", async
     expect(await tag.getAttribute("content")).toMatch(/^[0-9a-f]{40}$/);
   }
 });
+
+// ---- what a crawler that does not run JavaScript can read --------------------------------
+const stripScripts = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, "");
+
+test("the FAQ answers of every category are in the served HTML, not only in scripts", async ({ request }) => {
+  const html = stripScripts(await (await request.get("/en/filing-in-korea")).text());
+  // one question and one answer from each of the three categories
+  for (const needle of [
+    "Must a foreign applicant appoint a Korean patent attorney?",
+    "31 months from the earliest priority date",
+    "Should I designate Korea through the Madrid Protocol or file directly with KIPO?",
+    "Designating Korea through the Madrid Protocol is administratively convenient",
+    "Can Korea be designated through the Hague System?",
+    "Korea is a member of the Hague Agreement",
+  ]) expect(html, needle).toContain(needle);
+});
+
+test("the FAQ still opens and closes, and only the active tab is shown", async ({ page }) => {
+  await page.goto("/en/filing-in-korea");
+  const q = page.locator('#tab-patent').locator("xpath=following::button[@aria-expanded][1]");
+  await expect(q).toHaveAttribute("aria-expanded", "false");
+  const panel = page.locator("#" + (await q.getAttribute("aria-controls")));
+  await expect(panel).toBeHidden();
+  await q.click();
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#panel-trademark")).toBeHidden();
+  await page.locator("#tab-trademark").click();
+  await expect(page.locator("#panel-trademark")).toBeVisible();
+  await expect(page.locator("#panel-patent")).toBeHidden();
+});
+
+test("there is no HTTP Link header with a second x-default", async ({ request }) => {
+  for (const p of ["/en/about", "/ko", "/ja/attorneys"]) {
+    const res = await request.get(p);
+    expect(res.headers()["link"] ?? "", p).not.toContain("hreflang");
+  }
+});
+
+test("hreflang lists only the languages a page really exists in", async ({ request }) => {
+  const alternates = async (p: string) => {
+    const html = await (await request.get(p)).text();
+    return [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  };
+  const filing = await alternates("/en/filing-in-korea");
+  expect(filing.map((a) => a[0])).toEqual(["en", "ja", "zh", "x-default"]);
+  expect(filing.find((a) => a[0] === "x-default")![1]).toMatch(/\/en\/filing-in-korea$/);
+  const self = await alternates("/ko/self-trademark");
+  expect(self.map((a) => a[0])).toEqual(["ko", "x-default"]);
+  expect(self.every((a) => /\/ko\/self-trademark$/.test(a[1]))).toBe(true);
+});
+
+test("form steps and the empty updates index are noindex; real pages are not", async ({ request }) => {
+  const robots = async (p: string) =>
+    (await (await request.get(p)).text()).match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? null;
+  expect(await robots("/ko/self-trademark/start")).toContain("noindex");
+  expect(await robots("/en/updates")).toContain("noindex");
+  for (const p of ["/ko", "/en/about", "/en/filing-in-korea", "/ko/self-trademark"]) {
+    expect(await robots(p), p).toBeNull();
+  }
+});
+
+test.describe("sitemap exclusions for noindex pages", () => {
+  test("the form step and the empty updates index are not listed", () => {
+    for (const p of ["/ko/self-trademark/start", "/ko/updates", "/en/updates", "/ja/updates", "/zh/updates"]) {
+      expect(sitemapConfig.exclude).toContain(p);
+    }
+  });
+});

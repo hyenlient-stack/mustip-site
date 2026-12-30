@@ -31,6 +31,7 @@ Execute with: `unslop execute plans/NNN-slug.md` (one plan per isolated worktree
 | 023 | [e2e coverage](023-e2e-coverage.md) | tests | — | **done**, merged to main | see `git log` |
 | 024 | [next/image](024-next-image.md) | performance | — | **done**, merged to main | see `git log` |
 | 025 | [CMYK logos to sRGB](025-cmyk-logos-to-srgb.md) | assets | replaces 2 client files | **done**, merged to main | see `git log` |
+| 026 | [SEO/GEO/AEO audit](026-seo-geo-audit.md) | SEO correctness | findings only | **audited** 2026-12-30, fixes not yet applied | see `git log` |
 
 Plans 001–012 are done. Plans 013–017 come from the re-audit of 2026-12-29 (measured in Chromium after plan 012): All of 013–017 are done (owner decisions on 2026-12-29: 015 hybrid hit areas, 016 keep and declare the icon tile, 017 global press feedback).
 

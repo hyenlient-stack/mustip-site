@@ -21,18 +21,25 @@ export function pageMetadata(opts: {
   title: string;
   description: string;
   absoluteTitle?: boolean;
+  /** Languages in which this page really exists. Defaults to all; listing the others would point hreflang at redirects. */
+  locales?: readonly string[];
+  /** Keep the page out of search results (it still renders and links normally). */
+  noindex?: boolean;
 }): Metadata {
-  const { locale, path, title, description, absoluteTitle } = opts;
+  const { locale, path, title, description, absoluteTitle, noindex } = opts;
+  const available = opts.locales ?? routing.locales;
+  const xDefault = available.includes("en") ? "en" : available[0];
   const p = path === "/" ? "" : path;
   const url = `${site.url}/${locale}${p}`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: url,
       languages: Object.fromEntries([
-        ...routing.locales.map((l) => [l, `${site.url}/${l}${p}`]),
-        ["x-default", `${site.url}/en${p}`],
+        ...available.map((l) => [l, `${site.url}/${l}${p}`]),
+        ["x-default", `${site.url}/${xDefault}${p}`],
       ]),
     },
     openGraph: {

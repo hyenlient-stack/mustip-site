@@ -132,25 +132,25 @@ function AccordionItem({
       </button>
 
       {/* ── Answer area ────────────────────────────────────────────────── */}
-      {open && (
-        <div
-          id={panelId}
-          role="region"
-          aria-labelledby={headingId}
-          className="mb-2 flex gap-4 rounded-lg bg-surface px-4 py-5"
+      {/* Always in the markup, only hidden: crawlers that do not run JavaScript still read it. */}
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={headingId}
+        hidden={!open}
+        className="mb-2 flex gap-4 rounded-lg bg-surface px-4 py-5"
+      >
+        {/* A marker */}
+        <span
+          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-ink-muted"
+          aria-hidden="true"
         >
-          {/* A marker */}
-          <span
-            className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-ink-muted"
-            aria-hidden="true"
-          >
-            A
-          </span>
-          <div className="min-w-0 flex-1">
-            <RichAnswer text={item.a} />
-          </div>
+          A
+        </span>
+        <div className="min-w-0 flex-1">
+          <RichAnswer text={item.a} />
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -162,8 +162,6 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
     groups[0]?.key ?? "patent"
   );
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const activeGroup = groups.find((g) => g.key === activeKey) ?? groups[0];
 
   function handleTabChange(key: FaqGroup["key"]) {
     setActiveKey(key);
@@ -205,26 +203,28 @@ export default function FilingFaq({ groups }: FilingFaqProps) {
         })}
       </div>
 
-      {/* ── Flat FAQ list ───────────────────────────────────────────────── */}
-      {activeGroup && (
+      {/* ── FAQ lists: every category is rendered, inactive ones are hidden ── */}
+      {groups.map((g) => (
         <div
-          id={`panel-${activeGroup.key}`}
+          key={g.key}
+          id={`panel-${g.key}`}
           role="tabpanel"
-          aria-labelledby={`tab-${activeGroup.key}`}
+          aria-labelledby={`tab-${g.key}`}
+          hidden={g.key !== activeKey}
           className="divide-y divide-line"
         >
-          {activeGroup.items.map((item, i) => (
+          {g.items.map((item, i) => (
             <AccordionItem
               key={i}
               item={item}
               index={i}
-              groupKey={activeGroup.key}
-              open={openIndex === i}
+              groupKey={g.key}
+              open={g.key === activeKey && openIndex === i}
               onToggle={() => setOpenIndex(openIndex === i ? null : i)}
             />
           ))}
         </div>
-      )}
+      ))}
     </div>
   );
 }

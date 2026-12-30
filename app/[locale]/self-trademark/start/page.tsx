@@ -13,6 +13,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/self-trademark/start",
     title: t("startMetaTitle"),
     description: t("startMetaDescription"),
+    locales: ["ko"],
+    noindex: true, // a form step, not a landing page
   });
 }
 

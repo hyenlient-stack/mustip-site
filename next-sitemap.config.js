@@ -8,6 +8,10 @@ const EXCLUDE = [
   ...LOCALES.map(l => `/${l}/insights`),
   ...['en', 'ja', 'zh'].flatMap(l => [`/${l}/self-trademark`, `/${l}/self-trademark/start`]),
   '/ko/filing-in-korea',
+  // Not landing pages: a form step, and an updates index with no articles yet (noindex in both).
+  '/ko/self-trademark/start',
+  // Remove the `updates` line below together with the `noindex` in app/[locale]/updates/page.tsx once the first article is published.
+  ...LOCALES.map(l => `/${l}/updates`),
 ];
 const isExcluded = p => EXCLUDE.includes(p);
 

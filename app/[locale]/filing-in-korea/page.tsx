@@ -26,6 +26,7 @@ export async function generateMetadata({
     path: "/filing-in-korea",
     title: t("metaTitle"),
     description: t("metaDescription"),
+    locales: ["en", "ja", "zh"], // /ko/filing-in-korea redirects to /ko/self-trademark
   });
 }
 

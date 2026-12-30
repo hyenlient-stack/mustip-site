@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/self-trademark",
     title: t("metaTitle"),
     description: t("metaDescription"),
+    locales: ["ko"], // en/ja/zh redirect to /filing-in-korea
   });
 }
 
