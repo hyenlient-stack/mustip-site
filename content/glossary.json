@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "reviewed": false,
+  "notes": "Fixed renderings of recurring terms. Set `reviewed` to true only after the firm has approved the ja/zh terms; translated guides cannot be published before that.",
+  "terms": [
+    { "ko": "지식재산처", "en": "MOIP", "ja": "MOIP", "zh": "MOIP", "note": "Ministry of Intellectual Property, the office's name since 2025-10-01. Spell the full name out once per page." },
+    { "ko": "특허청", "en": "KIPO", "ja": "KIPO", "zh": "KIPO", "note": "The former name. People still search for KIPO." },
+    { "ko": "연차등록료", "en": "annuity", "ja": "年金", "zh": "年费", "note": "Annual fee after grant." },
+    { "ko": "의견제출통지서", "en": "office action", "ja": "意見提出通知書", "zh": "意见提交通知书", "note": "Notice of reasons for refusal." },
+    { "ko": "변리사", "en": "patent attorney", "ja": "弁理士", "zh": "专利代理人" },
+    { "ko": "실용신안", "en": "utility model", "ja": "実用新案", "zh": "实用新型" }
+  ]
+}

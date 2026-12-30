@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 
+// Tests read guides from a fixture folder, never from the real ./content (set before the server starts).
+process.env.CONTENT_DIR = "e2e/fixtures/content";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -21,6 +24,7 @@ export default defineConfig({
     command: "pnpm dev",
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
+    env: { CONTENT_DIR: "e2e/fixtures/content" },
     timeout: 120_000,
   },
 });

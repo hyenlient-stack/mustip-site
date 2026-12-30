@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "reviewed": true,
+  "notes": "Test fixture only.",
+  "terms": [
+    { "ko": "연차등록료", "en": "annuity", "ja": "年金", "zh": "年费" },
+    { "ko": "지식재산처", "en": "MOIP", "ja": "MOIP", "zh": "MOIP" }
+  ]
+}

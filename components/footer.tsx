@@ -2,10 +2,15 @@ import Image from "next/image";
 import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { NewsletterSignup } from "@/components/newsletter-signup";
+import { publishedGuides } from "@/lib/content/load";
+import type { Lang } from "@/lib/content/schema";
 
 export async function Footer() {
   const t = await getTranslations("footer");
   const locale = await getLocale();
+  const tg = await getTranslations("guides");
+  // Linked only once there is something to read in this language.
+  const hasGuides = publishedGuides(locale as Lang).length > 0;
 
   return (
     <footer className="border-t border-line bg-white">
@@ -61,6 +66,11 @@ export async function Footer() {
 
         {/* Quick Links */}
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-6">
+          {hasGuides && (
+            <Link href="/guides" className="hit-area text-sm text-ink-muted hover:text-ink transition">
+              {tg("footerLink")}
+            </Link>
+          )}
           <Link href="/updates" className="hit-area text-sm text-ink-muted hover:text-ink transition">
             {t("updatesLink")}
           </Link>

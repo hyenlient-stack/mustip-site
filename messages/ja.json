@@ -597,5 +597,23 @@
     "guideSec6Desc": "If you find similar trademarks during your prior trademark search, we recommend filing through a patent attorney.",
     "guideSec6Desc2": "If you find it difficult to handle the filing process yourself, consider our filing service.",
     "guideSec6SelfButton": "Download Trademark Filing Guide"
+  },
+  "guides": {
+    "metaTitle": "ガイド",
+    "metaDescription": "韓国の特許・商標・意匠出願の実務ガイド。弁理士が確認し、出典と最終確認日を明記しています。",
+    "heroTitle": "ガイド",
+    "heroSubtitle": "出典と確認日を示した韓国知的財産の実務ガイド",
+    "sectionTitle": "最新のガイド",
+    "noGuides": "公開済みのガイドはまだありません。",
+    "readMore": "ガイドを読む",
+    "backToList": "ガイド一覧",
+    "writtenBy": "執筆",
+    "reviewedBy": "確認",
+    "lastVerified": "最終確認日",
+    "sources": "出典",
+    "disclaimer": "本ページは一般的な情報提供であり、個別の案件に対する法的助言ではありません。法令や料金は変更されることがあります。最終確認日をご確認のうえ、個別の案件は弁理士にご相談ください。",
+    "aiTranslation": "本ページは、弁理士が確認した韓国語の原文をAIで翻訳したものです。内容に相違がある場合は韓国語の原文が優先します。",
+    "koreanOriginal": "韓国語の原文を読む",
+    "footerLink": "ガイド"
   }
 }

@@ -132,3 +132,52 @@ export function breadcrumbLd(
     })),
   };
 }
+
+/**
+ * Article for a page of the site. When a reviewing attorney is given, a WebPage node carries
+ * `reviewedBy` and `lastReviewed` (schema.org defines those on WebPage, not on Article).
+ */
+export function articleLd(o: {
+  locale: string;
+  path: string;
+  headline: string;
+  description: string;
+  datePublished: string;
+  dateModified: string;
+  author?: { id: string; name: string };
+  reviewer?: { id: string; name: string; lastReviewed: string };
+  citations?: string[];
+}): object[] {
+  const url = `${site.url}/${o.locale}${o.path}`;
+  const article: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: o.headline,
+    description: o.description,
+    datePublished: o.datePublished,
+    dateModified: o.dateModified,
+    inLanguage: o.locale,
+    url,
+    mainEntityOfPage: o.reviewer ? { "@id": `${url}#webpage` } : url,
+    image: `${site.url}/api/og?locale=${o.locale}`,
+    publisher: { "@id": ORG_ID },
+  };
+  if (o.author) article.author = { "@type": "Person", "@id": o.author.id, name: o.author.name };
+  if (o.citations?.length) article.citation = o.citations;
+  const nodes: object[] = [article];
+  if (o.reviewer) {
+    nodes.push({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: o.headline,
+      inLanguage: o.locale,
+      mainEntity: { "@id": `${url}#article` },
+      reviewedBy: { "@type": "Person", "@id": o.reviewer.id, name: o.reviewer.name },
+      lastReviewed: o.reviewer.lastReviewed,
+    });
+  }
+  return nodes;
+}

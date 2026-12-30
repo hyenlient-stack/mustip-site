@@ -7,8 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { pageMetadata } from "@/lib/metadata";
 import { getArticleBySlug, getAllArticles, CATEGORY_LABELS, type UpdateLang } from "@/lib/updates";
-import { site } from "@/lib/site";
-import { ORG_ID, personId } from "@/lib/structured-data";
+import { articleLd as articleLdNodes, personId } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
   const slugs = getAllArticles().map((a) => a.slug);
@@ -54,24 +53,18 @@ export default async function UpdateArticlePage({
     article.author && tAtty.has(`${article.author}Name` as AttyKey)
       ? tAtty(`${article.author}Name` as AttyKey)
       : undefined;
-  const pageUrl = `${site.url}/${locale}/updates/${slug}`;
-
-  const articleLd: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "Article",
+  const articleLd = articleLdNodes({
+    locale,
+    path: `/updates/${slug}`,
     headline: article.title[lang],
     description: article.summary[lang],
     datePublished: article.date,
     dateModified: article.updated ?? article.date,
-    publisher: { "@id": ORG_ID },
-    inLanguage: locale,
-    url: pageUrl,
-    mainEntityOfPage: pageUrl,
-    image: `${site.url}/api/og?locale=${locale}`,
-  };
-  if (article.author && authorName) {
-    articleLd.author = { "@type": "Person", "@id": personId(locale, article.author), name: authorName };
-  }
+    author:
+      article.author && authorName
+        ? { id: personId(locale, article.author), name: authorName }
+        : undefined,
+  });
 
   return (
     <>

@@ -61,3 +61,6 @@ public/clients/*.zip
 /public/sitemap.xml
 /public/sitemap-*.xml
 /public/robots.txt
+
+# generated review packs (draft legal text for the attorney)
+/review-packs/

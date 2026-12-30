@@ -597,5 +597,23 @@
   "metadata": {
     "siteName": "MUST Patent Law Firm",
     "siteDescription": "综合知识产权合作伙伴，提升知识产权价值（专利 · 商标 · 外观设计 · 纠纷 · 价值评估）"
+  },
+  "guides": {
+    "metaTitle": "指南",
+    "metaDescription": "韩国专利、商标和外观设计申请实务指南。经专利代理人审核，并标明出处和最近核实日期。",
+    "heroTitle": "指南",
+    "heroSubtitle": "标明出处和核实日期的韩国知识产权实务指南",
+    "sectionTitle": "最新指南",
+    "noGuides": "暂无已发布的指南。",
+    "readMore": "阅读指南",
+    "backToList": "指南列表",
+    "writtenBy": "作者",
+    "reviewedBy": "审核",
+    "lastVerified": "最近核实",
+    "sources": "出处",
+    "disclaimer": "本页内容仅为一般信息，不构成针对您具体情况的法律意见。法规和费用可能变化，请查看最近核实日期，具体事项请咨询专利代理人。",
+    "aiTranslation": "本页由AI根据经专利代理人审核的韩文原文翻译而成。如有出入，以韩文原文为准。",
+    "koreanOriginal": "阅读韩文原文",
+    "footerLink": "指南"
   }
 }

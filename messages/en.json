@@ -597,5 +597,23 @@
   "metadata": {
     "siteName": "MUST Patent Law Firm",
     "siteDescription": "Comprehensive IP Partner Elevating the Value of Intellectual Property (Patents · Trademarks · Designs · Disputes · Valuation)"
+  },
+  "guides": {
+    "metaTitle": "Guides",
+    "metaDescription": "Practical guides to patent, trademark and design filing in Korea, reviewed by a patent attorney, with sources and a last-verified date.",
+    "heroTitle": "Guides",
+    "heroSubtitle": "Korean IP practice guides with sources and verification dates",
+    "sectionTitle": "Latest guides",
+    "noGuides": "No guides have been published yet.",
+    "readMore": "Read the guide",
+    "backToList": "All guides",
+    "writtenBy": "Written by",
+    "reviewedBy": "Reviewed by",
+    "lastVerified": "Last verified",
+    "sources": "Sources",
+    "disclaimer": "This page is general information, not legal advice for your situation. Laws and fees change, so check the last-verified date and consult a patent attorney about your case.",
+    "aiTranslation": "This page is an AI translation of the Korean original, which was reviewed by a patent attorney. If the two differ, the Korean original prevails.",
+    "koreanOriginal": "Read the Korean original",
+    "footerLink": "Guides"
   }
 }
