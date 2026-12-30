@@ -52,6 +52,7 @@ export async function generateMetadata({
       shortcut: ["/favicon.ico?v=2"],
     },
     manifest: "/site.webmanifest",
+    verification: { other: { "naver-site-verification": site.naverSiteVerification } },
     openGraph: {
       type: "website",
       url: `${site.url}/${locale}`,

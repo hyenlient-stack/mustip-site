@@ -17,6 +17,8 @@ export const site = {
     postalCode: "05836",
   },
   geo: { lat: 37.4848125, lng: 127.1163594 }, // 구글맵 플러스 코드 F4M8+WGH 기준 (H비즈니스파크 A동)
+  // Naver Search Advisor site-ownership token (public by design; it sits in the page head).
+  naverSiteVerification: "8efcbef2457908e78486f6fe538be05e612f7acc",
   socials: {
     linkedin: "", // TODO(firm): 실제 LinkedIn 회사 URL. 없으면 빈 문자열(sameAs에서 제외됨).
   },

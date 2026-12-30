@@ -78,3 +78,12 @@ for (const locale of ["ko", "en", "ja", "zh"]) {
     expect(origins.size).toBe(1);
   });
 }
+
+test("the Naver Search Advisor ownership tag is in every language's head", async ({ page }) => {
+  for (const locale of ["ko", "en", "ja", "zh"]) {
+    await page.goto(`/${locale}`);
+    const tag = page.locator('meta[name="naver-site-verification"]');
+    await expect(tag).toHaveCount(1);
+    expect(await tag.getAttribute("content")).toMatch(/^[0-9a-f]{40}$/);
+  }
+});
