@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import clsx from "clsx";
@@ -20,6 +20,24 @@ const LOCALE_SHORT: Record<string, string> = {
   zh: "ZH",
 };
 
+/** A guide page: the one place where a language can be missing. */
+const GUIDE_PATH = /^\/guides\/[^/]+$/;
+
+/**
+ * The languages this guide exists in, read from the hreflang alternates of the page (the server gate
+ * lists only published languages there; x-default is not a language). Next streams its metadata, so
+ * these <link>s may sit in <body> rather than <head>: the whole document is searched. null = unknown
+ * (not a guide page, or no alternates found): then nothing is disabled.
+ */
+function readAlternates(): Set<string> | null {
+  const langs = new Set<string>();
+  document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]').forEach((el) => {
+    const h = el.getAttribute("hreflang");
+    if (h && h !== "x-default") langs.add(h.toLowerCase());
+  });
+  return langs.size > 0 ? langs : null;
+}
+
 interface Props {
   solidHeader: boolean;
   compact?: boolean;
@@ -31,7 +49,10 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const tn = useTranslations("nav");
+  const [available, setAvailable] = useState<Set<string> | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Close on outside click
   useEffect(() => {
@@ -49,7 +70,10 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus(); // the focused option disappears: keep focus on the button
+      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -60,11 +84,41 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
     setOpen(false);
   }, [pathname]);
 
+  // On a guide page, ask the head which languages exist. The metadata can update a moment after the
+  // pathname does (client navigation), so re-read on every DOM change and once more shortly after.
+  const isGuide = GUIDE_PATH.test(pathname);
+  useEffect(() => {
+    if (!isGuide) {
+      setAvailable(null);
+      return;
+    }
+    const read = () =>
+      setAvailable((prev) => {
+        const next = readAlternates();
+        const same = prev === next || (prev && next && prev.size === next.size && [...next].every((l) => prev.has(l)));
+        return same ? prev : next;
+      });
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    const timer = window.setTimeout(read, 500);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [isGuide, pathname]);
+
+  const isMissing = (l: string) => isGuide && available !== null && l !== locale && !available.has(l);
+  const anyMissing = routing.locales.some(isMissing);
+
   function switchLocale(next: string) {
+    if (isMissing(next)) return; // a language the guide does not exist in: never navigate to a 404
+
     startTransition(() => {
       router.replace(pathname, { locale: next });
     });
     setOpen(false);
+    triggerRef.current?.focus();
   }
 
   const triggerBase = compact
@@ -78,10 +132,11 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
   return (
     <div
       ref={ref}
-      className={clsx("relative", isPending && "opacity-50 pointer-events-none")}
+      className={clsx("relative print:hidden", isPending && "opacity-50 pointer-events-none")}
     >
       {/* Trigger */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
@@ -129,25 +184,33 @@ export function LanguageSwitcher({ solidHeader, compact }: Props) {
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 mt-1.5 w-36 rounded-lg border border-line bg-white py-1 shadow-lg ring-1 ring-black/5 z-50"
+          className={clsx("absolute right-0 mt-1.5 rounded-lg border border-line bg-white py-1 shadow-lg ring-1 ring-black/5 z-50", anyMissing ? "w-48" : "w-36")}
         >
           {routing.locales.map((l) => {
             const isActive = locale === l;
+            const missing = isMissing(l);
             return (
               <button
                 key={l}
                 role="option"
                 aria-selected={isActive}
+                aria-disabled={missing || undefined}
+                title={missing ? tn("noTranslationTitle") : undefined}
                 type="button"
                 onClick={() => switchLocale(l)}
                 className={clsx(
                   "flex w-full items-center justify-between gap-2 px-4 py-2 text-sm transition-colors text-left",
-                  isActive
-                    ? "bg-surface text-ink font-semibold"
-                    : "text-ink-muted hover:bg-surface hover:text-ink"
+                  missing
+                    ? "cursor-not-allowed text-ink-subtle"
+                    : isActive
+                      ? "bg-surface text-ink font-semibold"
+                      : "text-ink-muted hover:bg-surface hover:text-ink"
                 )}
               >
-                <span>{LOCALE_LABELS[l] ?? l}</span>
+                <span>
+                  {LOCALE_LABELS[l] ?? l}
+                  {missing && <span className="text-xs"> ({tn("noTranslation")})</span>}
+                </span>
                 {isActive && (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

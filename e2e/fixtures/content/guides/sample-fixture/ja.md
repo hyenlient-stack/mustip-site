@@ -5,6 +5,7 @@ status: published
 datePublished: 2026-12-01
 dateModified: 2026-12-15
 lastVerified: 2026-12-15
+reviewDue: 2027-06-30
 author: featured1
 reviewedBy: featured2
 sources:
@@ -12,7 +13,7 @@ sources:
     url: https://example.com/source
 translation:
   from: ko
-  masterHash: __HASH__
+  fromHash: __HASH__
   checks:
     backTranslation: true
     glossary: true

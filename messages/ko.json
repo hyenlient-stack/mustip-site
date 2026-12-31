@@ -13,6 +13,9 @@
     "selfTrademark": "간편 상표출원",
     "filingInKorea": "한국 출원 안내",
     "contact": "문의",
+    "guides": "가이드",
+    "noTranslation": "번역 없음",
+    "noTranslationTitle": "이 글의 번역본이 아직 없습니다",
     "menuToggle": "메뉴 열기/닫기"
   },
   "about": {
@@ -610,10 +613,18 @@
     "writtenBy": "작성",
     "reviewedBy": "검수",
     "lastVerified": "최종 확인",
+    "publishedOn": "게시",
+    "modifiedOn": "수정",
     "sources": "출처",
     "disclaimer": "이 글은 일반적인 정보 제공을 위한 것이며 개별 사안에 대한 법률 자문이 아닙니다. 법령과 요금은 바뀔 수 있으니 최종 확인일을 확인하고, 구체적인 사안은 변리사와 상담하세요.",
     "aiTranslation": "",
+    "translationReviewedNote": "",
+    "reviewedOn": "",
     "koreanOriginal": "",
-    "footerLink": "가이드"
+    "footerLink": "가이드",
+    "tocLabel": "이 글의 목차",
+    "tocTitle": "목차",
+    "sectionLink": "섹션 링크: {title}",
+    "tableLabel": "표"
   }
 }

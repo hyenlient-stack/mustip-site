@@ -13,6 +13,9 @@
     "selfTrademark": "商標かんたん出願",
     "filingInKorea": "韓国への出願",
     "contact": "お問い合わせ",
+    "guides": "ガイド",
+    "noTranslation": "翻訳なし",
+    "noTranslationTitle": "このガイドにはこの言語の翻訳がありません",
     "menuToggle": "メニューを開く／閉じる"
   },
   "about": {
@@ -610,10 +613,18 @@
     "writtenBy": "執筆",
     "reviewedBy": "確認",
     "lastVerified": "最終確認日",
+    "publishedOn": "公開",
+    "modifiedOn": "更新",
     "sources": "出典",
     "disclaimer": "本ページは一般的な情報提供であり、個別の案件に対する法的助言ではありません。法令や料金は変更されることがあります。最終確認日をご確認のうえ、個別の案件は弁理士にご相談ください。",
-    "aiTranslation": "本ページは、弁理士が確認した韓国語の原文をAIで翻訳したものです。内容に相違がある場合は韓国語の原文が優先します。",
+    "aiTranslation": "本ページは韓国語の原文をAIで翻訳したものです。内容に相違がある場合は韓国語の原文が優先します。",
+    "translationReviewedNote": "本ページは翻訳です。韓国語の原文は{name}が{date}に確認しました。",
+    "reviewedOn": "確認日",
     "koreanOriginal": "韓国語の原文を読む",
-    "footerLink": "ガイド"
+    "footerLink": "ガイド",
+    "tocLabel": "この記事の目次",
+    "tocTitle": "目次",
+    "sectionLink": "セクションへのリンク: {title}",
+    "tableLabel": "表"
   }
 }

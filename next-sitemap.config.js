@@ -3,7 +3,7 @@
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const LOCALES = ['ko', 'en', 'ja', 'zh'];
 
-// Published guides come from the same gate the site uses (lib/content/load.ts), asked through a script,
+// Published guides come from the same gate the site uses (lib/content/gate.ts), asked through a script,
 // so the sitemap can never list a page the site does not serve.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { execFileSync } = require('node:child_process');

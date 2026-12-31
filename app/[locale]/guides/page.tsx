@@ -5,7 +5,8 @@ import { PageHero } from "@/components/page-hero";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { LANGS, type Lang } from "@/lib/content/schema";
-import { publishedGuides } from "@/lib/content/load";
+import { getPublishedGuide, publishedGuides } from "@/lib/content/gate";
+import { displayMeta } from "@/lib/content/display";
 
 export async function generateStaticParams() {
   return LANGS.map((locale) => ({ locale }));
@@ -46,8 +47,9 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
             <ul className="mt-8 space-y-6">
               {guides.map((g) => (
                 <li key={g.slug} className="card-surface p-6">
+                  {/* a translation shows the Korean master's date, exactly like the guide page (displayMeta) */}
                   <p className="mb-2 text-xs text-ink-subtle">
-                    {t("lastVerified")} {g.frontmatter.lastVerified}
+                    {t("lastVerified")} {displayMeta(g, getPublishedGuide(g.slug, "ko")).lastVerified}
                   </p>
                   <h3 className="text-lg font-bold text-ink">{g.frontmatter.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-muted">{g.frontmatter.description}</p>

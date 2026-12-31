@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { NewsletterSignup } from "@/components/newsletter-signup";
-import { publishedGuides } from "@/lib/content/load";
+import { publishedGuides } from "@/lib/content/gate";
 import type { Lang } from "@/lib/content/schema";
 
 export async function Footer() {
@@ -13,7 +13,7 @@ export async function Footer() {
   const hasGuides = publishedGuides(locale as Lang).length > 0;
 
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-white print:hidden">
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10 text-sm text-ink-muted">
         {/* 뉴스레터 */}
         {locale !== "ko" && (

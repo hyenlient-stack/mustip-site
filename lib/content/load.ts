@@ -1,38 +1,131 @@
 // lib/content/load.ts
-// Reads guide files from disk (server side and scripts only) and decides what is publishable.
+// Reads guide files, the glossary and the approval ledger from disk (server side and scripts only).
+// What may go live is decided in gate.ts, not here. Loaders never throw on bad content: they return
+// errors, which content:check reports as MALFORMED and the gate treats as "not publishable".
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
-import { LANGS, frontmatterSchema, type Frontmatter, type Lang } from "./schema.ts";
-import { masterHash, splitFrontmatter, type GlossaryEntry } from "./text.ts";
+import { frontmatterSchema, type Frontmatter, type Lang } from "./schema.ts";
+import { splitFrontmatter } from "./text.ts";
+import type { GlossaryEntry } from "./rules.ts";
+import { parseLedger, type LedgerEvent } from "./ledger.ts";
+import { isProductionRuntime } from "./env.ts";
+import { glossaryDigest } from "./canon.ts";
 
 export type GuideEntry = { slug: string; lang: Lang; frontmatter: Frontmatter; body: string; file: string };
 export type LoadError = { file: string; message: string };
 
-/** Tests point this at a fixture folder; production uses ./content. */
+const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/**
+ * Tests point this at a fixture folder. In production (isProductionRuntime: VERCEL, NODE_ENV=production
+ * or NEXT_PUBLIC_SITE_URL set to the production URL) CONTENT_DIR is ignored.
+ */
 export function contentRoot(): string {
-  return path.resolve(process.env.CONTENT_DIR ?? "content");
+  return path.resolve(!isProductionRuntime() && process.env.CONTENT_DIR ? process.env.CONTENT_DIR : "content");
 }
 
+/**
+ * messages/ko.json, or null. Vercel and the pnpm scripts run at the repo root, so the working
+ * directory comes first; then the directories above it, above the running script (process.argv[1])
+ * and above this file where the runtime defines __dirname (CommonJS, e.g. the Playwright runner).
+ * import.meta.url is not used: the Playwright runner compiles this file to CommonJS.
+ */
+export function messagesKoPath(): string | null {
+  const starts = [process.cwd()];
+  if (process.argv[1]) starts.push(path.dirname(path.resolve(process.argv[1])));
+  if (typeof __dirname === "string") starts.push(__dirname);
+  for (const start of starts) {
+    let dir = start;
+    for (;;) {
+      const f = path.join(dir, "messages", "ko.json");
+      if (existsSync(f)) return f;
+      const up = path.dirname(dir);
+      if (up === dir) break;
+      dir = up;
+    }
+  }
+  return null;
+}
+
+/**
+ * Attorney keys (featuredN) that have a featuredNName entry in messages/ko.json. Never throws: a
+ * missing or unreadable file gives an empty set (so every page fails the key check) and an error.
+ */
+export function loadAttorneys(file: string | null = messagesKoPath()): { keys: Set<string>; error?: string } {
+  const keys = new Set<string>();
+  if (!file) return { keys, error: "messages/ko.json not found" };
+  try {
+    const j = JSON.parse(readFileSync(file, "utf8"));
+    const a = j?.attorneys;
+    if (!a || typeof a !== "object") return { keys, error: `${file}: no "attorneys" object` };
+    for (const k of Object.keys(a)) {
+      const m = /^(featured[1-9]\d*)Name$/.exec(k);
+      if (m && typeof a[k] === "string" && a[k].trim()) keys.add(m[1]);
+    }
+    return { keys };
+  } catch (e) {
+    return { keys, error: `${file}: ${msg(e)}` };
+  }
+}
+
+/** Throwing variant for callers that want a hard failure. */
+export function knownAttorneyKeys(): Set<string> {
+  const r = loadAttorneys();
+  if (r.error) throw new Error(r.error);
+  return r.keys;
+}
+
+export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * The entry `name` of `dir`, found by LISTING the folder and comparing names case-insensitively, so
+ * Windows (case-insensitive) and Linux/Vercel (case-sensitive) see the same thing. `wrongCase` is the
+ * real name when it differs from `name` (e.g. "Reviews"): the callers report it as malformed and use
+ * nothing from it, on every OS. null when there is no such entry (or the folder cannot be listed).
+ */
+export function findEntry(dir: string, name: string): { path: string; wrongCase?: string } | null {
+  let names: string[];
+  try { names = readdirSync(dir); } catch { return null; }
+  if (names.includes(name)) return { path: path.join(dir, name) };
+  const other = names.find((n) => n.toLowerCase() === name.toLowerCase());
+  return other === undefined ? null : { path: path.join(dir, other), wrongCase: other };
+}
+const renameMsg = (found: string, name: string) => `"${found}" must be lowercase: rename to ${name} (Linux, where the site is built, would not find it)`;
+
 export function loadGuides(): { entries: GuideEntry[]; errors: LoadError[] } {
-  const dir = path.join(contentRoot(), "guides");
   const entries: GuideEntry[] = [];
   const errors: LoadError[] = [];
-  if (!existsSync(dir)) return { entries, errors };
-  for (const slug of readdirSync(dir)) {
+  const found = findEntry(contentRoot(), "guides");
+  if (!found) return { entries, errors };
+  if (found.wrongCase) return { entries, errors: [{ file: found.wrongCase, message: renameMsg(found.wrongCase, "guides") }] };
+  const dir = found.path;
+  let slugs: string[];
+  try { slugs = readdirSync(dir); } catch (e) { return { entries, errors: [{ file: "guides", message: msg(e) }] }; }
+  for (const slug of slugs) {
     const sdir = path.join(dir, slug);
-    if (!statSync(sdir).isDirectory() || slug.startsWith("_")) continue;
-    for (const f of readdirSync(sdir)) {
+    try {
+      if (!statSync(sdir).isDirectory() || slug.startsWith("_")) continue;
+    } catch (e) { errors.push({ file: slug, message: msg(e) }); continue; }
+    if (!SLUG_RE.test(slug)) {
+      errors.push({ file: slug, message: "folder name must be lowercase words joined by single hyphens (a-z, 0-9)" });
+      continue;
+    }
+    let files: string[];
+    try { files = readdirSync(sdir); } catch (e) { errors.push({ file: slug, message: msg(e) }); continue; }
+    for (const f of files) {
       const m = /^(ko|en|ja|zh)\.md$/.exec(f);
       if (!m) {
         if (f.endsWith(".md")) errors.push({ file: `${slug}/${f}`, message: "file name must be ko|en|ja|zh.md" });
         continue;
       }
       const file = `${slug}/${f}`;
-      const parts = splitFrontmatter(readFileSync(path.join(sdir, f), "utf8"));
+      let raw: string;
+      try { raw = readFileSync(path.join(sdir, f), "utf8"); } catch (e) { errors.push({ file, message: `cannot read: ${msg(e)}` }); continue; }
+      const parts = splitFrontmatter(raw);
       if (!parts) { errors.push({ file, message: "no frontmatter" }); continue; }
       let data: unknown;
-      try { data = parseYaml(parts.yaml); } catch (e) { errors.push({ file, message: `yaml: ${(e as Error).message}` }); continue; }
+      try { data = parseYaml(parts.yaml); } catch (e) { errors.push({ file, message: `yaml: ${msg(e)}` }); continue; }
       const r = frontmatterSchema.safeParse(data);
       if (!r.success) {
         errors.push({ file, message: r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
@@ -44,68 +137,72 @@ export function loadGuides(): { entries: GuideEntry[]; errors: LoadError[] } {
   return { entries, errors };
 }
 
-export function loadGlossary(): { reviewed: boolean; terms: GlossaryEntry[] } {
-  const f = path.join(contentRoot(), "glossary.json");
-  if (!existsSync(f)) return { reviewed: false, terms: [] };
-  const j = JSON.parse(readFileSync(f, "utf8"));
-  return { reviewed: j.reviewed === true, terms: j.terms ?? [] };
-}
+/**
+ * `error` set means the file is malformed: it then counts as unreviewed with no terms. `digest` is
+ * glossaryDigest({version, reviewed, terms}) (canon.ts), the value hashed into every translation (not into Korean masters).
+ */
+export type Glossary = { version: number; reviewed: boolean; terms: GlossaryEntry[]; digest: string; error?: string };
 
-/** Why an entry may not go live. An empty list means it is publishable. */
-export function publishProblems(e: GuideEntry, master: GuideEntry | undefined): string[] {
-  const f = e.frontmatter;
-  const p: string[] = [];
-  if (f.status !== "published") p.push(`status is "${f.status}"`);
-  if (!f.author) p.push("no author");
-  if (!f.reviewedBy) p.push("no reviewing attorney");
-  if (!f.lastVerified) p.push("no lastVerified date");
-  if (!f.datePublished) p.push("no datePublished");
-  if (!f.dateModified) p.push("no dateModified");
-  if (f.sources.length < 1) p.push("no sources");
-  if (e.lang === "ko") {
-    if (f.facts.length < 1) p.push("no fact table");
-    const open = f.facts.filter((x) => !x.verified);
-    if (open.length) p.push(`${open.length} unverified fact(s): ${open.map((x) => x.id).join(", ")}`);
-  } else {
-    if (!master) p.push("no Korean master");
-    else {
-      if (publishProblems(master, undefined).length) p.push("the Korean master is not publishable");
-      const t = f.translation;
-      if (!t) p.push("no translation record");
-      else {
-        if (t.masterHash !== masterHash(master.body)) p.push("stale: the Korean master changed after this translation");
-        const failed = Object.entries(t.checks).filter(([, ok]) => !ok).map(([k]) => k);
-        if (failed.length) p.push(`translation checks not passed: ${failed.join(", ")}`);
-      }
+const LANG_KEYS = ["ko", "en", "ja", "zh"] as const;
+
+/**
+ * A missing file is an unreviewed, empty glossary (version 0). Its digest (version, reviewed and every
+ * term) is part of every contentHash. A malformed file is unreviewed with no terms (translations are
+ * withdrawn) and reports an error, which fails the build (content:check: MALFORMED). Its digest is
+ * that of the empty glossary, so every translation's hash changes too: what the attorney approved was a
+ * different glossary.
+ */
+export function loadGlossary(): Glossary {
+  const found = findEntry(contentRoot(), "glossary.json");
+  if (!found) return withDigest({ version: 0, reviewed: false, terms: [] });
+  if (found.wrongCase) return bad(0, renameMsg(found.wrongCase, "glossary.json"));
+  const f = found.path;
+  let text = "";
+  try {
+    text = readFileSync(f, "utf8");
+    const j = JSON.parse(text.replace(/^\uFEFF/, ""));
+    if (!j || typeof j !== "object") throw new Error("not a JSON object");
+    if (!Number.isInteger(j.version)) throw new Error('"version" must be an integer');
+    const terms = j.terms ?? [];
+    if (!Array.isArray(terms)) return bad(j.version, '"terms" must be an array');
+    for (const [i, t] of terms.entries()) {
+      if (!t || typeof t !== "object") return bad(j.version, `terms[${i}] is not an object`);
+      for (const k of LANG_KEYS) if (t[k] !== undefined && typeof t[k] !== "string") return bad(j.version, `terms[${i}].${k} must be a string`);
+      if (typeof t.ko !== "string" || !t.ko.trim()) return bad(j.version, `terms[${i}].ko is missing`);
     }
+    return withDigest({ version: j.version, reviewed: j.reviewed === true, terms });
+  } catch (e) {
+    const v = /"version"\s*:\s*(\d+)/.exec(text);
+    return bad(v ? Number(v[1]) : 0, msg(e));
   }
-  return p;
+}
+function withDigest(g: Omit<Glossary, "digest">): Glossary {
+  return { ...g, digest: glossaryDigest(g) };
+}
+function bad(version: number, error: string): Glossary {
+  return withDigest({ version, reviewed: false, terms: [], error: `glossary.json: ${error}` });
 }
 
-function masterOf(entries: GuideEntry[], e: GuideEntry) {
-  return e.lang === "ko" ? undefined : entries.find((x) => x.slug === e.slug && x.lang === "ko");
+/**
+ * All events of one guide's ledger file (every language, this slug only), in file order, plus errors
+ * (any error makes the whole file untrusted). Read and parsed once; the gate partitions by language.
+ */
+export function loadLedgerFile(slug: string): { events: LedgerEvent[]; errors: string[] } {
+  const dir = findEntry(contentRoot(), "reviews");
+  if (!dir) return { events: [], errors: [] };
+  if (dir.wrongCase) return { events: [], errors: [renameMsg(dir.wrongCase, "reviews")] };
+  const found = findEntry(dir.path, `${slug}.jsonl`);
+  if (!found) return { events: [], errors: [] };
+  if (found.wrongCase) return { events: [], errors: [renameMsg(found.wrongCase, `${slug}.jsonl`)] };
+  const f = found.path;
+  let text: string;
+  try { text = readFileSync(f, "utf8"); } catch (e) { return { events: [], errors: [`cannot read: ${msg(e)}`] }; }
+  const r = parseLedger(text);
+  return { events: r.events.filter((e) => e.slug === slug), errors: r.errors };
 }
 
-export function publishedGuides(lang?: Lang): GuideEntry[] {
-  const { entries } = loadGuides();
-  const gloss = loadGlossary();
-  return entries
-    .filter((e) => (lang ? e.lang === lang : true))
-    .filter((e) => publishProblems(e, masterOf(entries, e)).length === 0)
-    // translated pages also need the approved glossary
-    .filter((e) => e.lang === "ko" || gloss.reviewed)
-    .sort((a, b) => (b.frontmatter.dateModified ?? "").localeCompare(a.frontmatter.dateModified ?? ""));
-}
-
-export function getPublishedGuide(slug: string, lang: Lang): GuideEntry | undefined {
-  return publishedGuides(lang).find((e) => e.slug === slug);
-}
-
-export function publishedLangs(slug: string): Lang[] {
-  const all = publishedGuides().filter((e) => e.slug === slug).map((e) => e.lang);
-  return LANGS.filter((l) => all.includes(l));
-}
-
-export function manifest() {
-  return publishedGuides().map((e) => ({ slug: e.slug, lang: e.lang, dateModified: e.frontmatter.dateModified! }));
+/** Events for one language of a guide, in file order, plus the file's errors. */
+export function loadLedger(slug: string, lang: Lang): { events: LedgerEvent[]; errors: string[] } {
+  const r = loadLedgerFile(slug);
+  return { events: r.events.filter((e) => e.lang === lang), errors: r.errors };
 }

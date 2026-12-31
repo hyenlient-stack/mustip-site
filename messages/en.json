@@ -13,6 +13,9 @@
     "selfTrademark": "Easy Trademark Filing",
     "filingInKorea": "Filing in Korea",
     "contact": "Contact",
+    "guides": "Guides",
+    "noTranslation": "no translation",
+    "noTranslationTitle": "This guide has no translation in this language",
     "menuToggle": "Toggle menu"
   },
   "about": {
@@ -610,10 +613,18 @@
     "writtenBy": "Written by",
     "reviewedBy": "Reviewed by",
     "lastVerified": "Last verified",
+    "publishedOn": "Published",
+    "modifiedOn": "Updated",
     "sources": "Sources",
     "disclaimer": "This page is general information, not legal advice for your situation. Laws and fees change, so check the last-verified date and consult a patent attorney about your case.",
-    "aiTranslation": "This page is an AI translation of the Korean original, which was reviewed by a patent attorney. If the two differ, the Korean original prevails.",
+    "aiTranslation": "This page is an AI translation of the Korean original. If the two differ, the Korean original prevails.",
+    "translationReviewedNote": "This is a translation. The Korean original was reviewed by {name} on {date}.",
+    "reviewedOn": "Date of review",
     "koreanOriginal": "Read the Korean original",
-    "footerLink": "Guides"
+    "footerLink": "Guides",
+    "tocLabel": "On this page",
+    "tocTitle": "Contents",
+    "sectionLink": "Link to section: {title}",
+    "tableLabel": "Table"
   }
 }

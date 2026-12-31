@@ -13,6 +13,9 @@
     "selfTrademark": "商标轻松申请",
     "filingInKorea": "在韩申请",
     "contact": "联系我们",
+    "guides": "指南",
+    "noTranslation": "无译文",
+    "noTranslationTitle": "本指南暂无该语言的译文",
     "menuToggle": "打开／关闭菜单"
   },
   "about": {
@@ -610,10 +613,18 @@
     "writtenBy": "作者",
     "reviewedBy": "审核",
     "lastVerified": "最近核实",
+    "publishedOn": "发布",
+    "modifiedOn": "更新",
     "sources": "出处",
     "disclaimer": "本页内容仅为一般信息，不构成针对您具体情况的法律意见。法规和费用可能变化，请查看最近核实日期，具体事项请咨询专利代理人。",
-    "aiTranslation": "本页由AI根据经专利代理人审核的韩文原文翻译而成。如有出入，以韩文原文为准。",
+    "aiTranslation": "本页由AI根据韩文原文翻译而成。如有出入，以韩文原文为准。",
+    "translationReviewedNote": "本页为译文。韩文原文已由{name}于{date}审核。",
+    "reviewedOn": "审核日期",
     "koreanOriginal": "阅读韩文原文",
-    "footerLink": "指南"
+    "footerLink": "指南",
+    "tocLabel": "本文目录",
+    "tocTitle": "目录",
+    "sectionLink": "章节链接：{title}",
+    "tableLabel": "表格"
   }
 }

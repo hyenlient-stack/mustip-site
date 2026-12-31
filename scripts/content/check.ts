@@ -1,56 +1,68 @@
-// pnpm content:check
-// Fails (exit 1) on a malformed file, or on a PUBLISHED guide that breaks a rule. Drafts only get warnings.
-import { loadGuides, loadGlossary, publishProblems, type GuideEntry } from "../../lib/content/load.ts";
-import { placeholderProblems, masterHash, numbersIn, diffSets, urlsIn, dateStyleProblems, adProblems, glossaryProblems, unsourcedNumbers } from "../../lib/content/text.ts";
+// pnpm content:check [--strict]
+// A thin reporter of the gate (lib/content/gate.ts): it decides nothing itself.
+// Per file: PUBLISHED, DRAFT (with "would block publishing: ..." lines: every rule blocker except
+// status and approval, as a self-check), PENDING APPROVAL (status published, only the approval is
+// missing) or WITHDRAWN, with one blocker per indented line (a translation whose master fails also shows the
+// master's blockers), plus every
+// advertising-lint waiver so the attorney sees each waived claim (the lint is a tripwire; the
+// attorney's checklist is the control, Patent Attorney Act art. 8-5).
+// Exit 1 only for a malformed guide, glossary or ledger file, or with --strict when a
+// `status: published` file has blockers. Default (prebuild): withdrawn pages are listed loudly and
+// the build continues; the site simply does not serve them.
+// KILL SWITCH FIRST: while HOLD is on the exit code is always 0. Hold already serves nothing, and a
+// failed build would leave the OLD deployment (with its pages) live, which is the opposite of what
+// the person pulling the switch wants. Malformed files are still printed.
+import { evaluateAll, malformedLines, selfCheck } from "../../lib/content/gate.ts";
+import { shortHash } from "../../lib/content/canon.ts";
 
-const { entries, errors } = loadGuides();
-const gloss = loadGlossary();
-let failed = 0;
-const say = (lvl: "FAIL" | "warn" | "ok  ", file: string, msg: string) => console.log(`${lvl}  ${file}  ${msg}`);
+const strict = process.argv.includes("--strict");
+const { results, loadErrors, ledgerErrors, hold, holdReason } = evaluateAll();
+let malformed = 0;
+let withdrawn = 0;
+let pending = 0;
+const masterOf = (slug: string) => results.find((r) => r.entry.slug === slug && r.entry.lang === "ko");
 
-for (const e of errors) { say("FAIL", e.file, e.message); failed++; }
+console.log(hold
+  ? `HOLD: ON  (${holdReason}): NOTHING is published, and this check never fails the build`
+  : "HOLD: off");
+for (const line of malformedLines({ loadErrors, ledgerErrors })) console.log(line);
+malformed += loadErrors.length + ledgerErrors.length; // one per file
 
-const kos = new Map(entries.filter((e) => e.lang === "ko").map((e) => [e.slug, e]));
-
-function problems(e: GuideEntry): string[] {
-  const out: string[] = [];
-  const f = e.frontmatter;
-  out.push(...dateStyleProblems(e.body));
-  out.push(...placeholderProblems(e.body));
-  out.push(...adProblems(e.body, e.lang).map((w) => `advertising rule: ${w}`));
-  out.push(...adProblems(`${f.title}\n${f.description}`, e.lang).map((w) => `advertising rule (title/description): ${w}`));
-  if (e.lang === "ko") {
-    const un = unsourcedNumbers(e.body, f.facts.map((x) => x.claim));
-    if (un.length) out.push(`numbers not backed by any fact: ${un.join(", ")}`);
-    if (!f.sources.length) out.push("no sources");
-  } else {
-    const master = kos.get(e.slug);
-    if (!master) { out.push("no Korean master"); return out; }
-    const d = diffSets(numbersIn(master.body), numbersIn(e.body));
-    if (d.missing.length || d.extra.length) out.push(`numbers differ from the Korean master (missing: ${d.missing.join(", ") || "-"}; extra: ${d.extra.join(", ") || "-"})`);
-    const u = diffSets(new Set(urlsIn(master.body)), new Set(urlsIn(e.body)));
-    if (u.missing.length || u.extra.length) out.push(`links differ from the Korean master (missing ${u.missing.length}, extra ${u.extra.length})`);
-    out.push(...glossaryProblems(master.body, e.body, e.lang, gloss.terms));
-    const t = f.translation;
-    if (t && t.masterHash !== masterHash(master.body)) out.push("stale: the Korean master changed after this translation");
-    if (f.status === "published" && !gloss.reviewed) out.push("glossary not reviewed (content/glossary.json: reviewed is false)");
+for (const { entry, result } of results) {
+  const id = `${entry.file}  [${shortHash(result.hash)}]`;
+  if (result.state === "published") console.log(`PUBLISHED  ${id}`);
+  else if (result.state === "draft") {
+    console.log(`DRAFT      ${id}`);
+    // self-check: what would still block this draft, apart from status and approval (exit code unchanged)
+    for (const b of selfCheck(result)) console.log(`    would block publishing: ${b}`);
   }
-  return out;
+  else {
+    if (result.state === "in_review") {
+      pending++;
+      console.log(`PENDING APPROVAL  ${id}`);
+    } else {
+      withdrawn++;
+      console.log(`WITHDRAWN  ${id}  (${result.state})`);
+    }
+    for (const b of result.blockers) {
+      console.log(`    - ${b}`);
+      const m = b.startsWith("the Korean master is not publishable") ? masterOf(entry.slug) : undefined;
+      if (m) console.log(`      master: ${m.result.blockers.join("; ")}`);
+    }
+  }
+  for (const w of result.waivers) {
+    const hits = w.suppressed.map((h) => `${h.rule} "${h.excerpt}"`).join("; ") || "no hit";
+    console.log(`    waiver (body line ${w.line}): ${w.reason}  [waives: ${hits}]`);
+  }
 }
 
-for (const e of entries.sort((a, b) => a.file.localeCompare(b.file))) {
-  const published = e.frontmatter.status === "published";
-  const gate = publishProblems(e, e.lang === "ko" ? undefined : kos.get(e.slug));
-  const probs = problems(e);
-  if (published) {
-    const all = [...new Set([...gate, ...probs])];
-    if (all.length) { for (const m of all) say("FAIL", e.file, m); failed++; }
-    else say("ok  ", e.file, "published, all checks pass");
-  } else {
-    for (const m of probs) say("warn", e.file, m);
-    say("ok  ", e.file, `${e.frontmatter.status}; not yet publishable: ${gate.join("; ")}`);
-  }
+const published = results.filter((r) => r.result.state === "published").length;
+const drafts = results.filter((r) => r.result.state === "draft").length;
+console.log(`\n${results.length} guide file(s): ${published} published, ${drafts} draft, ${pending} pending approval, ${withdrawn} withdrawn; ${malformed} malformed.`);
+if (withdrawn + pending) console.log(`!! ${withdrawn + pending} file(s) marked published are NOT served (see WITHDRAWN / PENDING APPROVAL above).`);
+if (hold) {
+  if (malformed) console.log(`!! ${malformed} MALFORMED file(s) above: fix them before lifting the hold (without HOLD this check fails the build).`);
+  console.log("HOLD: ON  nothing is published; exit 0 so the deployment that serves nothing can go live.");
+  process.exit(0);
 }
-
-console.log(`\n${entries.length} guide file(s), ${errors.length} malformed, ${failed} failing.`);
-process.exit(failed ? 1 : 0);
+process.exit(malformed || (strict && withdrawn + pending) ? 1 : 0);

@@ -6,7 +6,7 @@ export async function CTAContact() {
   const t = await getTranslations("cta");
 
   return (
-    <section className="bg-surface py-12 md:py-20">
+    <section className="bg-surface py-12 md:py-20 print:hidden">
       <div className="mx-auto max-w-3xl px-4 md:px-6 text-center">
         <h2 className="text-xl md:text-3xl font-extrabold text-ink">
           {t("heading")}

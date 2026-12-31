@@ -119,3 +119,73 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 
 /* 모바일에서도 좌우 여백 균일하게 */
 .container { @apply max-w-6xl; }
+
+/* Tabular numerals: figures line up in columns (fees, years). Tables get them from the table classes. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A table in a scroll region: a soft shadow at an edge while there is more to scroll to (CSS only).
+   The two "local" white fades travel with the content and cover the "scroll" shadows once the
+   edge is reached, so a shadow shows only where the table continues. */
+.table-scroll {
+  background:
+    linear-gradient(to right, #fff 30%, rgb(255 255 255 / 0)) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgb(255 255 255 / 0)) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / 0.18), rgb(15 23 42 / 0)) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.18), rgb(15 23 42 / 0)) right center / 0.75rem 100% no-repeat scroll;
+}
+
+/* Print (guide pages): the site chrome is hidden with print:hidden classes on the components; this block
+   makes the article itself read well on paper: black on white, 11-12 pt, margins from @page, tables that
+   do not clip or split a row, headings kept with the text after them, and each external link followed by
+   its address (a printed page has no click). Everything is scoped to the guide article; the paper size is left to the printer. Internal "#" links print nothing. */
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body {
+    font-size: 11.5pt;
+    line-height: 1.5;
+  }
+  /* the screen colour tokens (slate greys, brand blue) become plain black for ink and legibility */
+  article, article * {
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  article p, article li, article dd, article dt, article td, article th, article blockquote {
+    font-size: 11.5pt;
+    max-width: none;
+  }
+  article .bg-surface { background: transparent !important; border: 1px solid #999; }
+  article h2, article h3 { break-after: avoid; page-break-after: avoid; }
+  article h2 { font-size: 15pt; }
+  article h3 { font-size: 13pt; }
+  article p, article li, article blockquote { orphans: 3; widows: 3; }
+  article a { text-decoration: underline; }
+  /* external links: the address after the text; long URLs wrap anywhere */
+  article a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+  /* tables: nothing is clipped, a row stays on one page, the header row repeats on each page */
+  .table-scroll {
+    overflow: visible !important;
+    background: none !important;
+  }
+  .table-scroll table { min-width: 0 !important; width: 100%; font-variant-numeric: tabular-nums; }
+  article thead { display: table-header-group; }
+  article tr { break-inside: avoid; page-break-inside: avoid; }
+  article th { background: #eee !important; }
+  article th, article td { border-bottom: 1px solid #999 !important; }
+  /* a code block wraps instead of scrolling */
+  article pre { overflow: visible !important; white-space: pre-wrap; word-break: break-all; background: none !important; border: 1px solid #999; }
+}

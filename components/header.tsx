@@ -7,11 +7,13 @@ import clsx from "clsx";
 import { useEffect, useState } from "react";
 import { LanguageSwitcher } from "./language-switcher";
 
-function navItems(locale: string) {
+function navItems(locale: string, hasGuides: boolean) {
   return [
     { href: "/about", key: "about" },
     { href: "/practice-areas", key: "practiceAreas" },
     { href: "/attorneys", key: "attorneys" },
+    // Only when a guide is published in this language (decided on the server, see layout.tsx).
+    ...(hasGuides ? [{ href: "/guides", key: "guides" }] : []),
     ...(locale === "ko"
       ? [{ href: "/self-trademark", key: "selfTrademark" }]
       : [{ href: "/filing-in-korea", key: "filingInKorea" }]),
@@ -19,13 +21,13 @@ function navItems(locale: string) {
   ] as const;
 }
 
-export function Header() {
+export function Header({ hasGuides = false }: { hasGuides?: boolean }) {
   const pathname = usePathname();
   const locale = useLocale();
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const isHome = pathname === "/";
-  const items = navItems(locale);
+  const items = navItems(locale, hasGuides);
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,14 +56,14 @@ export function Header() {
     <>
       <header
         className={clsx(
-          "fixed top-0 z-50 w-full transition-colors",
+          "fixed top-0 z-50 w-full transition-colors print:hidden",
           isHome && !scrolled && !menuOpen && "bg-transparent",
           solidHeader && "bg-white/90 backdrop-blur border-b border-line"
         )}
       >
-        <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
-          <Link href="/" className="hit-area flex items-center gap-2 md:gap-3">
-            <Image src="/logo-header.png" alt={tc("logoAlt")} width={100} height={60} priority className="h-8 w-auto md:h-auto" />
+        <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
+          <Link href="/" className="hit-area flex shrink-0 items-center gap-2 md:gap-3">
+            <Image src="/logo-header.png" alt={tc("logoAlt")} width={100} height={60} priority className="h-8 w-auto shrink-0 md:h-auto" />
             <span
               className={clsx(
                 "hidden xl:inline text-base xl:text-xl font-semibold whitespace-nowrap transition-colors",
@@ -73,7 +75,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <nav>
               <ul className="flex gap-4 lg:gap-6 xl:gap-10 items-center">
                 {items.map((item) => {
@@ -130,7 +132,7 @@ export function Header() {
           </div>
 
           {/* Mobile: Language + Hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <LanguageSwitcher solidHeader={solidHeader} compact />
 
             <button
@@ -164,7 +166,7 @@ export function Header() {
           type="button"
           tabIndex={-1}
           aria-label={t("menuToggle")}
-          className="no-press fixed inset-0 z-40 cursor-default bg-black/30 md:hidden"
+          className="no-press fixed inset-0 z-40 cursor-default bg-black/30 lg:hidden"
           onClick={() => setMenuOpen(false)}
         />
       )}
@@ -173,7 +175,7 @@ export function Header() {
       <nav
         id="mobile-menu"
         className={clsx(
-          "fixed top-16 right-0 z-50 h-[calc(100dvh-4rem)] w-64 bg-white shadow-xl transition-transform duration-300 ease-in-out md:hidden",
+          "fixed top-16 right-0 z-50 h-[calc(100dvh-4rem)] w-64 bg-white shadow-xl transition-transform duration-300 ease-in-out lg:hidden print:hidden",
           menuOpen ? "translate-x-0" : "translate-x-full"
         )}
         aria-hidden={!menuOpen}

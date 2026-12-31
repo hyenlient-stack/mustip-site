@@ -12,6 +12,7 @@ import AppShell from "./AppShell";
 import { PHProvider } from "@/app/PHProvider";
 import { PostHogPageView } from "@/app/PostHogPageView";
 import { JsonLd } from "@/components/json-ld";
+import { guidesNavVisible } from "@/lib/content/nav";
 import { organizationLd, websiteLd } from "@/lib/structured-data";
 
 type Props = {
@@ -94,7 +95,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <PostHogPageView />
           </Suspense>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <Header />
+            <Header hasGuides={guidesNavVisible(locale)} />
             <AppShell>{children}</AppShell>
             <Footer />
           </NextIntlClientProvider>
