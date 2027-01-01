@@ -1,6 +1,7 @@
 // lib/content/schema.ts
 // Frontmatter of a guide file: content/guides/<slug>/<lang>.md
 import { z } from "zod";
+import { INVISIBLE_CLASS } from "./chars.ts";
 
 export const LANGS = ["ko", "en", "ja", "zh"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -53,6 +54,18 @@ const httpsUrl = z.url().refine((u) => u.startsWith("https://"), "must be an htt
 
 export const sourceSchema = z.object({ label: z.string().min(2), url: httpsUrl }).strict();
 
+/** Line breaks, control and format characters (bidi controls, zero-width characters): never in a one-line quote. */
+const HIDDEN_OR_BREAK = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
+/** The renderer's invisible set (render-text.ts cleanText), one match, no global state. */
+const INVISIBLE_ONE = new RegExp(INVISIBLE_CLASS, "u");
+export const QUOTE_MAX = 300;
+const quoteText = z
+  .string()
+  .refine((q) => q.trim().length >= 1, "quote is empty")
+  .refine((q) => [...q.trim()].length <= QUOTE_MAX, `quote is longer than ${QUOTE_MAX} characters`)
+  .refine((q) => !HIDDEN_OR_BREAK.test(q), "quote must be one line without control, bidi or zero-width characters")
+  .refine((q) => !INVISIBLE_ONE.test(q), "quote contains an invisible character (the same set the renderer removes)");
+
 /** One checkable statement of fact. Only the Korean master carries these. */
 export const factSchema = z.object({
   id: z.string().min(1),
@@ -62,6 +75,11 @@ export const factSchema = z.object({
   verified: z.boolean().default(false),
   effectiveFrom: isoDate.optional(),
   effectiveUntil: isoDate.optional(),
+  // Pass 3b: the exact words of the source that back the claim, and the day the source was read.
+  // Both are hashed only when present (canon.ts), so files without them keep their hash.
+  quote: quoteText.optional(),
+  // not after today (KST): checked in checkDates, because the schema has no "today"
+  retrievedOn: isoDate.optional(),
 }).strict();
 
 export const checksSchema = z.object({
@@ -128,12 +146,14 @@ export function checkDates(fm: Frontmatter, today: string): string[] {
     ...fm.facts.flatMap((f): [string, string | undefined][] => [
       [`facts.${f.id}.effectiveFrom`, f.effectiveFrom],
       [`facts.${f.id}.effectiveUntil`, f.effectiveUntil],
+      [`facts.${f.id}.retrievedOn`, f.retrievedOn],
     ]),
   ];
   for (const [name, v] of fields) if (v !== undefined && !isRealDate(v)) out.push(`${name} "${v}" is not a real date`);
   if (fm.lastVerified && fm.lastVerified > today) out.push(`lastVerified ${fm.lastVerified} is after today (${today})`);
   if (fm.datePublished && fm.datePublished > today) out.push(`datePublished ${fm.datePublished} is after today (${today})`);
   if (fm.dateModified && fm.dateModified > today) out.push(`dateModified ${fm.dateModified} is after today (${today})`);
+  for (const f of fm.facts) if (f.retrievedOn && f.retrievedOn > today) out.push(`facts.${f.id}.retrievedOn ${f.retrievedOn} is after today (${today})`);
   if (fm.datePublished && fm.dateModified && fm.dateModified < fm.datePublished) {
     out.push(`dateModified ${fm.dateModified} is before datePublished ${fm.datePublished}`);
   }

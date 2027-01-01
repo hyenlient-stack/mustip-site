@@ -4439,3 +4439,1255 @@ test.describe("wave E", () => {
     expect(out.stdout).not.toMatch(/even under HOLD/);
   });
 });
+
+// Authoring tools (pass 3b): `pnpm content:new`, the style guide and the write-guide skill. These tools only
+// write drafts; nothing here can publish. The advertising lint is a tripwire, the attorney's checklist decides
+// (Patent Attorney Act art. 8-5).
+test.describe("writing tools", () => {
+  const FIX = path.resolve("e2e/fixtures/content");
+  const T = "2026-12-31";
+  let saved: Record<string, string | undefined> = {};
+  const dirs: string[] = [];
+  test.beforeEach(() => {
+    saved = { CONTENT_DIR: process.env.CONTENT_DIR, CONTENT_HOLD: process.env.CONTENT_HOLD };
+    delete process.env.CONTENT_HOLD;
+  });
+  test.afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const copy = () => {
+    const d = mkdtempSync(path.join(tmpdir(), "newguide-"));
+    dirs.push(d);
+    cpSync(FIX, d, { recursive: true });
+    process.env.CONTENT_DIR = d;
+    return d;
+  };
+  const runNew = (root: string, ...args: string[]) => {
+    const env: Record<string, string | undefined> = { ...process.env, CONTENT_DIR: root };
+    delete env.NODE_ENV;
+    delete env.VERCEL;
+    return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/new.ts", ...args], { encoding: "utf8", env: env as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+  };
+  const scaffold = (root: string, slug = "new-topic") => {
+    const r = runNew(root, slug, "--title", "새 가이드 제목입니다");
+    expect(r.status, r.stderr).toBe(0);
+    return path.join(root, "guides", slug, "ko.md");
+  };
+
+  test("creates a draft with the expected fields and prints Korean next steps", async () => {
+    const root = copy();
+    const r = runNew(root, "new-topic", "--title", "새 가이드 제목입니다");
+    expect(r.status, r.stderr).toBe(0);
+    const p = path.join(root, "guides", "new-topic", "ko.md");
+    expect(existsSync(p)).toBe(true);
+    const text = readFileSync(p, "utf8");
+    const { addDays } = await import("../lib/content/schema.ts");
+    expect(text).toContain("status: draft");
+    expect(text).toContain("author: featured2");
+    expect(text).toContain("reviewedBy: featured2");
+    expect(text).toContain(`reviewDue: ${addDays(todayKST(new Date()), 90)}`);
+    expect(text).toContain("sources: []");
+    expect(text).toContain("facts: []");
+    expect(text).toMatch(/^# +- id: f01/m); // the commented example fact
+    expect(text).toMatch(/^description: .*\[확인 필요: 설명 문장\]/m);
+    for (const f of ["lastVerified", "datePublished", "dateModified"]) expect(text).not.toMatch(new RegExp(`^${f}:`, "m"));
+    expect(text).toMatch(/^## .+\?$/m);
+    expect(text.match(/\[확인 필요: 답을 한 문장으로\]/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(text).toContain("일반 정보입니다");
+    expect(r.stdout).toContain("pnpm content:check");
+    expect(r.stdout).toContain("pnpm content request new-topic");
+  });
+
+  test("never overwrites an existing folder or file", () => {
+    const root = copy();
+    const p = scaffold(root);
+    writeFileSync(p, readFileSync(p, "utf8") + "\n내가 고친 줄\n");
+    const before = readFileSync(p, "utf8");
+    const again = runNew(root, "new-topic", "--title", "다른 제목입니다 정말");
+    expect(again.status).toBe(2);
+    expect(again.stderr).toContain("이미");
+    expect(readFileSync(p, "utf8")).toBe(before);
+    // an existing folder without the file is refused too; an existing fixture slug as well
+    mkdirSync(path.join(root, "guides", "empty-folder"));
+    expect(runNew(root, "empty-folder", "--title", "제목이 있는 글입니다").status).toBe(2);
+    expect(runNew(root, "sample-fixture", "--title", "제목이 있는 글입니다").status).toBe(2);
+  });
+
+  test("bad slug, missing title, unknown option and --lang other than ko exit 2 with Korean messages", () => {
+    const root = copy();
+    const before = readdirSync(path.join(root, "guides")).sort();
+    const cases: string[][] = [
+      ["Bad_Slug", "--title", "제목이 있는 글입니다"],
+      ["-lead", "--title", "제목이 있는 글입니다"],
+      ["double--dash", "--title", "제목이 있는 글입니다"],
+      ["../escape", "--title", "제목이 있는 글입니다"],
+      ["ok-slug"],
+      ["ok-slug", "--title", "abc"],
+      ["ok-slug", "--title", "제목이 있는 글입니다", "--bogus"],
+      ["ok-slug", "--title", "제목이 있는 글입니다", "en"],
+      ["ok-slug", "--title", "줄\n바꿈이 있는 제목"],
+      ["ok-slug", "--title", "제목이 있는 글입니다", "--lang", "xx"],
+    ];
+    for (const c of cases) {
+      const r = runNew(root, ...c);
+      expect(r.status, JSON.stringify(c)).toBe(2);
+      expect(r.stderr, JSON.stringify(c)).toMatch(/[가-힣]/);
+    }
+    const en = runNew(root, "ok-slug", "--title", "제목이 있는 글입니다", "--lang", "en");
+    expect(en.status).toBe(2);
+    expect(en.stderr).toContain("translate-prep");
+    expect(runNew(root, "ok-slug", "--title", "제목이 있는 글입니다", "--lang", "ko").status).toBe(0);
+    expect(readdirSync(path.join(root, "guides")).sort()).toEqual([...before, "ok-slug"].sort());
+  });
+
+  test("scaffoldGuide is pure and validates slug, title and language", async () => {
+    const { scaffoldGuide } = await import("../scripts/content/cli-lib.ts");
+    const ok = scaffoldGuide({ slug: "a-b-1", title: "제목 \"따옴표\" 와 콜론: 포함", lang: "ko", today: "2026-12-31" });
+    expect(ok.ok).toBe(true);
+    if (!ok.ok) return;
+    expect(ok.relPath).toBe("a-b-1/ko.md");
+    expect(ok.content).toContain("reviewDue: 2027-03-31");
+    expect(scaffoldGuide({ slug: "A", title: "제목이 있는 글입니다", lang: "ko", today: T }).ok).toBe(false);
+    expect(scaffoldGuide({ slug: "abc", title: "짧음", lang: "ko", today: T }).ok).toBe(false);
+    expect(scaffoldGuide({ slug: "abc", title: "제목이 있는 글입니다", lang: "ja", today: T }).ok).toBe(false);
+  });
+
+  test("a scaffold (even with a quoted title) parses, is a draft with blockers, and is never published", async () => {
+    const root = copy();
+    const r = runNew(root, "quoted-one", "--title", "큰따옴표(\") 와 콜론: 이 들어간 제목");
+    expect(r.status, r.stderr).toBe(0);
+    const p = path.join(root, "guides", "quoted-one", "ko.md");
+    const { frontmatterSchema } = await import("../lib/content/schema.ts");
+    const { evaluateAll, publishedGuides, selfCheck } = await import("../lib/content/gate.ts");
+    const loaded = loadGuides();
+    expect(loaded.errors.filter((e) => e.file.startsWith("quoted-one/"))).toEqual([]);
+    const entry = loaded.entries.find((e) => e.slug === "quoted-one")!;
+    expect(frontmatterSchema.safeParse(entry.frontmatter).success).toBe(true);
+    expect(entry.frontmatter.title).toBe("큰따옴표(\") 와 콜론: 이 들어간 제목");
+    expect(entry.frontmatter.status).toBe("draft");
+    const find = () => evaluateAll(T).results.find((x) => x.entry.slug === "quoted-one")!.result;
+    let res = find();
+    expect(res.state).toBe("draft");
+    const lines = selfCheck(res);
+    expect(lines.some((b) => b.includes("unresolved marker") && b.includes("답을 한 문장으로"))).toBe(true);
+    expect(lines.some((b) => b.includes("설명 문장"))).toBe(true);
+    expect(lines).toEqual(expect.arrayContaining([expect.stringMatching(/lastVerified/), expect.stringMatching(/datePublished/), expect.stringMatching(/dateModified/)]));
+    expect(publishedGuides(undefined, T).some((g) => g.slug === "quoted-one")).toBe(false);
+    // flipping the status by hand does not publish it: the markers (and missing dates and approval) still block
+    writeFileSync(p, readFileSync(p, "utf8").replace("status: draft", "status: published"));
+    res = find();
+    expect(res.state).not.toBe("published");
+    expect(res.blockers.some((b) => b.includes("unresolved marker"))).toBe(true);
+    expect(publishedGuides(undefined, T).some((g) => g.slug === "quoted-one")).toBe(false);
+  });
+
+  test("the CLI check reports the scaffold as a draft with would-block lines", () => {
+    const root = copy();
+    scaffold(root);
+    const env: Record<string, string | undefined> = { ...process.env, CONTENT_DIR: root };
+    delete env.NODE_ENV;
+    delete env.VERCEL;
+    const r = spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/check.ts"], { encoding: "utf8", env: env as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+    expect(r.status, r.stdout).toBe(0);
+    expect(r.stdout).toMatch(/DRAFT +new-topic\/ko\.md/);
+    expect(r.stdout).toContain("would block publishing: unresolved marker: [확인 필요: 답을 한 문장으로]");
+    expect(r.stdout).toContain("would block publishing: no lastVerified date");
+  });
+
+  test("package.json has content:new and the docs mention it", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:new"]).toContain("scripts/content/new.ts");
+    for (const f of ["CLAUDE.md", "README.md"]) expect(readFileSync(f, "utf8"), f).toContain("content:new");
+    expect(readFileSync("CLAUDE.md", "utf8")).toContain("docs/content/style-guide.md");
+    expect(readFileSync("CLAUDE.md", "utf8")).toContain("write-guide");
+    expect(readFileSync("CLAUDE.md", "utf8").split("\n").length).toBeLessThan(80);
+  });
+
+  test("the style guide exists and carries the rules that cannot silently vanish", () => {
+    const text = readFileSync("docs/content/style-guide.md", "utf8");
+    for (const k of ["변리사법 제8조의5", "후기", "성과", "승소율", "순위", "최상급", "비교", "분량", "facts", "verified", "[확인 필요", "YYYY-MM-DD", "용어집", "status: published", "승인", "기준일", "일반 정보입니다"]) {
+      expect(text, k).toContain(k);
+    }
+  });
+
+  test("the write-guide skill exists, overrides SEO plugin advice and forbids approving and publishing", () => {
+    const text = readFileSync(".claude/skills/write-guide/SKILL.md", "utf8");
+    expect(text).toMatch(/^---\nname: write-guide\ndescription: .+\n---\n/);
+    expect(text).toContain("변리사법 제8조의5");
+    expect(text).toContain("Overrides SEO plugin advice");
+    expect(text).toContain("claude-seo");
+    for (const k of ["후기", "성과", "사례 결과", "순위", "최상급", "비교", "분량", "긴박", "docs/content/style-guide.md", "pnpm content:new", "pnpm content:check", "pnpm content request"]) {
+      expect(text, k).toContain(k);
+    }
+    for (const k of ["verified: true", "status: published", "pnpm content approve", "content:send", "approver:"]) expect(text, k).toContain(k);
+    expect(text).toMatch(/무시/);
+    expect(text).toMatch(/testimonials/i);
+  });
+
+  test("the skill file is not git-ignored", () => {
+    // without -v: exit 1 = not ignored (with -v git also prints the matching `!` negation line and exits 0)
+    const r = spawnSync("git", ["check-ignore", ".claude/skills/write-guide/SKILL.md"], { encoding: "utf8", cwd: path.resolve(".") });
+    expect(r.status, r.stdout).toBe(1);
+    expect(r.stdout).toBe("");
+  });
+});
+
+// `pnpm content:translate-prep` (pass 3b): a draft skeleton of a Korean master plus a Korean brief. Temp content
+// roots only: the real content/ folder is never read or written. Nothing here can publish; the attorney's checklist decides.
+test.describe("translate-prep", () => {
+  const FIX = path.resolve("e2e/fixtures/content");
+  const T = "2026-12-31";
+  const RICH = `---
+title: 풍부한 구조를 가진 시험용 가이드 제목입니다
+description: 제목 수준, 목록, 표, 링크와 코드 블록을 모두 갖춘 시험용 문서이며 실제 법률 정보가 아닙니다.
+status: draft
+datePublished: 2026-12-01
+dateModified: 2026-12-15
+lastVerified: 2026-12-10
+reviewDue: 2027-06-30
+author: featured1
+reviewedBy: featured2
+sources:
+  - label: 시험용 출처
+    url: https://example.com/source
+facts:
+  - id: f1
+    claim: 시험용 납부 기한은 4개월이고 연장은 1개월 단위로 가능하다
+    source: https://example.com/source
+    verified: false
+    effectiveFrom: 2026-01-01
+  - id: f2
+    claim: 4~6년차는 매년 36,000원, 13~25년차는 매년 324,000원이다
+    source: https://example.com/source
+    verified: true
+---
+## 시험용 기한은 얼마인가요?
+
+기한은 4개월입니다. 자세한 내용은 [시험용 출처](https://example.com/source)와 [다른 안내](https://example.com/other?a=1&b=2)를 참고하세요.
+
+### 단계별 안내
+
+1. 먼저 신청서를 냅니다.
+2. 그다음 **4개월** 안에 납부합니다.
+   - 연장은 1개월 단위입니다.
+
+- 첫째 항목입니다.
+- 둘째 항목은 _강조_ 와 \`코드\` 를 갖습니다.
+
+| 구간 | 금액(원) | 비고 |
+|:---|---:|---|
+| 4~6년차 | 36,000 | 매년 |
+| 13~25년차 | 324,000원 | 매년 [출처](https://example.com/source) |
+| 기본 기한 | 4개월 | 연장 1개월 |
+
+> 인용 문장입니다.
+
+\`\`\`
+코드 블록 36,000원
+\`\`\`
+
+일반 정보입니다. 구체적인 사정은 변리사와 상의하세요.
+`;
+  let saved: Record<string, string | undefined> = {};
+  const dirs: string[] = [];
+  test.beforeEach(() => {
+    saved = { CONTENT_DIR: process.env.CONTENT_DIR, CONTENT_HOLD: process.env.CONTENT_HOLD };
+    delete process.env.CONTENT_HOLD;
+  });
+  test.afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  /** Temp copy of the fixtures without any translation; a rich Korean master "rich-topic" is added. */
+  const root = () => {
+    const d = mkdtempSync(path.join(tmpdir(), "prep-"));
+    dirs.push(d);
+    cpSync(FIX, d, { recursive: true });
+    for (const l of ["en", "ja", "zh"]) rmSync(path.join(d, "guides", "sample-fixture", `${l}.md`), { force: true });
+    mkdirSync(path.join(d, "guides", "rich-topic"));
+    writeFileSync(path.join(d, "guides", "rich-topic", "ko.md"), RICH);
+    process.env.CONTENT_DIR = d;
+    return d;
+  };
+  const run = (r: string, ...args: string[]) => {
+    const env: Record<string, string | undefined> = { ...process.env, CONTENT_DIR: r };
+    delete env.NODE_ENV;
+    delete env.VERCEL;
+    return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/translate-prep.ts", ...args], { encoding: "utf8", env: env as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+  };
+  const gdir = (r: string, slug: string) => path.join(r, "guides", slug);
+  const prep = (r: string, slug: string, lang = "en") => {
+    const x = run(r, slug, "--lang", lang);
+    expect(x.status, x.stderr).toBe(0);
+    return readFileSync(path.join(gdir(r, slug), `${lang}.md`), "utf8");
+  };
+  const bodyOf = (text: string) => text.slice(text.indexOf("\n---\n", 3) + 5);
+  /** Test stand-in for a translator: keeps every number, unit and link, replaces the Korean words. */
+  const translate = (s: string) =>
+    s
+      .replace(/\[번역 필요: ([^\]]*)\]/g, (_m, t: string) => t)
+      .replace(/\(원\)/g, "(KRW)")
+      .replace(/(\d+)~(\d+)년차/g, "years $1~$2")
+      .replace(/(\d[\d,]*)\s*원/g, "KRW $1")
+      .replace(/(\d+)\s*개월/g, "$1 months")
+      .replace(/번역 필요: /g, "")
+      .replace(/(?<![\p{L}\d])[가-힣]+(?: [가-힣]+)*/gu, "word");
+  const blocks = (md: string) => renderTextSync(md).blocks;
+  let renderTextSync: (md: string) => import("../lib/content/render-text.ts").RenderedText;
+  test.beforeAll(async () => {
+    renderTextSync = (await import("../lib/content/render-text.ts")).renderText;
+  });
+  const entryOf = (slug: string, lang: string) => loadGuides().entries.find((e) => e.slug === slug && e.lang === lang)!;
+  const evalFile = async (slug: string, lang: string) => {
+    const { evaluateAll } = await import("../lib/content/gate.ts");
+    return evaluateAll(T).results.find((x) => x.entry.slug === slug && x.entry.lang === lang)!.result;
+  };
+  const STRUCTURE = /numbers differ|block structure|links differ|master has|author must equal|reviewedBy must equal|source not in/;
+
+  for (const slug of ["sample-fixture", "rich-topic"]) {
+    test(`${slug}: the skeleton has the master's block count and kinds, links and quantities`, async () => {
+      const r = root();
+      const text = prep(r, slug);
+      const m = entryOf(slug, "ko");
+      const t = entryOf(slug, "en");
+      expect(t.frontmatter.status).toBe("draft");
+      const mb = blocks(m.body);
+      const tb = blocks(t.body);
+      expect(tb.map((b) => b.kind)).toEqual(mb.map((b) => b.kind));
+      expect(tb.length).toBe(mb.length);
+      // tables: same rows and cells count
+      mb.forEach((b, i) => {
+        const o = tb[i];
+        if (b.kind === "table" && o.kind === "table") expect(o.rows.map((x) => x.length)).toEqual(b.rows.map((x) => x.length));
+      });
+      // every quantity of the master is in the skeleton; links are equal in order
+      const { extractQuantities, compareToMaster } = await import("../lib/content/quantities.ts");
+      const key = (x: { value: string; unit: string }) => `${x.value} ${x.unit}`;
+      expect(extractQuantities(t.body).map(key)).toEqual(extractQuantities(m.body).map(key));
+      expect(renderTextSync(t.body).links.map((l) => l.url)).toEqual(renderTextSync(m.body).links.map((l) => l.url));
+      expect(compareToMaster(m.body, t.body).problems).toEqual([]);
+      expect(text).toContain("[번역 필요:");
+    });
+  }
+
+  test("rich master: headings keep their level, lists and nesting survive, pure-number cells are copied and unit cells marked", () => {
+    const r = root();
+    const text = prep(r, "rich-topic");
+    const body = bodyOf(text);
+    expect(body).toMatch(/^## \[번역 필요: 시험용 기한은 얼마인가요\?\]$/m);
+    expect(body).toMatch(/^### \[번역 필요: 단계별 안내\]$/m);
+    expect(body).toMatch(/^1\. \[번역 필요: 먼저 신청서를 냅니다\.\]$/m);
+    expect(body).toMatch(/^ {3}- \[번역 필요: 연장은 1개월 단위입니다\.\]$/m);
+    expect(body).toMatch(/^- \[번역 필요: 첫째 항목입니다\.\]$/m);
+    expect(body).toMatch(/^\| \[번역 필요: 4\\~6년차\] \| 36,000 \| \[번역 필요: 매년\] \|$/m); // review fix I1
+    expect(body).toMatch(/^\| \[번역 필요: 구간\] \| \[번역 필요: 금액\] \(원\) \| \[번역 필요: 비고\] \|$/m);
+    expect(body).toContain("[번역 필요: 324,000원]");
+    expect(body).toContain("[번역 필요: 4개월]");
+    expect(body).toMatch(/\[번역 필요: 출처\]\(https:\/\/example\.com\/source\)/);
+    expect(body).toContain("(https://example.com/other?a=1&b=2)");
+    expect(body).toMatch(/^> \[번역 필요: 인용 문장입니다\.\]$/m);
+    expect(body).toMatch(/^```\n코드 블록 36,000원\n```$/m);
+    expect(body).toMatch(/^\| :--- \| ---: \| --- \|$/m);
+    const fm = entryOf("rich-topic", "en").frontmatter;
+    expect(fm.title).toBe("[번역 필요: 풍부한 구조를 가진 시험용 가이드 제목입니다]");
+    expect(fm.description).toContain("[번역 필요: 제목 수준");
+  });
+
+  test("frontmatter: people, dates, sources, facts copied; fromHash is the master's hash; checks all false; draft", async () => {
+    const r = root();
+    prep(r, "rich-topic", "ja");
+    const m = entryOf("rich-topic", "ko");
+    const t = entryOf("rich-topic", "ja");
+    const { loadGlossary } = await import("../lib/content/load.ts");
+    const f = t.frontmatter;
+    expect(f.status).toBe("draft");
+    for (const k of ["author", "reviewedBy", "lastVerified", "datePublished", "dateModified", "reviewDue"] as const) expect(f[k], k).toBe(m.frontmatter[k]);
+    expect(f.sources).toEqual(m.frontmatter.sources);
+    expect(f.facts).toEqual(m.frontmatter.facts);
+    expect(f.translation).toEqual({ from: "ko", fromHash: contentHash(m, loadGlossary().digest), checks: { backTranslation: false, glossary: false, numbers: false, crossModel: false } });
+  });
+
+  test("as generated it is a draft with marker blockers and no numbers/structure/links blockers; it is never public", async () => {
+    const r = root();
+    for (const slug of ["sample-fixture", "rich-topic"]) prep(r, slug, "zh");
+    const { publishedGuides, selfCheck } = await import("../lib/content/gate.ts");
+    for (const slug of ["sample-fixture", "rich-topic"]) {
+      const res = await evalFile(slug, "zh");
+      expect(res.state).toBe("draft");
+      const lines = selfCheck(res);
+      expect(lines.some((b) => b.startsWith("unresolved marker: [번역 필요:"))).toBe(true);
+      expect(lines.filter((b) => STRUCTURE.test(b)), lines.join("\n")).toEqual([]);
+    }
+    expect(publishedGuides("zh", T).some((g) => g.slug === "rich-topic")).toBe(false);
+    // setting status: published by hand does not publish it
+    const p = path.join(gdir(r, "rich-topic"), "zh.md");
+    writeFileSync(p, readFileSync(p, "utf8").replace("status: draft", "status: published"));
+    const res = await evalFile("rich-topic", "zh");
+    expect(res.state).not.toBe("published");
+    expect(res.blockers.some((b) => b.includes("unresolved marker"))).toBe(true);
+    expect(publishedGuides("zh", T).some((g) => g.slug === "rich-topic")).toBe(false);
+  });
+
+  test("an untranslated link label is still flagged (its brackets are gone once rendered)", async () => {
+    const { placeholderProblems } = await import("../lib/content/rules.ts");
+    expect(placeholderProblems("자세한 내용은 [번역 필요: 출처](https://example.com/source) 참고").length).toBeGreaterThan(0);
+    expect(placeholderProblems("See [번역 필요: source](https://example.com/source) here").length).toBeGreaterThan(0);
+    expect(placeholderProblems("See the [source](https://example.com/source) here")).toEqual([]);
+  });
+
+  test("after a simulated translation the structure blockers are gone; removing a number brings numbers-differ back", async () => {
+    const r = root();
+    const text = prep(r, "rich-topic");
+    const p = path.join(gdir(r, "rich-topic"), "en.md");
+    const fm = text.slice(0, text.indexOf("\n---\n", 3) + 5).replace(/\[번역 필요: ([^\]]*)\]/g, "Translated title and description $1".replace("$1", "text"));
+    const translated = translate(bodyOf(text));
+    writeFileSync(p, fm.replace(/^title: .*$/m, "title: Rich test guide title").replace(/^description: .*$/m, "description: A rich test document with headings, lists, a table and links; not real legal information.") + translated);
+    let res = await evalFile("rich-topic", "en");
+    expect(res.blockers.filter((b) => STRUCTURE.test(b)), res.blockers.join("\n")).toEqual([]);
+    expect(res.blockers.some((b) => b.includes("unresolved marker"))).toBe(false);
+    // the check is live: drop the 36,000 figure
+    writeFileSync(p, readFileSync(p, "utf8").replace("| 36,000 |", "| n/a |"));
+    res = await evalFile("rich-topic", "en");
+    expect(res.blockers.some((b) => b.includes("numbers differ from the Korean master"))).toBe(true);
+    // and a changed link target
+    writeFileSync(p, readFileSync(p, "utf8").replace("| n/a |", "| 36,000 |").replace("https://example.com/other?a=1&b=2", "https://example.com/else"));
+    res = await evalFile("rich-topic", "en");
+    expect(res.blockers.some((b) => b.includes("links differ"))).toBe(true);
+  });
+
+  test("the brief lists every quantity and link, table structure, glossary terms and the rules; it is ignored by the loader", async () => {
+    const r = root();
+    prep(r, "rich-topic", "en");
+    const brief = readFileSync(path.join(gdir(r, "rich-topic"), "en.brief.md"), "utf8");
+    const { extractQuantities } = await import("../lib/content/quantities.ts");
+    const m = entryOf("rich-topic", "ko");
+    let at = 0;
+    for (const q of extractQuantities(m.body)) {
+      const i = brief.indexOf(`${q.raw} → ${q.value} ${q.unit}`, at);
+      expect(i, `${q.raw}`).toBeGreaterThanOrEqual(0);
+      at = i;
+    }
+    at = 0;
+    for (const l of renderTextSync(m.body).links) {
+      const i = brief.indexOf(l.url, at);
+      expect(i, l.url).toBeGreaterThanOrEqual(0);
+      at = i;
+    }
+    expect(brief).toMatch(/열 3개, 행 4개/);
+    expect(brief).toContain("구간 | 금액(원) | 비고");
+    const g = JSON.parse(readFileSync(path.join(r, "glossary.json"), "utf8")) as { reviewed: boolean; terms: { ko: string; en: string }[] };
+    for (const t of g.terms) expect(brief).toContain(`${t.ko} → ${t.en}`);
+    if (!g.reviewed) expect(brief).toContain("reviewed");
+    for (const k of ["아라비아 숫자", "YYYY-MM-DD", "원문에 없는 주장", "단서", "같은 주소", "블록 구조", "광고", "언어별로 변리사의 별도 승인", "한국어 원문 검수", "pnpm content:check"]) expect(brief, k).toContain(k);
+    // the loader ignores *.brief.md: no error, no entry
+    const loaded = loadGuides();
+    expect(loaded.errors.filter((e) => e.file.includes("brief"))).toEqual([]);
+    expect(loaded.entries.some((e) => e.file.includes("brief"))).toBe(false);
+    // and content:check does not call it malformed
+    const env: Record<string, string | undefined> = { ...process.env, CONTENT_DIR: r };
+    delete env.NODE_ENV;
+    delete env.VERCEL;
+    const c = spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/check.ts"], { encoding: "utf8", env: env as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+    expect(c.stdout).not.toMatch(/MALFORMED/);
+    expect(c.stdout).toMatch(/DRAFT +rich-topic\/en\.md/);
+    expect(c.stdout).toContain("would block publishing: unresolved marker: [번역 필요:");
+  });
+
+  test("the loader ignores en/ja/zh.brief.md but still reports other badly named .md files (anything.brief.md too)", () => {
+    const r = root();
+    writeFileSync(path.join(gdir(r, "rich-topic"), "ja.brief.md"), "no frontmatter at all");
+    writeFileSync(path.join(gdir(r, "rich-topic"), "anything.brief.md"), "no frontmatter at all");
+    writeFileSync(path.join(gdir(r, "rich-topic"), "notes.md"), "x");
+    const errs = loadGuides().errors.map((e) => e.file);
+    expect(errs).toContain("rich-topic/notes.md");
+    expect(errs).toContain("rich-topic/anything.brief.md"); // review fix: only the exact brief names are skipped
+    expect(errs.some((f) => f.includes("ja.brief"))).toBe(false);
+  });
+
+  test("refuses to overwrite a translation or a brief; nothing is changed", () => {
+    const r = root();
+    prep(r, "rich-topic");
+    const d = gdir(r, "rich-topic");
+    const before = [readFileSync(path.join(d, "en.md"), "utf8"), readFileSync(path.join(d, "en.brief.md"), "utf8")];
+    const again = run(r, "rich-topic", "--lang", "en");
+    expect(again.status).toBe(2);
+    expect(again.stderr).toContain("이미 있습니다");
+    expect([readFileSync(path.join(d, "en.md"), "utf8"), readFileSync(path.join(d, "en.brief.md"), "utf8")]).toEqual(before);
+    // an existing brief alone blocks it too, and no en.md appears
+    writeFileSync(path.join(d, "ja.brief.md"), "mine");
+    const x = run(r, "rich-topic", "--lang", "ja");
+    expect(x.status).toBe(2);
+    expect(existsSync(path.join(d, "ja.md"))).toBe(false);
+    expect(readFileSync(path.join(d, "ja.brief.md"), "utf8")).toBe("mine");
+    // an existing translation written by hand (a fixture file) as well
+    const fx = run(r, "sample-fixture", "--lang", "en");
+    expect(fx.status).toBe(0);
+    expect(run(r, "sample-fixture", "--lang", "en").status).toBe(2);
+  });
+
+  test("bad input exits 2 with Korean messages and writes nothing", () => {
+    const r = root();
+    const snapshot = () => readdirSync(path.join(r, "guides"), { recursive: true }).map(String).sort();
+    const before = snapshot();
+    const cases: string[][] = [
+      [],
+      ["rich-topic"],
+      ["rich-topic", "--lang", "ko"],
+      ["rich-topic", "--lang", "fr"],
+      ["rich-topic", "--lang"],
+      ["rich-topic", "en"], // positional language
+      ["en", "rich-topic", "--lang", "ja"],
+      ["rich-topic", "--lang", "en", "extra"],
+      ["rich-topic", "--lang", "en", "--lang", "ja"],
+      ["rich-topic", "--lang", "en", "--bogus"],
+      ["no-such-guide", "--lang", "en"],
+      ["Bad_Slug", "--lang", "en"],
+      ["../escape", "--lang", "en"],
+      ["--lang", "en"],
+    ];
+    for (const c of cases) {
+      const x = run(r, ...c);
+      expect(x.status, JSON.stringify(c)).toBe(2);
+      expect(x.stderr, JSON.stringify(c)).toMatch(/[가-힣]/);
+    }
+    expect(snapshot()).toEqual(before);
+    expect(run(r, "rich-topic", "--lang=en").status).toBe(0);
+  });
+
+  test("a master that does not load is refused and nothing is written", () => {
+    const r = root();
+    writeFileSync(path.join(gdir(r, "rich-topic"), "ko.md"), RICH.replace("status: draft", "status: bogus"));
+    const x = run(r, "rich-topic", "--lang", "en");
+    expect(x.status).toBe(2);
+    expect(x.stderr).toContain("원문");
+    expect(readdirSync(gdir(r, "rich-topic")).sort()).toEqual(["ko.md"]);
+    // no master at all
+    mkdirSync(path.join(r, "guides", "only-en"));
+    writeFileSync(path.join(r, "guides", "only-en", "en.md"), "x");
+    expect(run(r, "only-en", "--lang", "ja").status).toBe(2);
+    expect(readdirSync(path.join(r, "guides", "only-en"))).toEqual(["en.md"]);
+  });
+
+  test("a long title and description still produce a valid file; a master that is a draft without dates works", () => {
+    const r = root();
+    const long = "긴 제목".repeat(30);
+    const ko = RICH.replace(/^title: .*$/m, `title: ${long.slice(0, 110)}`).replace(/^description: .*$/m, `description: ${"긴 설명 ".repeat(60).slice(0, 260)}`)
+      .replace(/^lastVerified: .*\n/m, "").replace(/^datePublished: .*\n/m, "").replace(/^dateModified: .*\n/m, "");
+    writeFileSync(path.join(gdir(r, "rich-topic"), "ko.md"), ko);
+    const x = run(r, "rich-topic", "--lang", "en");
+    expect(x.status, x.stderr).toBe(0);
+    expect(x.stdout).toContain("경고");
+    const t = entryOf("rich-topic", "en");
+    expect([...t.frontmatter.title].length).toBeLessThanOrEqual(110);
+    expect(t.frontmatter.title).toMatch(/^\[번역 필요: /);
+    expect(t.frontmatter.lastVerified).toBeUndefined();
+  });
+
+  test("special characters in Korean text survive (brackets, pipes, underscores, backticks, ampersands)", async () => {
+    const r = root();
+    const ko = RICH.replace("기한은 4개월입니다.", "기한은 4개월입니다 [대괄호] a_b*c `코드` x|y &amp; <태그>.");
+    writeFileSync(path.join(gdir(r, "rich-topic"), "ko.md"), ko);
+    prep(r, "rich-topic");
+    const { compareToMaster } = await import("../lib/content/quantities.ts");
+    const m = entryOf("rich-topic", "ko");
+    const t = entryOf("rich-topic", "en");
+    expect(blocks(t.body).map((b) => b.kind)).toEqual(blocks(m.body).map((b) => b.kind));
+    expect(compareToMaster(m.body, t.body).problems).toEqual([]);
+  });
+
+  test("the script and the docs exist; the real content folder is untouched", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:translate-prep"]).toContain("scripts/content/translate-prep.ts");
+    for (const f of ["CLAUDE.md", "README.md"]) expect(readFileSync(f, "utf8"), f).toContain("content:translate-prep");
+    expect(readFileSync(".claude/skills/write-guide/SKILL.md", "utf8")).not.toContain("when it exists");
+    expect(readFileSync("CLAUDE.md", "utf8").split("\n").length).toBeLessThan(80);
+    const real = readdirSync("content/guides", { recursive: true }).map(String).filter((n) => /\.(en|ja|zh)\.|^[^/\\]+[/\\](en|ja|zh)(\.brief)?\.md$/.test(n));
+    expect(real).toEqual([]);
+  });
+});
+
+// ---- Pass 3b Task 3: fact `quote` / `retrievedOn` --------------------------------------------------
+test.describe("fact metadata", () => {
+  const FIX = path.resolve("e2e/fixtures/content");
+  const T = "2026-12-31";
+  const dirs: string[] = [];
+  let saved: Record<string, string | undefined> = {};
+  test.beforeEach(() => {
+    saved = { CONTENT_DIR: process.env.CONTENT_DIR, CONTENT_HOLD: process.env.CONTENT_HOLD };
+    delete process.env.CONTENT_HOLD;
+  });
+  test.afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const tmp = (p: string) => { const d = mkdtempSync(path.join(tmpdir(), p)); dirs.push(d); return d; };
+  const fact = { id: "f1", claim: "a claim here", source: "https://example.com/a" };
+  const withFact = (o: object) => frontmatterSchema.safeParse({ ...base, facts: [{ ...fact, ...o }] });
+
+  // The canonical hash exactly as it was before Pass 3b (copied from the committed canon.ts of 9908c7e),
+  // so the test proves that files without the new fields keep their hash bit for bit.
+  const legacyHash = (e: GuideEntry, gd: string): string => {
+    const nfc = (x: string) => x.normalize("NFC");
+    const s = (v: string | undefined) => (v === undefined ? null : nfc(v));
+    const sortKeys = (v: unknown): unknown => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object"
+      ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])])) : v;
+    const lines = nfc(e.body).replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/[ \t\f\v\u00a0]+$/, ""));
+    const f = e.frontmatter;
+    const obj = {
+      title: s(f.title), description: s(f.description), body: lines.join("\n").replace(/\n+$/, "") + "\n",
+      author: s(f.author), reviewedBy: s(f.reviewedBy), reviewDue: s(f.reviewDue), lastVerified: s(f.lastVerified),
+      datePublished: s(f.datePublished), dateModified: s(f.dateModified),
+      sources: f.sources.map((x) => ({ label: s(x.label), url: s(x.url) })),
+      facts: f.facts.map((x) => ({ claim: s(x.claim), source: s(x.source), effectiveFrom: s(x.effectiveFrom), effectiveUntil: s(x.effectiveUntil) })),
+      glossaryDigest: e.lang === "ko" ? null : gd,
+      fromHash: s(f.translation?.fromHash),
+      translationChecks: f.translation ? { ...f.translation.checks } : null,
+    };
+    return createHash("sha256").update(JSON.stringify(sortKeys(obj)), "utf8").digest("hex");
+  };
+
+  test("schema: quote and retrievedOn are optional and validated", () => {
+    expect(withFact({}).success).toBe(true);
+    expect(withFact({ quote: "특허료는 매년 1년분씩 낸다", retrievedOn: "2026-12-31" }).success).toBe(true);
+    expect(withFact({ quote: "가".repeat(300) }).success).toBe(true);
+    expect(withFact({ quote: `  ${"가".repeat(300)}  ` }).success).toBe(true); // length counted after trimming
+    expect(withFact({ quote: "가".repeat(301) }).success).toBe(false);
+    expect(withFact({ quote: "" }).success).toBe(false);
+    expect(withFact({ quote: "   " }).success).toBe(false);
+    expect(withFact({ quote: "첫 줄\n둘째 줄" }).success).toBe(false);
+    expect(withFact({ quote: "첫 줄\r둘째 줄" }).success).toBe(false);
+    expect(withFact({ quote: "줄\u2028바꿈" }).success).toBe(false);
+    expect(withFact({ quote: "13\u202E~25" }).success).toBe(false); // bidi control
+    expect(withFact({ quote: "숨은\u200B문자" }).success).toBe(false); // format character
+    expect(withFact({ quote: 42 }).success).toBe(false);
+    expect(withFact({ retrievedOn: "2026-02-30" }).success).toBe(false);
+    expect(withFact({ retrievedOn: "2026/12/31" }).success).toBe(false);
+    expect(withFact({ retrievedon: "2026-12-31" }).success).toBe(false); // strict: typo refused
+  });
+
+  test("checkDates: a retrievedOn after today (KST) is a problem", () => {
+    const fm = frontmatterSchema.parse({ ...base, facts: [{ ...fact, retrievedOn: "2027-01-02" }] });
+    expect(checkDates(fm, "2027-01-01").join("\n")).toContain("retrievedOn");
+    expect(checkDates(fm, "2027-01-02")).toEqual([]);
+    expect(checkDates(frontmatterSchema.parse({ ...base, facts: [{ ...fact, retrievedOn: "2026-06-01" }] }), "2027-01-01")).toEqual([]);
+  });
+
+  test("hash compatibility: every fixture file and the three real guides hash exactly as before", async () => {
+    process.env.CONTENT_DIR = FIX;
+    const fix = loadGuides();
+    expect(fix.errors).toEqual([]);
+    expect(fix.entries.length).toBe(4);
+    const g = loadGlossary().digest;
+    for (const e of fix.entries) {
+      expect(contentHash(e, g), e.file).toBe(legacyHash(e, g));
+      // the same entry with the new keys present but undefined hashes the same
+      const clone = structuredClone(e);
+      clone.frontmatter.facts = clone.frontmatter.facts.map((x) => ({ ...x, quote: undefined, retrievedOn: undefined }));
+      expect(contentHash(clone, g), e.file).toBe(contentHash(e, g));
+    }
+    // the real guides (read-only)
+    process.env.CONTENT_DIR = path.resolve("content");
+    const real = loadGuides();
+    expect(real.errors).toEqual([]);
+    expect(real.entries.length).toBe(3);
+    const rg = loadGlossary().digest;
+    for (const e of real.entries) expect(contentHash(e, rg), e.file).toBe(legacyHash(e, rg));
+  });
+
+  test("hash compatibility: the fixture ledger (locked with the old code) still publishes ko and en", async () => {
+    process.env.CONTENT_DIR = FIX;
+    const { evaluateAll } = await import("../lib/content/gate.ts");
+    const run = evaluateAll(T);
+    const state = (lang: string) => run.results.find((r) => r.entry.lang === lang)!.result.state;
+    expect(state("ko")).toBe("published");
+    expect(state("en")).toBe("published");
+    // and the ledger hashes are the ones in the committed file (not regenerated)
+    const ledger = readFileSync(path.join(FIX, "reviews", "sample-fixture.jsonl"), "utf8");
+    for (const lang of ["ko", "en"]) expect(ledger).toContain(run.results.find((r) => r.entry.lang === lang)!.result.hash);
+  });
+
+  test("hash changes when quote or retrievedOn is added or edited", () => {
+    process.env.CONTENT_DIR = FIX;
+    const e = loadGuides().entries.find((x) => x.lang === "ko")!;
+    const g = loadGlossary().digest;
+    const with1 = (o: object) => {
+      const c = structuredClone(e);
+      c.frontmatter.facts = c.frontmatter.facts.map((x, i) => (i === 0 ? { ...x, ...o } : x));
+      return contentHash(c, g);
+    };
+    const h0 = contentHash(e, g);
+    const variants = [
+      with1({ quote: "원문 인용" }),
+      with1({ quote: "원문 인용 2" }),
+      with1({ retrievedOn: "2026-12-01" }),
+      with1({ retrievedOn: "2026-12-02" }),
+      with1({ quote: "원문 인용", retrievedOn: "2026-12-01" }),
+    ];
+    for (const v of variants) expect(v).not.toBe(h0);
+    expect(new Set(variants).size).toBe(variants.length);
+    // a quote is NFC-normalised like every other hashed string
+    expect(with1({ quote: "caf\u00e9" })).toBe(with1({ quote: "cafe\u0301" }));
+  });
+
+  const fixtureCopy = () => {
+    const d = tmp("factmeta-");
+    cpSync(FIX, d, { recursive: true });
+    return d;
+  };
+  const addToFact = (file: string, id: string, lines: string[]) => {
+    const t = readFileSync(file, "utf8");
+    const re = new RegExp(`(  - id: ${id}\\n(?:    .*\\n)*?)(?=  - id: |---)`);
+    expect(re.test(t)).toBe(true);
+    writeFileSync(file, t.replace(re, (m) => m + lines.map((l) => `    ${l}\n`).join("")));
+  };
+
+  test("pack shows quote and retrievedOn, escaped", async () => {
+    const d = fixtureCopy();
+    const ko = path.join(d, "guides", "sample-fixture", "ko.md");
+    addToFact(ko, "f1", [`quote: "<script>alert(1)</script> 기한은 4개월 & 연장"`, "retrievedOn: 2026-12-20"]);
+    process.env.CONTENT_DIR = d;
+    const { buildPack } = await import("../scripts/content/pack-lib.ts");
+    const html = buildPack("sample-fixture", "ko", T).html;
+    expect(html).toContain("원문 인용");
+    expect(html).toContain("확인일(retrievedOn)");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt; 기한은 4개월 &amp; 연장");
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain("2026-12-20");
+    // a fact without them shows a dash, and a pack of a file without any of them has no extra columns
+    process.env.CONTENT_DIR = FIX;
+    const plain = buildPack("sample-fixture", "ko", T).html;
+    expect(plain).not.toContain("원문 인용");
+  });
+
+  test("recheckItems: older than 90 days, quote without retrievedOn, labels", async () => {
+    const { recheckItems } = await import("../lib/content/due.ts");
+    const rows = recheckItems([
+      { file: "a/ko.md", state: "published", status: "published", facts: [
+        { id: "f1", retrievedOn: "2026-10-01" }, // 91 days before 2026-12-31
+        { id: "f2", retrievedOn: "2026-10-02" }, // 90 days: not yet
+        { id: "f3", quote: "인용" }, // quote without a date
+        { id: "f4" }, // nothing: not listed
+      ] },
+      { file: "b/ko.md", state: "draft", status: "draft", facts: [{ id: "f1", retrievedOn: "2025-01-01", quote: "인용" }] },
+      { file: "c/ko.md", state: "in_review", status: "published", facts: [{ id: "f9", retrievedOn: "2026-01-01" }] },
+    ], T);
+    expect(rows.map((r) => [r.file, r.factId, r.reason])).toEqual([
+      ["a/ko.md", "f1", "old"], ["a/ko.md", "f3", "missing"], ["b/ko.md", "f1", "old"], ["c/ko.md", "f9", "old"],
+    ]);
+    expect(rows[0]).toMatchObject({ label: "공개", retrievedOn: "2026-10-01", days: 91 });
+    expect(rows[2].label).toBe("초안");
+    expect(rows[3].label).toContain("미공개");
+    expect(rows[1].retrievedOn).toBeUndefined();
+  });
+
+  const digest = (args: string[], env: Record<string, string | undefined>) => {
+    const e: Record<string, string | undefined> = { ...process.env, ...env };
+    delete e.NODE_ENV; delete e.VERCEL; delete e.CONTENT_HOLD;
+    return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/digest.ts", ...args], { encoding: "utf8", env: e as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+  };
+
+  test("digest: section 재확인 필요 lists old retrievedOn and quotes without a date; old sections and --json keys stay", () => {
+    const d = fixtureCopy();
+    // a published-by-status file whose hash changed (not served) and a separate draft guide
+    const ko = path.join(d, "guides", "sample-fixture", "ko.md");
+    addToFact(ko, "f1", ["retrievedOn: 2026-09-01"]);
+    addToFact(ko, "f2", [`quote: "4~6년차는 매년 36,000원"`]);
+    mkdirSync(path.join(d, "guides", "draft-topic"));
+    writeFileSync(path.join(d, "guides", "draft-topic", "ko.md"), readFileSync(ko, "utf8").replace(/^status: published$/m, "status: draft"));
+    const r = digest([], { CONTENT_DIR: d, CONTENT_TODAY: T });
+    expect(r.status, r.stderr).toBe(0);
+    for (const s of ["기준일 2026-12-31 (KST)", "공개된 글", "기한 경과·내려갈 글", "초안", "재확인 필요"]) expect(r.stdout).toContain(s);
+    const sec = r.stdout.slice(r.stdout.indexOf("재확인 필요"));
+    expect(sec).toContain("sample-fixture/ko.md");
+    expect(sec).toContain("draft-topic/ko.md");
+    expect(sec).toMatch(/\[초안\][^\n]*draft-topic\/ko\.md[^\n]*f1[^\n]*2026-09-01[^\n]*121일/);
+    expect(sec).toMatch(/sample-fixture\/ko\.md[^\n]*f2[^\n]*확인일 없음/);
+    expect(sec).toMatch(/\[미공개[^\n]*sample-fixture\/ko\.md/);
+    // --json: the same array of rows with their old keys, plus a new `recheck` key per row
+    const j = digest(["--json"], { CONTENT_DIR: d, CONTENT_TODAY: T });
+    expect(j.status).toBe(0);
+    const rows = JSON.parse(j.stdout) as Record<string, unknown>[];
+    expect(Array.isArray(rows)).toBe(true);
+    for (const row of rows) for (const k of ["file", "state", "items", "nearest", "today", "recheck"]) expect(row, k).toHaveProperty(k);
+    const dr = rows.find((x) => x.file === "draft-topic/ko.md")!;
+    expect((dr.recheck as { factId: string; reason: string }[]).map((x) => `${x.factId}:${x.reason}`)).toEqual(["f1:old", "f2:missing"]);
+    // the untouched fixture: the section says there is nothing to recheck
+    const clean = digest([], { CONTENT_DIR: FIX, CONTENT_TODAY: T });
+    expect(clean.stdout).toContain("재확인 필요");
+    expect(clean.stdout.slice(clean.stdout.indexOf("재확인 필요"))).toContain("없습니다");
+  });
+});
+
+// ---- Pass 3b Task 3: fee data and the Markdown table generator ----------------------------------
+test.describe("fees", () => {
+  const dirs: string[] = [];
+  test.afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
+  const tmp = (p: string) => { const d = mkdtempSync(path.join(tmpdir(), p)); dirs.push(d); return d; };
+  const DATA = path.resolve("content/data/fees.json");
+  // which real guide holds each table (read-only)
+  const GUIDE: Record<string, string> = {
+    "patent-annual": "korea-patent-annual-fees",
+    "patent-annual-late": "korea-patent-annual-fees",
+    "patent-recovery": "korea-patent-annual-fees",
+    "patent-oa-extension": "korea-patent-office-action",
+    "patent-reexam": "korea-patent-office-action",
+    "trademark-oa-extension": "korea-trademark-office-action",
+  };
+  const tablesOf = async (md: string) => {
+    const { renderText } = await import("../lib/content/render-text.ts");
+    return renderText(md).blocks.filter((b): b is { kind: "table"; rows: string[][] } => b.kind === "table").map((b) => b.rows);
+  };
+  const runFees = (args: string[], env: Record<string, string | undefined> = {}) => {
+    const e: Record<string, string | undefined> = { ...process.env, ...env };
+    delete e.NODE_ENV; delete e.VERCEL;
+    if (!("CONTENT_DIR" in env)) delete e.CONTENT_DIR;
+    return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/fees.ts", ...args], { encoding: "utf8", env: e as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+  };
+
+  test("the data file validates and models the tables of the real guides", async () => {
+    const { loadFeesFile } = await import("../lib/content/fees.ts");
+    const r = loadFeesFile(DATA);
+    expect(r.ok, r.ok ? "" : r.error).toBe(true);
+    if (!r.ok) return;
+    expect(Object.keys(r.data.tables).sort()).toEqual(Object.keys(GUIDE).sort());
+    const annual = r.data.tables["patent-annual"];
+    expect(annual.currency).toBe("KRW");
+    expect(annual.effectiveFrom).toBe("2023-08-01");
+    expect(annual.note).toContain("별표 1");
+    expect(annual.note).toContain("2023-08-01");
+    for (const t of Object.values(r.data.tables)) {
+      expect(t.source).toMatch(/^https:\/\//);
+      expect(t.retrievedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  test("every generated Korean table equals the table in the real guide, cell by cell", async () => {
+    const { loadFeesFile, renderFeeTable } = await import("../lib/content/fees.ts");
+    const r = loadFeesFile(DATA);
+    if (!r.ok) throw new Error(r.error);
+    for (const [id, slug] of Object.entries(GUIDE)) {
+      const t = r.data.tables[id];
+      const gen = await tablesOf(renderFeeTable(t, "ko"));
+      expect(gen.length, id).toBe(1);
+      const guide = readFileSync(path.resolve("content/guides", slug, "ko.md"), "utf8");
+      const candidates = (await tablesOf(guide)).filter((rows) => JSON.stringify(rows[0]) === JSON.stringify(gen[0][0]) && rows[1]?.[0] === gen[0][1]?.[0]);
+      expect(candidates.length, `${id}: exactly one matching table in ${slug}`).toBe(1);
+      expect(gen[0].map((row) => row.map((c) => c.trim())), id).toEqual(candidates[0].map((row) => row.map((c) => c.trim())));
+    }
+  });
+
+  test("en/ja/zh tables have the same structure and the quantity lock finds the Korean quantities", async () => {
+    const { loadFeesFile, renderFeeTable } = await import("../lib/content/fees.ts");
+    const { compareToMaster } = await import("../lib/content/quantities.ts");
+    const r = loadFeesFile(DATA);
+    if (!r.ok) throw new Error(r.error);
+    for (const [id, t] of Object.entries(r.data.tables)) {
+      const ko = renderFeeTable(t, "ko");
+      const koRows = (await tablesOf(ko))[0];
+      for (const lang of ["en", "ja", "zh"] as const) {
+        const md = renderFeeTable(t, lang);
+        const rows = (await tablesOf(md))[0];
+        expect(rows.length, `${id} ${lang}`).toBe(koRows.length);
+        rows.forEach((row, i) => expect(row.length, `${id} ${lang} row ${i}`).toBe(koRows[i].length));
+        expect(compareToMaster(ko, md).problems, `${id} ${lang}`).toEqual([]);
+        expect(md).not.toMatch(/[가-힣]/);
+      }
+    }
+    // house units
+    const annual = r.data.tables["patent-annual"];
+    expect(renderFeeTable(annual, "ko")).toContain("| 36,000원 |");
+    expect(renderFeeTable(annual, "en")).toContain("| KRW 36,000 |");
+    expect(renderFeeTable(annual, "ja")).toContain("| 36,000ウォン |");
+    expect(renderFeeTable(annual, "zh")).toContain("| 36,000韩元 |");
+  });
+
+  test("effective dates: not-yet-effective and stale tables are refused; --as-of inside the range works", async () => {
+    const { loadFeesFile, feeTableFor } = await import("../lib/content/fees.ts");
+    const r = loadFeesFile(DATA);
+    if (!r.ok) throw new Error(r.error);
+    const data = structuredClone(r.data);
+    expect(feeTableFor(data, "patent-annual", "ko", "2026-12-31").ok).toBe(true);
+    const early = feeTableFor(data, "patent-annual", "ko", "2023-07-31");
+    expect(early.ok).toBe(false);
+    if (!early.ok) expect(early.reason).toContain("2023-08-01");
+    data.tables["patent-annual"].effectiveUntil = "2026-12-30";
+    const stale = feeTableFor(data, "patent-annual", "ko", "2026-12-31");
+    expect(stale.ok).toBe(false);
+    if (!stale.ok) expect(stale.reason).toMatch(/[가-힣]/);
+    expect(feeTableFor(data, "patent-annual", "ko", "2026-12-30").ok).toBe(true);
+    expect(feeTableFor(data, "nope", "ko", "2026-12-31").ok).toBe(false);
+  });
+
+  test("schema refuses bad data (cell count, placeholders, dates, currency, non-integers)", async () => {
+    const { parseFees } = await import("../lib/content/fees.ts");
+    const good = JSON.parse(readFileSync(DATA, "utf8"));
+    expect(parseFees(good).ok).toBe(true);
+    const bad = (f: (d: any) => void) => { const d = structuredClone(good); f(d); return parseFees(d).ok; }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(bad((d) => { d.tables["patent-annual"].rows[0].cells.pop(); })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].rows[0].cells[0] = 13000.5; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].rows[0].cells[0] = "13,000원"; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].currency = "USD"; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].effectiveFrom = "2023-02-30"; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].effectiveUntil = "2020-01-01"; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].source = "http://example.com"; })).toBe(false);
+    expect(bad((d) => { delete d.tables["patent-annual"].columns[0].zh; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].rows[0].label.ko = "a | b"; })).toBe(false);
+    expect(bad((d) => { d.tables["patent-reexam"].rows[0].cells[0].amounts.pop(); })).toBe(false);
+    expect(bad((d) => { d.tables["patent-annual"].extra = 1; })).toBe(false);
+  });
+
+  test("CLI: stdout is only the table, the source line goes to stderr; --lang and --as-of", () => {
+    const r = runFees(["patent-annual"], { CONTENT_TODAY: "2026-12-31" });
+    expect(r.status, r.stderr).toBe(0);
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines.every((l) => l.startsWith("|"))).toBe(true);
+    expect(lines.length).toBe(2 + 5);
+    expect(r.stdout).toContain("| 4~6년차 | 36,000원 | 20,000원 |");
+    expect(r.stderr).toMatch(/출처: https:\/\/www\.patent\.go\.kr\/\S+ \(확인일 2026-12-31\)/);
+    const en = runFees(["patent-annual", "--lang", "en"], { CONTENT_TODAY: "2026-12-31" });
+    expect(en.status, en.stderr).toBe(0);
+    expect(en.stdout).toContain("KRW 324,000");
+    // recovery fees take effect 2027-03-16: refused before, printed with --as-of on or after
+    const rec = runFees(["patent-recovery"], { CONTENT_TODAY: "2027-01-01" });
+    expect(rec.status).toBe(2);
+    expect(rec.stdout).toBe("");
+    expect(rec.stderr).toContain("2027-03-16");
+    const rec2 = runFees(["patent-recovery", "--as-of", "2027-03-16"], { CONTENT_TODAY: "2027-01-01" });
+    expect(rec2.status, rec2.stderr).toBe(0);
+    expect(rec2.stdout).toContain("해당 특허료 + 1,000,000원");
+    expect(runFees(["patent-annual", "--as-of", "2023-07-31"]).status).toBe(2);
+  });
+
+  test("CLI: a stale table from the data file is refused (temp content root)", () => {
+    const d = tmp("fees-");
+    mkdirSync(path.join(d, "data"));
+    const j = JSON.parse(readFileSync(DATA, "utf8"));
+    j.tables["patent-annual"].effectiveUntil = "2026-06-30";
+    writeFileSync(path.join(d, "data", "fees.json"), JSON.stringify(j, null, 2));
+    const r = runFees(["patent-annual"], { CONTENT_DIR: d, CONTENT_TODAY: "2026-12-31" });
+    expect(r.status).toBe(2);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain("2026-06-30");
+    expect(runFees(["patent-annual", "--as-of", "2026-06-30"], { CONTENT_DIR: d }).status).toBe(0);
+    // a broken data file is an error, not a table
+    writeFileSync(path.join(d, "data", "fees.json"), "{}");
+    const broken = runFees(["patent-annual"], { CONTENT_DIR: d });
+    expect(broken.status).not.toBe(0);
+    expect(broken.stdout).toBe("");
+  });
+
+  test("CLI refuses unknown ids, bad lang, bad dates and extra args with exit 2 and Korean messages; writes nothing", () => {
+    const guides = path.resolve("content/guides");
+    const snap = () => readdirSync(guides, { recursive: true }).map(String).sort().map((n) => {
+      const p = path.join(guides, n);
+      try { return `${n}:${createHash("sha256").update(readFileSync(p)).digest("hex")}`; } catch { return n; }
+    });
+    const before = snap();
+    const dataBefore = readFileSync(DATA, "utf8");
+    const cases: string[][] = [
+      [], ["nope"], ["patent-annual", "--lang", "fr"], ["patent-annual", "--lang"], ["patent-annual", "--as-of", "2026-02-30"],
+      ["patent-annual", "--as-of"], ["patent-annual", "extra"], ["patent-annual", "--bogus"], ["patent-annual", "--lang", "en", "--lang", "ja"],
+    ];
+    for (const c of cases) {
+      const x = runFees(c);
+      expect(x.status, JSON.stringify(c)).toBe(2);
+      expect(x.stdout, JSON.stringify(c)).toBe("");
+      expect(x.stderr, JSON.stringify(c)).toMatch(/[가-힣]/);
+    }
+    expect(snap()).toEqual(before);
+    expect(readFileSync(DATA, "utf8")).toBe(dataBefore);
+  });
+
+  test("the script and the docs exist", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:fees"]).toContain("scripts/content/fees.ts");
+    for (const f of ["CLAUDE.md", "README.md", "docs/content/style-guide.md", ".claude/skills/write-guide/SKILL.md"]) {
+      const t = readFileSync(f, "utf8");
+      expect(t, f).toContain("content:fees");
+    }
+    for (const f of ["docs/content/style-guide.md", ".claude/skills/write-guide/SKILL.md"]) {
+      const t = readFileSync(f, "utf8");
+      expect(t, f).toContain("retrievedOn");
+      expect(t, f).toContain("quote");
+    }
+    expect(readFileSync("CLAUDE.md", "utf8").split("\n").length).toBeLessThan(80);
+  });
+});
+
+// ---- Pass 3b review fixes (I1-I4 and minors; rulings in the SDD progress ledger) ------------------------
+test.describe("review fixes 3b", () => {
+  const FIX = path.resolve("e2e/fixtures/content");
+  const dirs: string[] = [];
+  let saved: Record<string, string | undefined> = {};
+  test.beforeEach(() => { saved = { CONTENT_DIR: process.env.CONTENT_DIR }; });
+  test.afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const tmp = (p: string) => { const d = mkdtempSync(path.join(tmpdir(), p)); dirs.push(d); return d; };
+  const realAnnual = () => {
+    process.env.CONTENT_DIR = path.resolve("content");
+    const e = loadGuides().entries.find((x) => x.slug === "korea-patent-annual-fees" && x.lang === "ko")!;
+    delete process.env.CONTENT_DIR;
+    return e;
+  };
+  /** A faithful stand-in translator for TABLE cells only: unit-correct English, no Korean left. */
+  const enCell = (t: string) => t
+    .replace(/\\~/g, "~")
+    .replace(/청구항 1항당/g, "per claim")
+    .replace(/(\d+)~(\d+)년차/g, "Years $1~$2")
+    .replace(/(\d[\d,]*)원/g, "KRW $1")
+    .replace(/(\d+)개월/g, "$1 months")
+    .replace(/(\d+)개/g, "$1")
+    .replace(/[가-힣]+/g, " word");
+  const translateTables = (skel: string) => skel.split("\n").map((l) => (l.startsWith("|") ? l.replace(/\[번역 필요: ((?:\\.|[^\]\\])*)\]/g, (_m, t: string) => enCell(t)) : l)).join("\n");
+
+  // I1
+  test("I1: table cells with unit words or labels become placeholders; pure numbers are copied", async () => {
+    const { buildSkeleton } = await import("../lib/content/translate-prep.ts");
+    const skel = buildSkeleton(realAnnual().body);
+    const rows = skel.split("\n").filter((l) => l.startsWith("|") && !/^\|[-:| ]+\|$/.test(l));
+    for (const row of rows) {
+      const cells = row.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim());
+      for (const c of cells) {
+        const outside = c.replace(/\[번역 필요: (?:\\.|[^\]\\])*\]/g, "");
+        expect(outside, `${row} :: ${c}`).not.toMatch(/\p{L}/u);
+      }
+    }
+    expect(skel).toContain("[번역 필요: 4\\~6년차]");
+    expect(skel).toContain("[번역 필요: 36,000원]");
+    expect(skel).toContain("| 3% |"); // a pure number is copied verbatim
+  });
+
+  test("I1: a faithful translation of the placeholders keeps the number lock clean; an untranslated cell stays a marker", async () => {
+    const { buildSkeleton } = await import("../lib/content/translate-prep.ts");
+    const { compareToMaster } = await import("../lib/content/quantities.ts");
+    const { placeholderProblems } = await import("../lib/content/rules.ts");
+    const master = realAnnual().body;
+    const skel = buildSkeleton(master);
+    expect(compareToMaster(master, skel).problems).toEqual([]);
+    const done = translateTables(skel);
+    expect(done.split("\n").filter((l) => l.startsWith("|")).join("\n")).not.toMatch(/[가-힣]/);
+    expect(compareToMaster(master, done).problems).toEqual([]);
+    // a cell translated with the wrong unit is caught
+    expect(compareToMaster(master, done.replace("| KRW 36,000 |", "| 36,000 months |")).problems.length).toBeGreaterThan(0);
+    // one cell left untranslated: still a marker, so the gate blocks it
+    const partial = done.replace("| KRW 36,000 | KRW 20,000 |", "| [번역 필요: 36,000원] | KRW 20,000 |");
+    expect(partial).toContain("[번역 필요: 36,000원]");
+    expect(placeholderProblems(partial).join("\n")).toContain("번역 필요");
+  });
+
+  test("I1 + minors: the brief lists unit cells, waivers, images and the formatting note; facts are copied with every field", async () => {
+    const { buildBrief, buildTranslationFile } = await import("../lib/content/translate-prep.ts");
+    process.env.CONTENT_DIR = FIX;
+    const e = structuredClone(loadGuides().entries.find((x) => x.lang === "ko")!);
+    const gl = { version: 1, reviewed: false, terms: [] };
+    const brief = buildBrief(e, "en", "a".repeat(64), gl);
+    expect(brief).toContain("표에서 특히 확인할 칸");
+    expect(brief).toContain("4개월");
+    expect(brief).toMatch(/굵게|강조/);
+    expect(brief).toMatch(/목록/);
+    expect(brief).not.toContain("광고 검사 예외(waiver)가 있습니다");
+    e.body += "\n\n최고의 표현입니다. <!-- allow-ad: 시험용 사유 -->\n\n![그림](https://example.com/a.png)\n";
+    const b2 = buildBrief(e, "en", "a".repeat(64), gl);
+    expect(b2).toContain("광고 검사 예외(waiver)가 있습니다");
+    expect(b2).toContain("시험용 사유");
+    expect(b2).toContain("이미지");
+    // facts: every field verbatim, quote and retrievedOn included
+    const m = structuredClone(loadGuides().entries.find((x) => x.lang === "ko")!);
+    m.frontmatter.facts[0] = { ...m.frontmatter.facts[0], quote: "원문 문장 그대로", retrievedOn: "2026-12-20", effectiveUntil: "2027-12-31" };
+    const r = buildTranslationFile(m, "en", "b".repeat(64));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.content).toContain("quote: 원문 문장 그대로");
+      expect(r.content).toContain("retrievedOn: 2026-12-20");
+      expect(r.content).toContain("effectiveUntil: 2027-12-31");
+      expect(r.content).toContain("verified: true");
+    }
+  });
+
+  // I2
+  test("I2: a table with an unverified start date says 시행일 미확인 and never claims a legal start date", async () => {
+    const { loadFeesFile, feeTableFor, parseFees } = await import("../lib/content/fees.ts");
+    const r = loadFeesFile(path.resolve("content/data/fees.json"));
+    if (!r.ok) throw new Error(r.error);
+    const d = r.data;
+    expect(d.tables["patent-annual"].effectiveFromVerified).toBe(true);
+    expect(d.tables["patent-recovery"].effectiveFromVerified).toBe(true);
+    for (const id of ["patent-annual-late", "patent-oa-extension", "patent-reexam", "trademark-oa-extension"]) {
+      const t = d.tables[id];
+      expect(t.effectiveFromVerified, id).toBe(false);
+      expect(t.checkedOn, id).toBe("2026-12-31");
+      expect(t.effectiveFrom, id).toBeUndefined();
+      expect(t.note, id).not.toContain("effectiveFrom은");
+      const no = feeTableFor(d, id, "ko", "2026-12-30");
+      expect(no.ok).toBe(false);
+      if (!no.ok) {
+        expect(no.reason).toContain("시행일 미확인: 2026-12-31 확인 기준 자료입니다. 그 이전 기준일은 지원하지 않습니다");
+        expect(no.reason).not.toMatch(/부터 적용됩니다/);
+      }
+      expect(feeTableFor(d, id, "ko", "2026-12-31").ok).toBe(true);
+    }
+    // schema: verified needs effectiveFrom and no checkedOn; unverified needs checkedOn and no effectiveFrom
+    const good = JSON.parse(readFileSync("content/data/fees.json", "utf8"));
+    const bad = (f: (x: any) => void) => { const x = structuredClone(good); f(x); return parseFees(x).ok; }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(bad((x) => { delete x.tables["patent-annual"].effectiveFromVerified; })).toBe(false);
+    expect(bad((x) => { x.tables["patent-annual"].checkedOn = "2026-12-31"; })).toBe(false);
+    expect(bad((x) => { delete x.tables["patent-annual"].effectiveFrom; })).toBe(false);
+    expect(bad((x) => { x.tables["patent-reexam"].effectiveFrom = "2026-12-31"; })).toBe(false);
+    expect(bad((x) => { delete x.tables["patent-reexam"].checkedOn; })).toBe(false);
+  });
+
+  const runFees = (args: string[], env: Record<string, string | undefined> = {}) => {
+    const e: Record<string, string | undefined> = { ...process.env, ...env };
+    delete e.NODE_ENV; delete e.VERCEL; delete e.CONTENT_DIR;
+    return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/fees.ts", ...args], { encoding: "utf8", env: e as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+  };
+  test("I2 CLI: 시행일 미확인 on stderr for unverified tables, the note on refusals too", () => {
+    const ok = runFees(["patent-reexam"], { CONTENT_TODAY: "2027-01-01" });
+    expect(ok.status, ok.stderr).toBe(0);
+    expect(ok.stderr).toContain("시행일 미확인");
+    expect(ok.stdout).not.toContain("시행일");
+    const verified = runFees(["patent-annual"], { CONTENT_TODAY: "2027-01-01" });
+    expect(verified.stderr).not.toContain("시행일 미확인");
+    const early = runFees(["patent-reexam", "--as-of", "2026-06-01"]);
+    expect(early.status).toBe(2);
+    expect(early.stderr).toContain("시행일 미확인: 2026-12-31 확인 기준 자료입니다");
+    expect(early.stderr).toContain("참고:");
+    const rec = runFees(["patent-recovery"], { CONTENT_TODAY: "2027-01-01" });
+    expect(rec.status).toBe(2);
+    expect(rec.stderr).toContain("참고:");
+  });
+
+  // I3
+  test("I3: English digit ordinals pair with N회째 / N回目 / 第N次; wrong or missing ordinals are still caught", async () => {
+    const { compareToMaster, extractQuantities } = await import("../lib/content/quantities.ts");
+    const tbl = (a: string, b: string) => `| 구간 | 료 |\n|---|---|\n| ${a} | ${b} |\n`;
+    const ko = tbl("1개월 초과 2개월 이하(2회째)", "30,000원");
+    const ok = (t: string) => compareToMaster(ko, t).problems;
+    expect(ok(tbl("Over 1 month, up to 2 months (2nd extension)", "KRW 30,000"))).toEqual([]);
+    expect(ok(tbl("1か月超2か月以下(2回目)", "30,000ウォン"))).toEqual([]);
+    expect(ok(tbl("超过1个月、2个月以下(第2次)", "30,000韩元"))).toEqual([]);
+    expect(ok(tbl("Over 1 month, up to 2 months (3rd extension)", "KRW 30,000")).length).toBeGreaterThan(0); // wrong ordinal
+    expect(ok(tbl("Over 1 month, up to 2 months", "KRW 30,000")).length).toBeGreaterThan(0); // missing ordinal
+    expect(ok(tbl("Over 1 month, up to 2nd months", "KRW 30,000")).length).toBeGreaterThan(0); // an ordinal is not a month
+    expect(extractQuantities("1st 2nd 3rd 4th 11th 21st").map((q) => `${q.value} ${q.unit}`)).toEqual(["1 time", "2 time", "3 time", "4 time", "11 time", "21 time"]);
+    // an ordinal does not pair with a year, a month, a bare number or a krw amount
+    expect(compareToMaster("4년차", "4th").problems.length).toBeGreaterThan(0);
+    expect(compareToMaster("4개월", "4th").problems.length).toBeGreaterThan(0);
+    expect(compareToMaster("4", "4th").problems.length).toBeGreaterThan(0);
+    expect(compareToMaster("4원", "4th").problems.length).toBeGreaterThan(0);
+    // words that merely start with the letters are not ordinals
+    expect(extractQuantities("4 the").map((q) => q.unit)).toEqual(["none"]);
+  });
+
+  test("I3: trademark-oa-extension English labels use ordinals", async () => {
+    const { loadFeesFile, renderFeeTable } = await import("../lib/content/fees.ts");
+    const r = loadFeesFile(path.resolve("content/data/fees.json"));
+    if (!r.ok) throw new Error(r.error);
+    const en = renderFeeTable(r.data.tables["trademark-oa-extension"], "en");
+    for (const o of ["(1st extension)", "(2nd extension)", "(3rd extension)", "(4th extension)"]) expect(en).toContain(o);
+    expect(en).not.toContain("times");
+  });
+
+  // I4 and consistency
+  test("I4: the override text names every banned item in CLAUDE.md, the style guide and the skill", () => {
+    const claude = readFileSync("CLAUDE.md", "utf8");
+    const guide = readFileSync("docs/content/style-guide.md", "utf8");
+    const skill = readFileSync(".claude/skills/write-guide/SKILL.md", "utf8");
+    expect(claude.split("\n").length).toBeLessThan(80);
+    for (const [name, t] of [["CLAUDE.md", claude], ["skill", skill]] as const) {
+      for (const k of ["AggregateRating", "review", "awards", "as featured in", "client names", "years-of-experience", "전문", "top-rated", "#1", "free-consultation", "USPs and differentiators of ANY kind", "promotes the firm"]) expect(t, `${name}: ${k}`).toContain(k);
+    }
+    for (const k of ["AggregateRating", "별점", "후기 요청", "수상", "언론", "고객사", "경력", "전문", "추천", "무료 상담", "사실이라도", "사무소를 홍보"]) expect(guide, k).toContain(k);
+    expect(skill).not.toContain("differentiators that claim to be better");
+    expect(skill).toContain("reviewed: true");
+    expect(skill).toMatch(/translation\.checks[^\n]*true/);
+  });
+
+  test("consistency: the OWNER runs content request, content:send and approval (CLAUDE.md, skill, style guide, content:new)", () => {
+    const claude = readFileSync("CLAUDE.md", "utf8");
+    expect(claude).not.toMatch(/PREPARE a review pack \(`pnpm content:pack`, `pnpm content request`\)/);
+    expect(claude).toMatch(/OWNER runs `pnpm content request`/);
+    const skill = readFileSync(".claude/skills/write-guide/SKILL.md", "utf8");
+    expect(skill).toMatch(/owner runs `pnpm content request/i);
+    expect(skill).toMatch(/source line[^\n]*(facts|sources)[^\n]*not[^\n]*body/i);
+    const guide = readFileSync("docs/content/style-guide.md", "utf8");
+    expect(guide).toContain("`pnpm content request`, `pnpm content:send`, 승인은 소유자");
+    expect(guide).not.toContain("소유자의 지시가 있을 때");
+    const s9 = guide.slice(guide.indexOf("## 9."));
+    expect(s9.indexOf("facts")).toBeLessThan(s9.indexOf("pnpm content:new"));
+    expect(guide).toContain("checkedOn");
+    expect(guide).toMatch(/상표[^\n]*절차 수수료[^\n]*content:fees[^\n]*(다루지|없)/);
+    expect(readFileSync("scripts/content/new.ts", "utf8")).toMatch(/소유자가 \\?`pnpm content request/);
+  });
+
+  // minors
+  test(".gitignore tracks only SKILL.md of the write-guide skill", () => {
+    const ci = (p: string) => spawnSync("git", ["check-ignore", "-q", p], { cwd: path.resolve(".") }).status;
+    expect(ci(".claude/skills/write-guide/SKILL.md")).toBe(1);
+    expect(ci(".claude/skills/write-guide/token.txt")).toBe(0);
+    expect(ci(".claude/settings.local.json")).toBe(0);
+    expect(ci(".claude/skills/other/SKILL.md")).toBe(0);
+  });
+
+  test("content:new: slug length cap, Windows device names, and a filesystem error give Korean messages (exit 2)", () => {
+    const root = tmp("newfix-");
+    cpSync(FIX, root, { recursive: true });
+    const runNew = (r: string, ...args: string[]) => {
+      const env: Record<string, string | undefined> = { ...process.env, CONTENT_DIR: r };
+      delete env.NODE_ENV; delete env.VERCEL;
+      return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/new.ts", ...args], { encoding: "utf8", env: env as NodeJS.ProcessEnv, cwd: path.resolve(".") });
+    };
+    const long = "a".repeat(65);
+    for (const slug of [long, "con", "prn", "aux", "nul", "com1", "lpt9", "com1-x".replace("-x", ""), "nul"]) {
+      const x = runNew(root, slug, "--title", "제목이 있는 글입니다");
+      expect(x.status, slug).toBe(2);
+      expect(x.stderr, slug).toMatch(/[가-힣]/);
+      expect(x.stderr, slug).not.toMatch(/at .*\.ts:\d+/);
+    }
+    expect(runNew(root, "a".repeat(64), "--title", "제목이 있는 글입니다").status).toBe(0);
+    expect(runNew(root, "console", "--title", "제목이 있는 글입니다").status).toBe(0); // not a device name
+    // guides is a FILE: mkdir fails -> Korean message, no stack trace
+    const r2 = tmp("newfix2-");
+    writeFileSync(path.join(r2, "guides"), "not a folder");
+    const x = runNew(r2, "some-topic", "--title", "제목이 있는 글입니다");
+    expect(x.status).toBe(2);
+    expect(x.stderr).toMatch(/[가-힣]/);
+    expect(x.stderr).not.toMatch(/at .*\(|node:internal/);
+  });
+
+  test("loader skips only en/ja/zh .brief.md; other names are still reported", () => {
+    const root = tmp("brief-");
+    cpSync(FIX, root, { recursive: true });
+    const g = path.join(root, "guides", "sample-fixture");
+    for (const n of ["en.brief.md", "ja.brief.md", "zh.brief.md"]) writeFileSync(path.join(g, n), "# brief\n");
+    process.env.CONTENT_DIR = root;
+    expect(loadGuides().errors).toEqual([]);
+    for (const n of ["notes.md", "brief.md", "en.briefx.md", "x.brief.md", "ko.brief.md"]) {
+      writeFileSync(path.join(g, n), "# x\n");
+      const errs = loadGuides().errors.map((e) => e.file);
+      expect(errs.join(","), n).toContain(n);
+      rmSync(path.join(g, n));
+    }
+  });
+
+  test("quote rejects the characters render-text treats as invisible", () => {
+    const f = (q: string) => frontmatterSchema.safeParse({ ...base, facts: [{ id: "f1", claim: "a claim here", source: "https://example.com/a", quote: q }] }).success;
+    for (const c of ["\uFE0F", "\u3164", "\u034F", "\u2800", "\u115F", "\uFFA0", "\u{E0100}", "\u180B"]) expect(f(`가${c}나`), c.codePointAt(0)!.toString(16)).toBe(false);
+    expect(f("가 나")).toBe(true);
+  });
+});

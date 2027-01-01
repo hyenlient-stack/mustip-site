@@ -184,3 +184,132 @@ export function ledgerUsable(errors: string[], integrity: string[] = []): string
   const all = [...errors, ...integrity];
   return all.length === 0 ? null : `승인 기록(reviews/*.jsonl)에 오류가 있어 처리할 수 없습니다: ${all[0]}`;
 }
+
+// ---- `pnpm content:new` (authoring tool, pass 3b) ---------------------------------------------------
+// A scaffold is ALWAYS `status: draft` and carries `[확인 필요: ...]` markers, so the gate can never publish
+// it as generated. Nothing here touches the ledger, signatures or approvals. The attorney's checklist (not
+// the advertising lint) decides compliance with the Patent Attorney Act art. 8-5.
+
+export const NEW_USAGE = '사용법: pnpm content:new <slug> --title "<제목>" [--lang ko]   (slug: 영문 소문자·숫자·하이픈, 예: korea-patent-annual-fees)';
+/** Days from today to the default `reviewDue` of a new draft. */
+export const SCAFFOLD_REVIEW_DAYS = 90;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Longest slug `content:new` accepts (folder names and URLs stay short). */
+export const SLUG_MAX = 64;
+/** Windows reserved device names, with or without an extension (the slug pattern already forbids dots). */
+const WINDOWS_DEVICE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+
+export type NewArgs = { ok: true; slug: string; title: string; lang: string } | { ok: false; reason: string };
+
+/** Arguments of `content:new`: `<slug> --title <text> [--lang xx]` (`--title=text` works too). Korean messages. */
+export function parseNewArgs(argv: readonly string[]): NewArgs {
+  let title: string | undefined;
+  let lang: string | undefined;
+  const words: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const opt = /^(--title|--lang)(?:=([^]*))?$/.exec(a);
+    if (opt) {
+      const v = opt[2] !== undefined ? opt[2] : argv[++i];
+      if (v === undefined) return { ok: false, reason: `${opt[1]} 뒤에 값이 필요합니다` };
+      if (opt[1] === "--title") {
+        if (title !== undefined) return { ok: false, reason: "--title을 두 번 적었습니다" };
+        title = v;
+      } else {
+        if (lang !== undefined) return { ok: false, reason: "--lang을 두 번 적었습니다" };
+        lang = v;
+      }
+    } else if (a.startsWith("-")) return { ok: false, reason: `알 수 없는 옵션입니다: ${a} (--title, --lang만 쓸 수 있습니다)` };
+    else words.push(a);
+  }
+  if (words.length === 0) return { ok: false, reason: "slug가 없습니다" };
+  if (words.length > 1) return { ok: false, reason: `여분의 인자가 있습니다: "${words[1]}" (언어는 --lang으로 적습니다; 제목은 --title "..."로 적고 공백이 있으면 따옴표로 묶으세요)` };
+  if (title === undefined) return { ok: false, reason: "--title이 없습니다" };
+  return { ok: true, slug: words[0], title, lang: lang ?? "ko" };
+}
+
+export type Scaffold = { ok: true; relPath: string; content: string } | { ok: false; reason: string };
+
+/**
+ * The text of a new Korean draft guide. Pure: the caller decides where to write it and never overwrites.
+ * Frontmatter: draft, author/reviewedBy featured2, reviewDue = today + 90 days, no lastVerified/datePublished/dateModified,
+ * `sources: []`, `facts: []` with a commented example, a description with a marker, question headings with
+ * answer-first placeholders and the closing general-information line. The markers keep it from ever publishing.
+ */
+export function scaffoldGuide(o: { slug: string; title: string; lang: string; today: string }): Scaffold {
+  if (o.lang !== "ko") {
+    return { ok: false, reason: `새 글은 한국어(ko) 원문만 만들 수 있습니다 (--lang ${o.lang}). 번역본은 한국어 원문을 쓴 뒤 \`pnpm content:translate-prep <slug> --lang ${o.lang}\`으로 만듭니다 (translate-prep)` };
+  }
+  if (!SLUG_PATTERN.test(o.slug)) return { ok: false, reason: `slug "${o.slug}"은(는) 쓸 수 없습니다: 영문 소문자·숫자를 하이픈 하나로 이은 형태여야 합니다 (예: korea-patent-annual-fees)` };
+  if (o.slug.length > SLUG_MAX) return { ok: false, reason: `slug가 너무 깁니다 (${o.slug.length}자): ${SLUG_MAX}자 이하로 줄이세요` };
+  if (WINDOWS_DEVICE.test(o.slug)) return { ok: false, reason: `slug "${o.slug}"은(는) Windows의 장치 이름(con, prn, aux, nul, com1~9, lpt1~9)이라 폴더 이름으로 쓸 수 없습니다` };
+  const title = o.title.trim();
+  if (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(title)) return { ok: false, reason: "제목에 줄바꿈이나 보이지 않는 제어 문자가 있습니다" };
+  const len = [...title].length;
+  if (len < 5 || len > 110) return { ok: false, reason: `제목은 5자 이상 110자 이하여야 합니다 (지금 ${len}자)` };
+  const reviewDue = addDays(o.today, SCAFFOLD_REVIEW_DAYS);
+  const content = `---
+title: ${JSON.stringify(title)}
+description: ${JSON.stringify("[확인 필요: 설명 문장] 검색 결과에 보일 요약 문장을 여기에 쓰세요.")}
+status: draft
+author: featured2
+reviewedBy: featured2
+reviewDue: ${reviewDue}
+# lastVerified, datePublished, dateModified: 출처를 확인하고 변리사 검수를 마친 뒤에 채웁니다 (지금은 비워 둡니다).
+# 출처(sources)는 공식 사이트(국가법령정보센터, 지식재산처, 특허로 등)만 씁니다. 예:
+#   - label: 국가법령정보센터 특허법 제79조
+#     url: https://www.law.go.kr/법령/특허법/제79조
+sources: []
+# 본문의 숫자, 날짜, 조문, 법적 효과마다 사실(fact) 한 건이 필요합니다. 예 (verified는 AI가 true로 바꾸지 않습니다):
+#  - id: f01
+#    claim: 특허법 제79조제1항에 따라 ... 한다
+#    source: https://www.law.go.kr/법령/특허법/제79조
+#    verified: false
+#    effectiveFrom: 2026-01-01   # 규정이 바뀌는 경우에만 (effectiveUntil도 같은 방식)
+facts: []
+---
+## 이 글은 어떤 질문에 답하나요?
+
+[확인 필요: 답을 한 문장으로]
+
+## 기한이나 요건은 어떻게 되나요?
+
+[확인 필요: 답을 한 문장으로]
+
+## 확인하지 못한 부분은 무엇인가요?
+
+[확인 필요: 답을 한 문장으로]
+
+일반 정보입니다. 개별 사안의 판단이 아니며, 구체적인 사정은 변리사와 상의하세요. 기준일 [확인 필요: 기준일]
+`;
+  return { ok: true, relPath: `${o.slug}/ko.md`, content };
+}
+
+// ---- `pnpm content:translate-prep` (authoring tool, pass 3b) -----------------------------------------
+
+export const PREP_USAGE = "사용법: pnpm content:translate-prep <slug> --lang en|ja|zh   (언어는 반드시 --lang으로 적습니다)";
+
+export type PrepArgs = { ok: true; slug: string; lang: "en" | "ja" | "zh" } | { ok: false; reason: string };
+
+/** Arguments of `content:translate-prep`: `<slug> --lang en|ja|zh` (`--lang=xx` works too). No default language; Korean messages. */
+export function parseTranslatePrepArgs(argv: readonly string[]): PrepArgs {
+  let lang: string | undefined;
+  const words: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--lang" || a.startsWith("--lang=")) {
+      const v = a === "--lang" ? argv[++i] : a.slice("--lang=".length);
+      if (lang !== undefined) return { ok: false, reason: "--lang을 두 번 적었습니다" };
+      if (v === undefined) return { ok: false, reason: "--lang 뒤에 언어(en, ja, zh)가 필요합니다" };
+      lang = v;
+    } else if (a.startsWith("-")) return { ok: false, reason: `알 수 없는 옵션입니다: ${a} (--lang만 쓸 수 있습니다)` };
+    else words.push(a);
+  }
+  if (words.length === 0) return { ok: false, reason: "slug가 없습니다" };
+  if (words.length > 1) return { ok: false, reason: `여분의 인자가 있습니다: "${words[1]}" (언어는 --lang ${words[1]} 처럼 --lang으로만 적습니다)` };
+  if (!SLUG_PATTERN.test(words[0])) return { ok: false, reason: `slug "${words[0]}"은(는) 쓸 수 없습니다: 영문 소문자·숫자를 하이픈 하나로 이은 형태여야 합니다` };
+  if (lang === undefined) return { ok: false, reason: "--lang이 없습니다: en, ja, zh 중 하나를 적으세요" };
+  if (lang === "ko") return { ok: false, reason: "ko는 원문 언어입니다: 번역본은 en, ja, zh만 만들 수 있습니다 (새 한국어 글은 pnpm content:new)" };
+  if (lang !== "en" && lang !== "ja" && lang !== "zh") return { ok: false, reason: `--lang "${lang}"은(는) 쓸 수 없습니다: en, ja, zh 중 하나여야 합니다` };
+  return { ok: true, slug: words[0], lang };
+}

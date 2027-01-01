@@ -10,7 +10,7 @@
 // WHAT IS LOCKED
 //  - Every Arabic-digit number (full-width folded by NFKC; code fences and inline code included)
 //    with the unit word attached to it: month/year/day/week/hour/minute, krw/usd/jpy/cny/eur,
-//    percent, claim, class, time, article, ratio, count. A word attached to a number that is not
+//    percent, claim, class, time (English digit ordinals 2nd/3rd/4th too), article, ratio, count. A word attached to a number that is not
 //    in the unit map becomes its own unit `other:<word>` and never equals another unit.
 //  - Magnitude words and suffixes belong to the number: 36,000 million, ₩324,000k, 3만, 3조 원,
 //    5万円 are stored as mantissa-e-exponent ("36e9", "324e6"), which never equals a plain number,
@@ -90,6 +90,11 @@ const SUFFIX: { re: RegExp; unit: Unit }[] = [
   { re: new RegExp("^" + ko("회"), "u"), unit: "time" },
   { re: /^[ ]?(?:回|次(?!第))/u, unit: "time" },
   { re: new RegExp("^" + en("times?"), "i"), unit: "time" },
+  // English digit ordinals attached to the number (1st, 2nd, 3rd, 4th, 21st): the same `time` unit as
+  // Korean N회째, Japanese N回目 and Chinese 第N次, so "(2nd extension)" pairs with "(2회째)". Attached only
+  // (no space), so "4 the" stays a bare 4. Spelled ordinals (second, third) are not parsed, like every
+  // spelled-out numeral. Korean itself reads 2회째 and 2회 alike, so an ordinal also pairs with "2 times".
+  { re: /^(?:st|nd|rd|th)(?![A-Za-z])/i, unit: "time" },
   { re: /^[ ]?[条條]/u, unit: "article" },
   { re: new RegExp("^" + ko("배"), "u"), unit: "ratio" },
   { re: /^[ ]?倍/u, unit: "ratio" },

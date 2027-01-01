@@ -3,11 +3,13 @@
 // `expires`, a fact's effectiveUntil), marked within 30/14/7 days or overdue, so the owner can renew
 // before a rebuild withdraws a page. Then "기한 경과·내려갈 글": files with status published that are NOT
 // served now (due, stale, approval expired or missing, withdrawn), with their past dates and reasons.
-// Drafts are listed after it with their reviewDue. A reporter only:
+// Drafts are listed after it with their reviewDue. Last, "재확인 필요": facts (published files and drafts,
+// labelled) whose source was read (retrievedOn) more than 90 days ago, or that quote a source without
+// saying when it was read. --json prints the same rows as before with a new `recheck` key per row. A reporter only:
 // the gate decides what is public. Exit 0 always; exit 1 only when a content file is malformed.
 import { evaluateAll, malformedLines } from "../../lib/content/gate.ts";
 import { loadLedgerFile } from "../../lib/content/load.ts";
-import { dueItems, type DueInput, type DueLevel } from "../../lib/content/due.ts";
+import { RECHECK_DAYS, dueItems, recheckItems, type DueInput, type DueLevel } from "../../lib/content/due.ts";
 import { todayKST } from "../../lib/content/kst.ts";
 
 const json = process.argv.includes("--json");
@@ -35,12 +37,19 @@ const toInput = ({ entry, result }: (typeof run.results)[number]): DueInput => (
   facts: entry.frontmatter.facts.map((f) => ({ id: f.id, effectiveUntil: f.effectiveUntil })),
 });
 
+const recheck = recheckItems(run.results.map(({ entry, result }) => ({
+  file: entry.file,
+  state: result.state,
+  status: entry.frontmatter.status,
+  facts: entry.frontmatter.facts.map((f) => ({ id: f.id, quote: f.quote, retrievedOn: f.retrievedOn })),
+})), today);
+
 const pub = dueItems(run.results.filter((r) => r.result.state === "published").map(toInput), today);
 const drafts = dueItems(run.results.filter((r) => r.result.state === "draft").map(toInput), today);
 
 if (json) {
   const notServed = dueItems(run.results.filter((r) => r.entry.frontmatter.status === "published" && r.result.state !== "published").map(toInput), today);
-  console.log(JSON.stringify([...pub, ...notServed, ...drafts].map((r) => ({ ...r, today })), null, 2));
+  console.log(JSON.stringify([...pub, ...notServed, ...drafts].map((r) => ({ ...r, today, recheck: recheck.filter((x) => x.file === r.file) })), null, 2));
   process.exit(0);
 }
 
@@ -82,6 +91,13 @@ if (drafts.length) {
   for (const r of drafts) {
     const rd = r.items.find((i) => i.kind === "reviewDue");
     console.log(`- ${r.file}  ${rd ? `검토 기한 ${rd.date} (${fmt(rd.days)})` : "검토 기한 없음"}`);
+  }
+}
+console.log(`\n재확인 필요 (출처 확인일이 ${RECHECK_DAYS}일을 넘었거나 인용에 확인일이 없는 사실)`);
+if (recheck.length === 0) console.log("없습니다");
+else {
+  for (const x of recheck) {
+    console.log(`- [${x.label}] ${x.file}  사실 ${x.factId}  ${x.reason === "old" ? `확인일 ${x.retrievedOn} (${x.days}일 전)` : "확인일 없음"}`);
   }
 }
 process.exit(0);

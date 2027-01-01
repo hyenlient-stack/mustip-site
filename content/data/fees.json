@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "tables": {
+    "patent-annual": {
+      "columns": [
+        { "ko": "연차", "en": "Year", "ja": "年次", "zh": "年度" },
+        { "ko": "매년 기본료", "en": "Basic fee per year", "ja": "毎年の基本料", "zh": "每年基本费" },
+        { "ko": "청구항 1항당 가산료", "en": "Surcharge per claim", "ja": "請求項1項あたりの加算料", "zh": "每项权利要求加算费" }
+      ],
+      "rows": [
+        { "label": { "ko": "1~3년차(설정등록 때 함께 납부)", "en": "Years 1~3 (paid together at registration)", "ja": "1~3年目(設定登録時にまとめて納付)", "zh": "第1~3年(设定登记时一并缴纳)" }, "cells": [13000, 12000] },
+        { "label": { "ko": "4~6년차", "en": "Years 4~6", "ja": "4~6年目", "zh": "第4~6年" }, "cells": [36000, 20000] },
+        { "label": { "ko": "7~9년차", "en": "Years 7~9", "ja": "7~9年目", "zh": "第7~9年" }, "cells": [90000, 34000] },
+        { "label": { "ko": "10~12년차", "en": "Years 10~12", "ja": "10~12年目", "zh": "第10~12年" }, "cells": [216000, 49000] },
+        { "label": { "ko": "13~25년차", "en": "Years 13~25", "ja": "13~25年目", "zh": "第13~25年" }, "cells": [324000, 49000] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do",
+      "effectiveFromVerified": true,
+      "effectiveFrom": "2023-08-01",
+      "retrievedOn": "2026-12-31",
+      "note": "금액은 특허로 수수료 안내 페이지의 요금표(2023-08-01 기준 표기, 그 표기는 출원료 항목에 붙어 있음)를 따른 것이며 effectiveFrom도 그 표기일입니다. 특허료 등의 징수규칙 별표 1 본문과의 대조는 아직 하지 않았습니다: 변리사 확인이 필요합니다(가이드의 [확인 필요: 별표 1 본문과 대조]와 같은 항목)."
+    },
+    "patent-annual-late": {
+      "columns": [
+        { "ko": "납부기간이 지난 뒤", "en": "After the payment period", "ja": "納付期間経過後", "zh": "缴纳期限届满后" },
+        { "ko": "가산 비율", "en": "Surcharge rate", "ja": "加算率", "zh": "加算比例" }
+      ],
+      "rows": [
+        { "label": { "ko": "1개월이 지나기 전", "en": "Before 1 month has passed", "ja": "1か月を経過する前", "zh": "未满1个月" }, "cells": [{ "percent": 3 }] },
+        { "label": { "ko": "2개월이 지나기 전", "en": "Before 2 months have passed", "ja": "2か月を経過する前", "zh": "未满2个月" }, "cells": [{ "percent": 6 }] },
+        { "label": { "ko": "3개월이 지나기 전", "en": "Before 3 months have passed", "ja": "3か月を経過する前", "zh": "未满3个月" }, "cells": [{ "percent": 9 }] },
+        { "label": { "ko": "4개월이 지나기 전", "en": "Before 4 months have passed", "ja": "4か月を経過する前", "zh": "未满4个月" }, "cells": [{ "percent": 12 }] },
+        { "label": { "ko": "5개월이 지나기 전", "en": "Before 5 months have passed", "ja": "5か月を経過する前", "zh": "未满5个月" }, "cells": [{ "percent": 15 }] },
+        { "label": { "ko": "6개월이 지나기 전", "en": "Before 6 months have passed", "ja": "6か月を経過する前", "zh": "未满6个月" }, "cells": [{ "percent": 18 }] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.law.go.kr/법령/특허료등의징수규칙/제8조",
+      "effectiveFromVerified": false,
+      "checkedOn": "2026-12-31",
+      "retrievedOn": "2026-12-31",
+      "note": "특허료 등의 징수규칙 제8조제8항(추가납부 가산 비율; 최초 3년분은 같은 조 제6항). 시행일 미확인: checkedOn은 금액을 확인한 날일 뿐 시행일이 아닙니다. 변리사가 실제 시행일을 확인하면 effectiveFromVerified: true와 effectiveFrom으로 바꿉니다."
+    },
+    "patent-recovery": {
+      "columns": [
+        { "ko": "권리", "en": "Right", "ja": "権利", "zh": "权利" },
+        { "ko": "회복수수료", "en": "Restoration fee", "ja": "回復手数料", "zh": "恢复手续费" }
+      ],
+      "rows": [
+        { "label": { "ko": "특허출원·특허권", "en": "Patent application / patent right", "ja": "特許出願・特許権", "zh": "专利申请·专利权" }, "cells": [{ "text": { "ko": "해당 특허료 + {0}", "en": "The patent fee concerned + {0}", "ja": "当該特許料 + {0}", "zh": "相应专利费 + {0}" }, "amounts": [1000000] }] },
+        { "label": { "ko": "실용신안·디자인", "en": "Utility model / design", "ja": "実用新案・意匠", "zh": "实用新型·外观设计" }, "cells": [{ "text": { "ko": "해당 등록료 + {0}", "en": "The registration fee concerned + {0}", "ja": "当該登録料 + {0}", "zh": "相应登记费 + {0}" }, "amounts": [200000] }] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.law.go.kr/법령/특허료등의징수규칙/제6조",
+      "effectiveFromVerified": true,
+      "effectiveFrom": "2027-03-16",
+      "retrievedOn": "2026-12-31",
+      "note": "특허료 등의 징수규칙 제6조제1항 개정규정(2027-03-16 시행)의 회복수수료. 2027-03-16 전에는 적용되지 않습니다(현행은 특허법 제81조의3제3항의 특허료 2배)."
+    },
+    "patent-oa-extension": {
+      "columns": [
+        { "ko": "연장기간 중 해당 구간", "en": "Portion of the extension", "ja": "延長期間のうち該当する区間", "zh": "延长期间中的相应区间" },
+        { "ko": "연장신청료", "en": "Extension fee", "ja": "延長申請料", "zh": "延长申请费" }
+      ],
+      "rows": [
+        { "label": { "ko": "1개월 이하", "en": "Up to 1 month", "ja": "1か月以下", "zh": "1个月以下" }, "cells": [20000] },
+        { "label": { "ko": "1개월 초과 2개월 이하", "en": "Over 1 month, up to 2 months", "ja": "1か月超2か月以下", "zh": "超过1个月、2个月以下" }, "cells": [30000] },
+        { "label": { "ko": "2개월 초과 3개월 이하", "en": "Over 2 months, up to 3 months", "ja": "2か月超3か月以下", "zh": "超过2个月、3个月以下" }, "cells": [60000] },
+        { "label": { "ko": "3개월 초과 4개월 이하", "en": "Over 3 months, up to 4 months", "ja": "3か月超4か月以下", "zh": "超过3个月、4个月以下" }, "cells": [120000] },
+        { "label": { "ko": "4개월 초과", "en": "Over 4 months", "ja": "4か月超", "zh": "超过4个月" }, "cells": [{ "text": { "ko": "1개월마다 {0}", "en": "{0} for each 1 month", "ja": "1か月ごとに{0}", "zh": "每1个月{0}" }, "amounts": [240000] }] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.law.go.kr/법령/특허료등의징수규칙/제2조",
+      "effectiveFromVerified": false,
+      "checkedOn": "2026-12-31",
+      "retrievedOn": "2026-12-31",
+      "note": "특허료 등의 징수규칙 제2조제1항제13의2호(특허 지정기간 연장신청료). 시행일 미확인: checkedOn은 금액을 확인한 날일 뿐 시행일이 아닙니다. 변리사가 실제 시행일을 확인하면 effectiveFromVerified: true와 effectiveFrom으로 바꿉니다."
+    },
+    "patent-reexam": {
+      "columns": [
+        { "ko": "절차", "en": "Procedure", "ja": "手続", "zh": "程序" },
+        { "ko": "수수료", "en": "Fee", "ja": "手数料", "zh": "手续费" }
+      ],
+      "rows": [
+        { "label": { "ko": "특허출원 재심사 청구", "en": "Request for re-examination of a patent application", "ja": "特許出願の再審査請求", "zh": "专利申请再审查请求" }, "cells": [{ "text": { "ko": "매건 {0} + 청구범위 1항마다 {1}", "en": "{0} per case + {1} for each claim", "ja": "毎件{0} + 請求項1項ごとに{1}", "zh": "每件{0} + 每项权利要求加收{1}" }, "amounts": [100000, 10000] }] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.law.go.kr/법령/특허료등의징수규칙/제2조",
+      "effectiveFromVerified": false,
+      "checkedOn": "2026-12-31",
+      "retrievedOn": "2026-12-31",
+      "note": "특허료 등의 징수규칙 제2조제1항제7의2호(특허출원 재심사청구료). 시행일 미확인: checkedOn은 금액을 확인한 날일 뿐 시행일이 아닙니다. 변리사가 실제 시행일을 확인하면 effectiveFromVerified: true와 effectiveFrom으로 바꿉니다."
+    },
+    "trademark-oa-extension": {
+      "columns": [
+        { "ko": "연장기간 중 해당 구간", "en": "Portion of the extension", "ja": "延長期間のうち該当する区間", "zh": "延长期间中的相应区间" },
+        { "ko": "연장신청료", "en": "Extension fee", "ja": "延長申請料", "zh": "延长申请费" }
+      ],
+      "rows": [
+        { "label": { "ko": "1개월 이하(1회째)", "en": "Up to 1 month (1st extension)", "ja": "1か月以下(1回目)", "zh": "1个月以下(第1次)" }, "cells": [20000] },
+        { "label": { "ko": "1개월 초과 2개월 이하(2회째)", "en": "Over 1 month, up to 2 months (2nd extension)", "ja": "1か月超2か月以下(2回目)", "zh": "超过1个月、2个月以下(第2次)" }, "cells": [30000] },
+        { "label": { "ko": "2개월 초과 3개월 이하(3회째)", "en": "Over 2 months, up to 3 months (3rd extension)", "ja": "2か月超3か月以下(3回目)", "zh": "超过2个月、3个月以下(第3次)" }, "cells": [60000] },
+        { "label": { "ko": "3개월 초과 4개월 이하(4회째)", "en": "Over 3 months, up to 4 months (4th extension)", "ja": "3か月超4か月以下(4回目)", "zh": "超过3个月、4个月以下(第4次)" }, "cells": [120000] }
+      ],
+      "currency": "KRW",
+      "source": "https://www.law.go.kr/법령/특허료등의징수규칙/제5조",
+      "effectiveFromVerified": false,
+      "checkedOn": "2026-12-31",
+      "retrievedOn": "2026-12-31",
+      "note": "특허료 등의 징수규칙 제5조제1항제10의2호(상표 지정기간 연장신청료). 시행일 미확인: checkedOn은 금액을 확인한 날일 뿐 시행일이 아닙니다. 변리사가 실제 시행일을 확인하면 effectiveFromVerified: true와 effectiveFrom으로 바꿉니다."
+    }
+  }
+}

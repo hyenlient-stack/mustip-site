@@ -42,7 +42,12 @@ next-env.d.ts
 .worktrees/
 
 # local agent/editor scratch & hazards
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/write-guide/
+.claude/skills/write-guide/*
+!.claude/skills/write-guide/SKILL.md
 .agent-data/
 /nul
 public/nul

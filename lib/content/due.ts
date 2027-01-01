@@ -54,3 +54,46 @@ export function dueItems(guides: DueInput[], today: string): DueRow[] {
   });
   return rows.sort((a, b) => (a.nearest?.days ?? Infinity) - (b.nearest?.days ?? Infinity) || a.file.localeCompare(b.file));
 }
+
+/** A fact whose source was read longer ago than this many days is listed under `재확인 필요`. */
+export const RECHECK_DAYS = 90;
+
+export type RecheckInput = {
+  file: string;
+  /** the gate's state for the file (published, draft, in_review, ...) */
+  state: string;
+  /** the frontmatter status (the owner's intent) */
+  status: string;
+  facts: { id: string; quote?: string; retrievedOn?: string }[];
+};
+/** old: retrievedOn more than RECHECK_DAYS days before today; missing: a quote without retrievedOn. */
+export type RecheckItem = {
+  file: string; state: string; label: string; factId: string; reason: "old" | "missing"; retrievedOn?: string; days?: number;
+};
+
+/** Korean label of where a file stands: 공개 (served), 초안 (status draft), 미공개(<state>) otherwise. */
+export function recheckLabel(state: string, status: string): string {
+  if (state === "published") return "공개";
+  if (status === "draft") return "초안";
+  return `미공개(${state})`;
+}
+
+/**
+ * Facts to re-read at their source (`content:digest`, section 재확인 필요), published files and drafts alike.
+ * A reminder only: it changes no gate decision. Files in input order, facts in file order.
+ */
+export function recheckItems(guides: RecheckInput[], today: string, maxDays = RECHECK_DAYS): RecheckItem[] {
+  const out: RecheckItem[] = [];
+  for (const g of guides) {
+    const label = recheckLabel(g.state, g.status);
+    for (const f of g.facts) {
+      if (f.retrievedOn !== undefined) {
+        const days = daysBetween(f.retrievedOn, today);
+        if (!Number.isNaN(days) && days > maxDays) out.push({ file: g.file, state: g.state, label, factId: f.id, reason: "old", retrievedOn: f.retrievedOn, days });
+      } else if (f.quote !== undefined) {
+        out.push({ file: g.file, state: g.state, label, factId: f.id, reason: "missing" });
+      }
+    }
+  }
+  return out;
+}

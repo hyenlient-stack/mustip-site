@@ -62,6 +62,10 @@ export function contentHash(e: GuideEntry, glossaryDigest: string): string {
     sources: f.sources.map((x) => ({ label: s(x.label), url: s(x.url) })),
     facts: f.facts.map((x) => ({
       claim: s(x.claim), source: s(x.source), effectiveFrom: s(x.effectiveFrom), effectiveUntil: s(x.effectiveUntil),
+      // Pass 3b: present ONLY when set (never as null), so every file written before these fields
+      // existed keeps its hash and its approval. Adding, changing or removing either changes the hash.
+      ...(x.quote !== undefined ? { quote: nfc(x.quote) } : {}),
+      ...(x.retrievedOn !== undefined ? { retrievedOn: nfc(x.retrievedOn) } : {}),
     })),
     // the glossary governs translations only: a Korean master never depends on it
     glossaryDigest: e.lang === "ko" ? null : glossaryDigest,

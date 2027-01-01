@@ -26,6 +26,7 @@
 //    split over two source lines is one claim.
 // Plain TS (no JSX): usable from Node type-stripping, Playwright (CJS) and webpack.
 import Markdown, { type Options } from "react-markdown";
+import { INVISIBLE_CLASS } from "./chars.ts";
 import { markdownOptions } from "./markdown-options.ts";
 
 type Point = { line: number; offset?: number };
@@ -73,7 +74,7 @@ export type RenderedText = {
 export type TextInput = string | RenderedText;
 
 // ---- cleaning -----------------------------------------------------------------------------------
-const INVISIBLE = /[\p{Cf}\uFE00-\uFE0F\u180B-\u180F\u115F\u1160\u3164\uFFA0\u034F\u17B4\u17B5\u2800\u{E0100}-\u{E01EF}]/gu;
+const INVISIBLE = new RegExp(INVISIBLE_CLASS, "gu");
 /** Bidi controls: they reorder what a browser shows (a stored "13~25" can display as "31~52"). */
 export const BIDI = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
 

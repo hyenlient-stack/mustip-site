@@ -50,6 +50,9 @@ export function buildPack(slug: string, lang: Lang, today: string): Pack {
   const ws = waivers(entry.body);
   const dash = (s?: string) => (s ? esc(s) : "-");
   const code = approvalCode(hash);
+  // The optional fact fields (quote, retrievedOn) are hashed when present, so the attorney sees them:
+  // two extra columns, only when at least one fact has one (packs of older files look as before).
+  const meta = f.facts.some((x) => x.quote !== undefined || x.retrievedOn !== undefined);
   // Every link and image target of the body (the same parse as the site), so the attorney sees where
   // each visible label really points. Images are not allowed in guides yet (the gate blocks them).
   const links = renderText(entry.body).links;
@@ -128,8 +131,8 @@ ${linkRows || `<tr><td colspan="2">없음</td></tr>`}
 
 <h2>3. 사실 대조표</h2>
 <p class="meta">본문의 모든 숫자·날짜·조문은 아래 항목에 연결되어 있어야 합니다. 확인한 항목은 ☑로 표시해 주세요.</p>
-<table><tr><th>번호</th><th>내용</th><th>출처</th><th>시행일</th><th>종료일</th><th>확인</th></tr>
-${f.facts.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.claim)}</td><td class="src">${esc(x.source)}</td><td>${dash(x.effectiveFrom)}</td><td>${dash(x.effectiveUntil)}</td><td class="cb">☐</td></tr>`).join("\n") || `<tr><td colspan="6">없음</td></tr>`}
+<table><tr><th>번호</th><th>내용</th><th>출처</th><th>시행일</th><th>종료일</th>${meta ? "<th>원문 인용</th><th>확인일(retrievedOn)</th>" : ""}<th>확인</th></tr>
+${f.facts.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.claim)}</td><td class="src">${esc(x.source)}</td><td>${dash(x.effectiveFrom)}</td><td>${dash(x.effectiveUntil)}</td>${meta ? `<td>${dash(x.quote)}</td><td>${dash(x.retrievedOn)}</td>` : ""}<td class="cb">☐</td></tr>`).join("\n") || `<tr><td colspan="6">없음</td></tr>`}
 </table>
 
 <h2>4. 광고 규정 체크리스트 (변리사법 제8조의5)</h2>

@@ -114,6 +114,9 @@ export function loadGuides(): { entries: GuideEntry[]; errors: LoadError[] } {
     let files: string[];
     try { files = readdirSync(sdir); } catch (e) { errors.push({ file: slug, message: msg(e) }); continue; }
     for (const f of files) {
+      // `en|ja|zh.brief.md` is the translator's brief written by `content:translate-prep`: never a guide, never an
+      // error. Only those exact names: `ko.brief.md` (there is no brief for the master), `x.brief.md`, `brief.md` are reported.
+      if (/^(en|ja|zh)\.brief\.md$/.test(f)) continue;
       const m = /^(ko|en|ja|zh)\.md$/.exec(f);
       if (!m) {
         if (f.endsWith(".md")) errors.push({ file: `${slug}/${f}`, message: "file name must be ko|en|ja|zh.md" });

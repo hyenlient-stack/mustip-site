@@ -66,8 +66,8 @@ export function dateStyleProblems(text: TextInput): string[] {
 // (확인 필요), （要確認）. Bare TODO/TBD/FIXME and a bare "확인 필요" (also "※ 확인 필요") always count.
 // A guide body is scanned twice: the rendered text AND the raw source lines, so a reference-link
 // definition cannot turn a marker into an invisible link target or label.
-const OPEN_WORDS = "(?:확인\\s*필요|검토\\s*필요|확인\\s*요망|추후\\s*확인|미정|要確認|要确认|待确认|待確認|TODO|TBD|TBC|FIXME|CONFIRM|citation\\s+needed|verify)";
-const CJK_OPEN_WORDS = "(?:확인\\s*필요|검토\\s*필요|확인\\s*요망|추후\\s*확인|要確認|要确认|待确认|待確認)";
+const OPEN_WORDS = "(?:번역\\s*필요|확인\\s*필요|검토\\s*필요|확인\\s*요망|추후\\s*확인|미정|要確認|要确认|待确认|待確認|TODO|TBD|TBC|FIXME|CONFIRM|citation\\s+needed|verify)";
+const CJK_OPEN_WORDS = "(?:번역\\s*필요|확인\\s*필요|검토\\s*필요|확인\\s*요망|추후\\s*확인|要確認|要确认|待确认|待確認)";
 const PLACEHOLDER: RegExp[] = [
   new RegExp(`[\\[［【〔]\\s*${OPEN_WORDS}[^\\]］】〕]*[\\]］】〕]`, "gi"),
   new RegExp(`[(（]\\s*${CJK_OPEN_WORDS}[^)）]*[)）]`, "g"),
@@ -75,6 +75,8 @@ const PLACEHOLDER: RegExp[] = [
 const BARE_PLACEHOLDER: RegExp[] = [
   /\b(?:TODO|FIXME|TBD|TBC)\b\s*:?[^\n]{0,20}/g,
   /※\s*확인\s*필요|(?<![가-힣])확인\s*필요(?![가-힣])/g,
+  // the skeleton of `content:translate-prep` marks untranslated text "[번역 필요: ...]"; a link label loses its brackets when rendered
+  /(?<![가-힣])번역\s*필요(?![가-힣])/g,
 ];
 
 /** A draft may carry an open marker where a fact is still open. A published page may not. */

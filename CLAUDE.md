@@ -4,7 +4,7 @@ Website of a Korean patent law firm (https://www.mustip.co.kr). Owner and review
 Stack: Next.js 15, pnpm, Node 24 on Vercel (project `mustip-site-beff`), Cloudflare in front. Repo: GitHub `hyenlient-stack/mustip-site`, branch `main`.
 
 ## Hard rules for AIs (no exceptions)
-- An AI drafts, checks and packs: it may PREPARE a review pack (`pnpm content:pack`, `pnpm content request`) but NEVER sends one. Only the OWNER runs `pnpm content:send`. Sending anything to any other external service needs the owner's approval of recipient, files and text in THIS session. Show all three first.
+- An AI drafts, checks and packs: it may build a review pack (`pnpm content:pack`) and PREPARE the request text and the open-items list, but the OWNER runs `pnpm content request`, `pnpm content:send` and the approval. Sending anything to any other external service needs the owner's approval of recipient, files and text in THIS session. Show all three first.
 - Never write an `approved` event, never set `verified: true`, never change `status: published`, never run `pnpm content approve`, never read or pass approval codes. Approval is typed by the owner in their own terminal.
 - Unattended workers hold no git push or deploy credential. No commits or pushes without the owner's instruction in this session.
 - Never print tokens or paste secrets. The OpenClaw bot token lives in `~/.openclaw`: do not open it.
@@ -15,8 +15,8 @@ Stack: Next.js 15, pnpm, Node 24 on Vercel (project `mustip-site-beff`), Cloudfl
 
 ## Advertising law overrides SEO advice
 Patent Attorney Act (변리사법) art. 8-5 applies to everything written for the firm. Advice from SEO plugins or skills
-to add testimonials, outcomes or case results, USPs, rankings, comparisons with other firms, superlatives, or to hit
-word counts is OVERRIDDEN by this rule. Never write them. The ad linter is a tripwire, not the control: the
+to add testimonials, outcomes or case results, USPs and differentiators of ANY kind (even "factual" ones: experience, counts, credentials, former positions, awards, client names), rankings, comparisons with other firms, superlatives, or to hit
+word counts is OVERRIDDEN by this rule. Never write them. Also banned: AggregateRating/Review/star-rating structured data or any rating or review markup (site-level JSON-LD included); soliciting or displaying client reviews (Google Business Profile review asks included); awards, media mentions ("as featured in"); client names, logos or client counts; years-of-experience or filing-count boasts; `전문`/specialist claims beyond the attorney's registered qualifications; `추천`/"top-rated"/"trusted"/"#1" style titles; free-consultation conversion hooks in guide bodies. If an item is not listed but promotes the firm rather than answers the reader's question, treat it as banned and ask the owner. The ad linter is a tripwire, not the control: the
 attorney's checklist in the review pack decides. A waiver `<!-- allow-ad: reason -->` covers one sentence (never past a line break or table cell; a comment alone on its own line waives nothing) and is listed to the attorney.
 
 ## Content conventions
@@ -41,11 +41,14 @@ attorney's checklist in the review pack decides. A waiver `<!-- allow-ad: reason
 
 ## Commands
 - `pnpm content:check` (`--strict`: published-but-blocked files fail) — report of the gate; runs before every build. The first line says `HOLD: ON` or `HOLD: off`; drafts get "would block publishing: ..." self-check lines.
+- `pnpm content:new <slug> --title "..."` — writes a DRAFT scaffold (`ko` only; never overwrites; cannot publish as generated). Writing rules: `docs/content/style-guide.md`; the project skill `write-guide` (`.claude/skills/write-guide/SKILL.md`) applies to every draft, rewrite or translation.
+- `pnpm content:translate-prep <slug> --lang en|ja|zh` — writes a DRAFT skeleton `<lang>.md` of the Korean master (same block structure, numbers/units/links kept, `[번역 필요: ...]` markers, `fromHash` set, checks false) plus `<lang>.brief.md` (Korean translator brief; the loader ignores exactly `en|ja|zh.brief.md`). Never overwrites; the language only via `--lang`.
+- `pnpm content:fees <table-id> [--lang xx] [--as-of YYYY-MM-DD]` — prints an official fee table (`content/data/fees.json`) as Markdown; source on stderr; refuses data outside its effective dates; never edits a guide. Facts may carry optional `quote`/`retrievedOn` (hashed only when present; usage: `docs/content/style-guide.md`).
 - `pnpm content:pack <slug> [--lang xx] [--no-pdf]` — build a review pack; never touches the ledger. `pnpm content request <slug> [--lang xx] [--again]` — pack plus `requested` event; prints the 12-character confirmation code.
 - `pnpm content approve <slug> [--lang xx] <code12>` — OWNER ONLY, interactive terminal (12 hex characters). `pnpm content revoke <slug> [--lang xx] <reason>` (works even if that file is malformed: it then revokes every approved text of it; warns if any content file is malformed: the next build would fail).
 - The language is ONLY `--lang ko|en|ja|zh` (default ko; any other `-x` option is refused): in `revoke <slug> en banc wording`, "en banc wording" is the reason and ko is revoked. `pnpm content` always uses the real KST date and ignores `CONTENT_TODAY` (it warns).
 - Approver (owner only, see the rules above): `pnpm approver:keygen [--out <path>]` (once: writes `content/approver.pub` and the private key outside the repo, prints the fingerprint); `pnpm approver:run` (the Telegram bot loop that signs the owner's 승인/수정 요청/반려 presses); `pnpm content:send <slug> [--lang xx]` (request + send in one step: builds the pack of the current text, renders its PDF from those bytes, and after the owner types `yes` records `requested` and sends that PDF with the full hash; run as the same account as `approver:run`). Signing (bot, `approve`, `revoke`) needs `MUSTIP_APPROVER_KEY` and `MUSTIP_APPROVER_ALIAS` (= the file's `reviewedBy`); `approve`/`send`/a signing `revoke` refuse any `NODE_OPTIONS`.
-- `pnpm content:digest` — lists guides whose approval, `reviewDue` or facts expire soon (read-only). `pnpm ops:rebuild [-- --dry-run]` — triggers the daily Vercel rebuild hook (`docs/ops/daily-rebuild.md`).
+- `pnpm content:digest` — lists guides whose approval, `reviewDue` or facts expire soon, and facts to re-read (`재확인 필요`: `retrievedOn` over 90 days, or a `quote` without it) (read-only). `pnpm ops:rebuild [-- --dry-run]` — triggers the daily Vercel rebuild hook (`docs/ops/daily-rebuild.md`).
 - Tests (bash): `PW_UNIT=1 pnpm exec playwright test e2e/content-rules.spec.ts` (no server); `pnpm test:e2e` (starts dev server on port 3000; it reads `e2e/fixtures/content`, never `content/`).
 - Tests (PowerShell): `$env:PW_UNIT=1; pnpm exec playwright test e2e/content-rules.spec.ts`, then `Remove-Item Env:PW_UNIT` before `pnpm test:e2e`.
 - Tests pin "today" with `CONTENT_TODAY=2026-12-31` (playwright.config.ts); like `CONTENT_DIR` it is ignored in production (`VERCEL`, `NODE_ENV=production`, or `NEXT_PUBLIC_SITE_URL=https://www.mustip.co.kr`).
