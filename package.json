@@ -15,7 +15,12 @@
     "postbuild": "next-sitemap",
     "content:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/check.ts",
     "content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/cli.ts",
-    "content:pack": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/pack.ts"
+    "content:pack": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/pack.ts",
+    "content:send": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/cli.ts send",
+    "approver:keygen": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/approver/keygen.ts",
+    "approver:run": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/approver/run.ts",
+    "content:digest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content/digest.ts",
+    "ops:rebuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ops/trigger-rebuild.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

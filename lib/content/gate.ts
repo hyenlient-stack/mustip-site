@@ -9,25 +9,34 @@
 // every rule here is "approved and lint-clean", never "compliant".
 //
 // APPROVAL: an `approved` ledger event counts only if its `by` equals the file's reviewedBy and it
-// carries `expires`. `by` is a convention, not a proof: any process running as the same Windows user
-// can write it. Signed ledger lines (verified at build time) arrive in the 3rd pass.
+// carries `expires`. `by` alone is a convention, not a proof: any process running as the same Windows
+// user can write it. SIGNATURES (pass 3a): in production (isProductionRuntime) or with
+// CONTENT_REQUIRE_SIG, the deciding `approved` event must also carry a valid Ed25519 signature
+// (lib/content/sign.ts) by the key in content/approver.pub, AND that file's fingerprint must equal
+// APPROVER_KEY_FPR, which is pinned outside the repository (Vercel env), so replacing the key file in
+// git does not make forged lines valid. Without a matching pinned key nothing is published. The
+// signature is a boundary only if the private key is out of reach of the AI sessions (another OS
+// account or device); the attorney's checklist stays the legal control.
 //
 // FAIL CLOSED: loaders never throw on bad content; their errors are returned (content:check prints
 // them as MALFORMED and exits 1) and the affected scope publishes nothing. The site-side helpers
 // (publishedGuides and friends) also catch anything unexpected and publish nothing.
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { LANGS, checkDates, type Lang } from "./schema.ts";
 import {
-  contentRoot, loadAttorneys, loadGlossary, loadGuides, loadLedgerFile, messagesKoPath,
+  contentRoot, findEntry, loadAttorneys, loadGlossary, loadGuides, loadLedgerFile, messagesKoPath,
   type Glossary, type GuideEntry, type LoadError,
 } from "./load.ts";
 import { adProblems, dateStyleProblems, glossaryProblems, htmlProblems, numeralStyleProblems, placeholderProblems, waivers } from "./rules.ts";
 import { asRendered, concatRendered, plainText, renderText, type TextInput } from "./render-text.ts";
 import { compareToMaster, extractQuantities, unsourcedQuantities } from "./quantities.ts";
 import { contentHash, shortHash } from "./canon.ts";
-import { approvalState, type LedgerEvent } from "./ledger.ts";
+import { approvalState, integrityProblems, type LedgerEvent } from "./ledger.ts";
 import { todayKST } from "./kst.ts";
+import { envFileProblems, isProductionRuntime, pinnedKeyFingerprint, revokedHashPrefixes, signaturesRequired } from "./env.ts";
+import { fingerprint as keyFingerprintOf, verifyEvent } from "./sign.ts";
 
 export type GateState = "draft" | "in_review" | "published" | "stale" | "due" | "withdrawn";
 export type Waiver = ReturnType<typeof waivers>[number];
@@ -44,9 +53,90 @@ export type GateContext = {
   events: (slug: string, lang: Lang) => LedgerEvent[];
   /** Parse errors of a guide's ledger file; any error makes the whole file untrusted. Optional for tests. */
   ledgerErrors?: (slug: string) => string[];
+  /**
+   * Integrity problems of a guide's ledger file that make it untrusted without being MALFORMED (the
+   * build continues and the pages are withdrawn): a duplicate signature (every mode) and a broken
+   * signature chain (only when signatures are required). See ledger.ts LedgerIntegrity.
+   */
+  ledgerIntegrity?: (slug: string) => string[];
+  /** Repository problems that block EVERY page (production only): a .env* file pinning the key, a private key under content/. */
+  blocked?: string[];
+  /** REVOKED_HASHES prefixes (revokedHashPrefixes): a text whose hash starts with one is revoked in every mode. */
+  revokedPrefixes?: string[];
   /** Kill switch: an entry named like HOLD in the content folder, or CONTENT_HOLD set (see holdReason). Decided once per load. */
   hold: boolean;
+  /**
+   * Signatures required (signaturesRequired()). loadContext always sets it; when a hand-built context
+   * leaves it out, evaluate asks signaturesRequired() itself (fail closed in production).
+   */
+  requireSig?: boolean;
+  /** content/approver.pub against APPROVER_KEY_FPR (signatureStatus). Left out = "absent". */
+  keyFingerprint?: KeyStatus;
+  /** The approver public key (PEM), set only when keyFingerprint is "ok". */
+  publicKey?: string;
 };
+
+export type KeyStatus = "ok" | "mismatch" | "absent";
+/** What content:check prints as "signatures: ..."; `detail` never contains a secret (fingerprints are public). */
+export type SignatureStatus = { required: boolean; key: KeyStatus; publicKeyPem?: string; detail: string };
+
+/** The public key file in the content root (PEM, Ed25519). Its fingerprint must equal APPROVER_KEY_FPR. */
+export const APPROVER_PUB = "approver.pub";
+
+/**
+ * Signature policy of this run: whether signatures are required, and whether content/approver.pub
+ * matches the pinned APPROVER_KEY_FPR ("ok"), does not match or is not an Ed25519 public key
+ * ("mismatch"), or either of the two is missing ("absent"). Never throws.
+ */
+export function signatureStatus(root: string = contentRoot()): SignatureStatus {
+  const required = signaturesRequired();
+  const pin = pinnedKeyFingerprint();
+  const missing: string[] = [];
+  let pem: string | undefined;
+  const found = findEntry(root, APPROVER_PUB);
+  if (!found) missing.push(`content/${APPROVER_PUB} missing`);
+  else if (found.wrongCase) missing.push(`"${found.wrongCase}" must be lowercase: ${APPROVER_PUB}`);
+  else {
+    try { pem = readFileSync(found.path, "utf8"); } catch { missing.push(`content/${APPROVER_PUB} unreadable`); }
+  }
+  if (!pin) missing.push(process.env.APPROVER_KEY_FPR ? "APPROVER_KEY_FPR is not 64 hex characters" : "APPROVER_KEY_FPR not set");
+  if (missing.length) return { required, key: "absent", detail: missing.join("; ") };
+  // exactly one PUBLIC KEY block and nothing else (no text before it, no second key, never a private key)
+  const body = pem!.replace(/^\uFEFF/, "").trim();
+  if (/PRIVATE KEY/.test(body)) return { required, key: "mismatch", detail: `content/${APPROVER_PUB} contains a PRIVATE KEY block: remove it at once and rotate the key (runbook section 8)` };
+  if (!body.startsWith("-----BEGIN PUBLIC KEY-----") || !body.endsWith("-----END PUBLIC KEY-----") || (body.match(/-----BEGIN /g) ?? []).length !== 1) {
+    return { required, key: "mismatch", detail: `content/${APPROVER_PUB} must hold exactly one -----BEGIN PUBLIC KEY----- block and nothing else` };
+  }
+  let fpr: string;
+  try { fpr = keyFingerprintOf(pem!); } catch { return { required, key: "mismatch", detail: `content/${APPROVER_PUB} is not an Ed25519 public key` }; }
+  if (fpr !== pin) return { required, key: "mismatch", detail: `content/${APPROVER_PUB} ${shortHash(fpr)}… is not the pinned APPROVER_KEY_FPR ${shortHash(pin!)}…` };
+  return { required, key: "ok", publicKeyPem: pem, detail: `key ${shortHash(fpr)}…` };
+}
+
+/** The GateContext fields for a SignatureStatus. */
+export function signatureContext(s: SignatureStatus): Pick<GateContext, "requireSig" | "keyFingerprint" | "publicKey"> {
+  return { requireSig: s.required, keyFingerprint: s.key, publicKey: s.key === "ok" ? s.publicKeyPem : undefined };
+}
+
+/**
+ * approvalState with this run's signature policy, exactly as `evaluate` applies it (and `pnpm content
+ * request` asks it, so an unsigned approval is not mistaken for a live one when signatures are
+ * required). Required and the key is not "ok": nothing counts (`noKey`). Required and ok: the deciding
+ * `approved` event must verify with the pinned public key. Not required: no verification.
+ */
+export function approvalWithSignatures(
+  events: LedgerEvent[], hash: string, today: string, errors: string[], reviewer: string,
+  sig: Pick<GateContext, "requireSig" | "keyFingerprint" | "publicKey">,
+): { approved: boolean; reason: string; noKey?: boolean } {
+  const requireSig = sig.requireSig ?? signaturesRequired();
+  const key = sig.keyFingerprint ?? "absent";
+  if (requireSig && (key !== "ok" || !sig.publicKey)) {
+    return { approved: false, noKey: true, reason: `signatures required but no pinned key (key fingerprint ${key === "ok" ? "absent" : key})` };
+  }
+  const pub = sig.publicKey;
+  const opts = requireSig && pub ? { verify: (ev: LedgerEvent) => verifyEvent(ev, pub) } : {};
+  return approvalState(events, hash, today, errors, reviewer, opts);
+}
 
 /** waivers: every ad-lint waiver in the body (line numbers count from the first body line), for the report and the pack. */
 export type Evaluation = { state: GateState; blockers: string[]; hash: string; waivers: Waiver[] };
@@ -169,10 +259,16 @@ export function evaluate(e: GuideEntry, ctx: GateContext): Evaluation {
     translationRules(e, ctx, add);
   }
 
-  // approval: this language file's own current hash, through the ledger (a separate attorney decision per language)
-  const a = approvalState(ctx.events(e.slug, e.lang), hash, ctx.today, ctx.ledgerErrors?.(e.slug) ?? [], f.reviewedBy ?? "(none)");
-  // an untrusted ledger or out-of-bounds approval dates point at a damaged or hand-edited ledger: withdrawn, not merely pending
-  if (!a.approved) add(/^(?:untrusted ledger|approval dates out of bounds)/.test(a.reason) ? "other" : "approval", `not approved: ${a.reason}`);
+  for (const b of ctx.blocked ?? []) add("other", `repository problem: ${b}`);
+  // the durable out-of-repository revocation (Vercel env): wins over whatever the ledger says
+  if ((ctx.revokedPrefixes ?? []).some((p) => hash.startsWith(p))) add("other", "revoked by REVOKED_HASHES");
+
+  // approval: this language file's own current hash, through the ledger (a separate attorney decision per language).
+  // Integrity problems (a duplicate signature; a broken chain when signatures are required) make the file untrusted.
+  const ledgerProblems = [...(ctx.ledgerErrors?.(e.slug) ?? []), ...(ctx.ledgerIntegrity?.(e.slug) ?? [])];
+  const a = approvalWithSignatures(ctx.events(e.slug, e.lang), hash, ctx.today, ledgerProblems, f.reviewedBy ?? "(none)", ctx);
+  // no pinned key, an untrusted ledger or out-of-bounds approval dates: withdrawn, not merely pending
+  if (!a.approved) add(a.noKey || /^(?:untrusted ledger|approval dates out of bounds)/.test(a.reason) ? "other" : "approval", `not approved: ${a.reason}`);
 
   return { state: stateOf(f.status, out.map((x) => x.kind)), blockers: out.map((x) => x.msg), hash, waivers: waivers(e.body) };
 }
@@ -283,8 +379,47 @@ export function loadCount(): number {
 }
 
 /** Load everything the gate needs from the content folder. Bad support files become load errors. */
+/**
+ * Files under the content root that contain a PEM private key block (any kind). A private key must
+ * never be in the repository; content:check fails on it (and names the file, never the content).
+ */
+export function privateKeyFiles(root: string = contentRoot()): string[] {
+  const out: string[] = [];
+  const walk = (dir: string, rel: string) => {
+    let names: string[];
+    try { names = readdirSync(dir).sort(); } catch { return; }
+    for (const n of names) {
+      const full = path.join(dir, n);
+      const r = rel ? `${rel}/${n}` : n;
+      try {
+        const st = statSync(full);
+        if (st.isDirectory()) walk(full, r);
+        else if (st.isFile() && st.size <= 5 * 1024 * 1024 && /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(readFileSync(full, "latin1"))) out.push(r);
+      } catch { /* unreadable: other checks report it */ }
+    }
+  };
+  walk(root, "");
+  return out;
+}
+
+/**
+ * Problems of the repository itself that content:check fails on (MALFORMED, exit 1; under HOLD they are
+ * printed loudly but the check exits 0, so a kill-switch deploy never fails) and that block every page
+ * in production: a `.env*` file at the repo root (the working directory) mentioning APPROVER_KEY_FPR,
+ * CONTENT_REQUIRE_SIG, CONTENT_HOLD or REVOKED_HASHES (those come from the Vercel settings only), and a
+ * PRIVATE KEY block in any file under the content root.
+ */
+export function securityProblems(root: string = contentRoot()): LoadError[] {
+  return [
+    ...envFileProblems(process.cwd()).map((p) => ({ file: p.file, message: `mentions ${p.key}: set it only in the Vercel project settings (every environment), never in a file in the repository, not even in a comment; remove every mention (no value is shown)` })),
+    ...privateKeyFiles(root).map((f) => ({ file: f, message: "contains a PRIVATE KEY block: a private key must never be in the repository; remove the file and rotate the key (runbook section 8)" })),
+  ];
+}
+
+/** Load everything the gate needs from the content folder. Bad support files become load errors. */
 export function loadContext(today: string = todayKST()): {
   ctx: GateContext; loadErrors: LoadError[]; ledgerErrors: { slug: string; errors: string[] }[]; holdReason: string | null;
+  signatures: SignatureStatus; securityErrors: LoadError[]; ledgerNotes: LedgerNote[]; revoked: { prefixes: number; invalid: number };
 } {
   loads++;
   const { entries, errors } = loadGuides();
@@ -293,14 +428,18 @@ export function loadContext(today: string = todayKST()): {
   if (glossary.error) loadErrors.push({ file: "glossary.json", message: glossary.error });
   const attorneys = loadAttorneys();
   if (attorneys.error) loadErrors.push({ file: "messages/ko.json", message: attorneys.error });
-  const ledgers = new Map<string, { slug: string; byLang: Map<Lang, LedgerEvent[]>; errors: string[] }>();
+  const securityErrors = securityProblems();
+  loadErrors.push(...securityErrors);
+  const signatures = signatureStatus();
+  const revoked = revokedHashPrefixes();
+  const ledgers = new Map<string, { slug: string; byLang: Map<Lang, LedgerEvent[]>; errors: string[]; integrity: string[]; chain: string | null }>();
   const ledger = (slug: string) => {
     let l = ledgers.get(slug);
     if (!l) {
       // one read and parse per guide, partitioned by language
       const r = loadLedgerFile(slug);
       const byLang = new Map<Lang, LedgerEvent[]>(LANGS.map((lang) => [lang, r.events.filter((e) => e.lang === lang)]));
-      l = { slug, byLang, errors: r.errors };
+      l = { slug, byLang, errors: r.errors, integrity: integrityProblems(r, signatures.required), chain: r.chain };
       ledgers.set(slug, l);
     }
     return l;
@@ -314,24 +453,48 @@ export function loadContext(today: string = todayKST()): {
     attorneys: attorneys.keys,
     events: (slug, lang) => ledger(slug).byLang.get(lang) ?? [],
     ledgerErrors: (slug) => ledger(slug).errors,
+    ledgerIntegrity: (slug) => ledger(slug).integrity,
     hold: reason !== null,
+    blocked: isProductionRuntime() ? securityErrors.map((x) => `${x.file} ${x.message}`) : [],
+    revokedPrefixes: revoked.prefixes,
+    ...signatureContext(signatures),
   };
+  const ledgerNotes: LedgerNote[] = [];
+  for (const l of ledgers.values()) {
+    for (const p of l.integrity) ledgerNotes.push({ slug: l.slug, problem: p, enforced: true });
+    if (l.chain && !signatures.required) ledgerNotes.push({ slug: l.slug, problem: l.chain, enforced: false });
+  }
   return {
     ctx,
     holdReason: reason,
+    signatures,
+    securityErrors,
+    ledgerNotes,
+    revoked: { prefixes: revoked.prefixes.length, invalid: revoked.invalid },
     loadErrors,
     ledgerErrors: [...ledgers.values()].filter((l) => l.errors.length).map((l) => ({ slug: l.slug, errors: l.errors })),
   };
 }
 
+/** A ledger integrity problem for content:check: enforced (the file is untrusted, its pages withdrawn) or only reported (chain, local mode). */
+export type LedgerNote = { slug: string; problem: string; enforced: boolean };
+
 /**
- * Cheap identity of everything the result depends on: today, the env switches, the content root, and
- * (path, mtime, size) of every file under it (guides, reviews, glossary, HOLD) and of messages/ko.json.
- * Only stat calls, no reads.
+ * Cheap identity of everything the result depends on: today, the env switches (hold, content dir,
+ * signature policy and pinned key), the content root, (path, mtime, size) of every file under it
+ * (guides, reviews, glossary, HOLD, approver.pub) and of messages/ko.json, plus the sha256 of
+ * approver.pub (a replaced key has the same size, so its content is read: one small file).
  */
 function fingerprint(today: string): string {
   const root = contentRoot();
-  const parts: string[] = [today, process.env.CONTENT_HOLD ?? "", process.env.CONTENT_DIR ?? "", root];
+  const parts: string[] = [
+    today, process.env.CONTENT_HOLD ?? "", process.env.CONTENT_DIR ?? "", root,
+    `sig:${signaturesRequired()}`, `fpr:${process.env.APPROVER_KEY_FPR ?? ""}`, `revoked:${process.env.REVOKED_HASHES ?? ""}`,
+  ];
+  try {
+    const found = findEntry(root, APPROVER_PUB);
+    parts.push(found ? `pub:${found.path}:${createHash("sha256").update(readFileSync(found.path)).digest("hex")}` : "pub:none");
+  } catch { parts.push("pub:unreadable"); }
   const walk = (dir: string) => {
     let names: string[];
     try { names = readdirSync(dir).sort(); } catch { parts.push(`${dir}:unreadable`); return; }
@@ -350,6 +513,13 @@ function fingerprint(today: string): string {
     const st = m ? statSync(m) : null;
     parts.push(st ? `${m}:${st.mtimeMs}:${st.size}` : "messages:none");
   } catch { parts.push("messages:unstatable"); }
+  // the .env* files at the repo root (securityProblems reads them)
+  try {
+    for (const n of readdirSync(process.cwd()).filter((x) => /^\.env/i.test(x)).sort()) {
+      try { const st = statSync(n); parts.push(`env:${n}:${st.mtimeMs}:${st.size}`); } catch { parts.push(`env:${n}:unstatable`); }
+    }
+  } catch { parts.push("env:unlistable"); }
+  parts.push(`prod:${isProductionRuntime()}`);
   return parts.join("\n");
 }
 
@@ -360,6 +530,14 @@ export type GateRun = {
   hold: boolean;
   /** What put the site on hold (holdReason), or null. */
   holdReason: string | null;
+  /** Signature policy and key check of this run (content:check prints it). */
+  signatures: SignatureStatus;
+  /** securityProblems(): also in loadErrors; content:check fails on them even under HOLD. */
+  securityErrors: LoadError[];
+  /** Ledger integrity problems (duplicate signature, chain), for content:check. */
+  ledgerNotes: LedgerNote[];
+  /** How many REVOKED_HASHES prefixes are in force, and how many entries were invalid. */
+  revoked: { prefixes: number; invalid: number };
 };
 let memo: { key: string; run: GateRun } | undefined;
 
@@ -383,11 +561,11 @@ export function malformedLines(run: Pick<GateRun, "loadErrors" | "ledgerErrors">
 export function evaluateAll(today: string = todayKST()): GateRun {
   const key = fingerprint(today);
   if (memo && memo.key === key) return memo.run;
-  const { ctx, loadErrors, ledgerErrors, holdReason: why } = loadContext(today);
+  const { ctx, loadErrors, ledgerErrors, holdReason: why, signatures, securityErrors, ledgerNotes, revoked } = loadContext(today);
   const results = [...ctx.entries]
     .sort((a, b) => a.file.localeCompare(b.file))
     .map((entry) => ({ entry, result: evaluate(entry, ctx) }));
-  const run = { results, loadErrors, ledgerErrors, hold: ctx.hold, holdReason: why };
+  const run = { results, loadErrors, ledgerErrors, hold: ctx.hold, holdReason: why, signatures, securityErrors, ledgerNotes, revoked };
   memo = { key, run };
   return run;
 }

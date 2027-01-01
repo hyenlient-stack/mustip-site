@@ -10,6 +10,10 @@
 // page shows the master's 2026-12-15). `approved` must carry `expires`, at most six months after
 // `asOf`, or the gate ignores it. The dates are fixed (2026-12-31 + 6 months): the tests pin "today"
 // to 2026-12-31 with CONTENT_TODAY (playwright.config.ts), so the fixture never expires. Test data only.
+// The events are UNSIGNED on purpose (local mode accepts them; no key is ever stored with the fixture).
+// Tests that need signed lines sign a temp copy with a throwaway key through ledger.ts appendSignedEvent
+// (signing strings v2 with the `prev` chain link); never sign this file by hand: a signed line must
+// carry `prev` = sha256 of the previous signed line of the file, or the chain is broken.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";

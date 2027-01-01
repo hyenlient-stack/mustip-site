@@ -8,7 +8,7 @@ import { parse as parseYaml } from "yaml";
 import { frontmatterSchema, type Frontmatter, type Lang } from "./schema.ts";
 import { splitFrontmatter } from "./text.ts";
 import type { GlossaryEntry } from "./rules.ts";
-import { parseLedger, type LedgerEvent } from "./ledger.ts";
+import { parseLedger, type LedgerEvent, type LedgerIntegrity } from "./ledger.ts";
 import { isProductionRuntime } from "./env.ts";
 import { glossaryDigest } from "./canon.ts";
 
@@ -187,22 +187,25 @@ function bad(version: number, error: string): Glossary {
  * All events of one guide's ledger file (every language, this slug only), in file order, plus errors
  * (any error makes the whole file untrusted). Read and parsed once; the gate partitions by language.
  */
-export function loadLedgerFile(slug: string): { events: LedgerEvent[]; errors: string[] } {
+export type LedgerFile = { events: LedgerEvent[]; errors: string[] } & LedgerIntegrity;
+
+export function loadLedgerFile(slug: string): LedgerFile {
+  const none = { duplicateSig: null, chain: null };
   const dir = findEntry(contentRoot(), "reviews");
-  if (!dir) return { events: [], errors: [] };
-  if (dir.wrongCase) return { events: [], errors: [renameMsg(dir.wrongCase, "reviews")] };
+  if (!dir) return { events: [], errors: [], ...none };
+  if (dir.wrongCase) return { events: [], errors: [renameMsg(dir.wrongCase, "reviews")], ...none };
   const found = findEntry(dir.path, `${slug}.jsonl`);
-  if (!found) return { events: [], errors: [] };
-  if (found.wrongCase) return { events: [], errors: [renameMsg(found.wrongCase, `${slug}.jsonl`)] };
+  if (!found) return { events: [], errors: [], ...none };
+  if (found.wrongCase) return { events: [], errors: [renameMsg(found.wrongCase, `${slug}.jsonl`)], ...none };
   const f = found.path;
   let text: string;
-  try { text = readFileSync(f, "utf8"); } catch (e) { return { events: [], errors: [`cannot read: ${msg(e)}`] }; }
+  try { text = readFileSync(f, "utf8"); } catch (e) { return { events: [], errors: [`cannot read: ${msg(e)}`], ...none }; }
   const r = parseLedger(text);
-  return { events: r.events.filter((e) => e.slug === slug), errors: r.errors };
+  return { events: r.events.filter((e) => e.slug === slug), errors: r.errors, duplicateSig: r.duplicateSig, chain: r.chain };
 }
 
-/** Events for one language of a guide, in file order, plus the file's errors. */
-export function loadLedger(slug: string, lang: Lang): { events: LedgerEvent[]; errors: string[] } {
+/** Events for one language of a guide, in file order, plus the file's errors and integrity (duplicate signature, chain). */
+export function loadLedger(slug: string, lang: Lang): LedgerFile {
   const r = loadLedgerFile(slug);
-  return { events: r.events.filter((e) => e.lang === lang), errors: r.errors };
+  return { ...r, events: r.events.filter((e) => e.lang === lang) };
 }

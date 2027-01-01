@@ -4,9 +4,10 @@
 // to the ledger file. The real control is pass 3 (a second, non-AI approval bot and signed ledger
 // lines). The attorney's checklist in the pack decides compliance (Patent Attorney Act art. 8-5).
 import { APPROVAL_CODE_LENGTH, approvalCode, contentHash } from "../../lib/content/canon.ts";
-import type { GuideEntry } from "../../lib/content/load.ts";
+import { findEntry, type GuideEntry } from "../../lib/content/load.ts";
 import type { LedgerEvent } from "../../lib/content/ledger.ts";
-import { APPROVAL_MONTHS, LANGS, addMonths, isRealDate, type Lang } from "../../lib/content/schema.ts";
+import { APPROVAL_DAYS, LANGS, addDays, addMonths, isRealDate, type Lang } from "../../lib/content/schema.ts";
+import { loadSigner, type Env, type Signer } from "../approver/config.ts";
 
 /**
  * First line of defence of `approve`: both stdin and stdout must be a terminal, so a script, a pipe
@@ -18,13 +19,26 @@ export function requireTerminal(stdin: { isTTY?: boolean }, stdout: { isTTY?: bo
   }
 }
 
-const INJECT_FLAGS = ["--import", "--require", "-r", "--loader", "--experimental-loader", "--eval", "-e", "--print", "-p", "-pe", "--input-type"];
-const isInject = (tok: string) => INJECT_FLAGS.some((f) => tok === f || tok.startsWith(`${f}=`));
+/** The ONLY node option the package.json scripts pass; anything else in execArgv is refused (Wave E allow-list). */
+export const ALLOWED_EXEC_ARGV = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON";
 
-/** Refuses when node was started with code that could fake a terminal (preloads, eval) via argv or NODE_OPTIONS. */
+/**
+ * Refuses when node was started with anything that could load code or fake a terminal: execArgv may
+ * contain at most the single entry ALLOWED_EXEC_ARGV (a deny-list missed --experimental-config-file,
+ * --experimental-default-config-file, --inspect-brk, abbreviations ...), and NODE_OPTIONS must be empty
+ * (Node parses quoted flags there). Used by `approve`, `send` and a signing `revoke`. A pty wrapper
+ * (winpty and the like) gives a real terminal to a scripted process and is NOT stopped by this: an
+ * admitted bypass (CLAUDE.md).
+ */
 export function refuseInjectedCode(execArgv: readonly string[], env: Record<string, string | undefined>): void {
-  const bad = execArgv.find(isInject) ?? (env.NODE_OPTIONS ?? "").split(/\s+/).filter(Boolean).find(isInject);
-  if (bad) throw new Error(`승인은 추가 코드를 불러오는 옵션(${bad})과 함께 실행할 수 없습니다 (approve refuses preloads and eval)`);
+  if ((env.NODE_OPTIONS ?? "").trim() !== "") {
+    throw new Error("NODE_OPTIONS가 설정된 상태에서는 실행할 수 없습니다: 이 터미널에서 NODE_OPTIONS를 지우고 다시 실행하세요 (refused: NODE_OPTIONS is set; its value is not shown)");
+  }
+  const ok = execArgv.length === 0 || (execArgv.length === 1 && execArgv[0] === ALLOWED_EXEC_ARGV);
+  if (!ok) {
+    const bad = execArgv.find((a) => a !== ALLOWED_EXEC_ARGV) ?? execArgv.join(" ");
+    throw new Error(`node 옵션(${bad})과 함께 실행할 수 없습니다: pnpm 스크립트로만 실행하세요 (only ${ALLOWED_EXEC_ARGV} is allowed)`);
+  }
 }
 
 // addMonths lives in lib/content/schema.ts (the gate checks the same bound); re-exported for callers and tests.
@@ -74,7 +88,7 @@ export async function runApprovePrompts(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !isRealDate(asOf)) return { ok: false, reason: `"${asOf}"은(는) 실제 날짜(YYYY-MM-DD)가 아닙니다` };
   if (asOf > today) return { ok: false, reason: `승인 날짜(${asOf})가 오늘(${today})보다 늦습니다` };
   if (asOf < chk.requestAsOf) return { ok: false, reason: `승인 날짜(${asOf})가 검수 요청일(${chk.requestAsOf})보다 이릅니다` };
-  const expires = addMonths(asOf, APPROVAL_MONTHS);
+  const expires = addDays(asOf, APPROVAL_DAYS);
   const summary = `\n${entry.frontmatter.title}\n  ${entry.slug}/${entry.lang} · 확인번호 ${approvalCode(chk.hash)} · 검수 자료 ${approvalCode(chk.packHash)} (작성일 ${chk.requestAsOf}) · 검수자 ${reviewerName ?? reviewer} 변리사 · 유효기간 ${expires}까지\n`;
   const yes = await ask(`${summary}승인하려면 yes 를 입력하세요: `);
   if (yes !== "yes") return { ok: false, reason: "승인되지 않았습니다" };
@@ -95,12 +109,49 @@ export function hashesToRevoke(events: LedgerEvent[], currentHash?: string): str
   return out;
 }
 
+/**
+ * The key `approve` signs with: MUSTIP_APPROVER_KEY (a path to the Ed25519 private key; never printed).
+ * null when it is not set and signatures are not required. When signatures are required (production
+ * or CONTENT_REQUIRE_SIG) and no key is configured it refuses, because an unsigned approval would not
+ * count. A key that is not the public half in <root>/approver.pub is refused too (loadSigner).
+ */
+export function approvalSigner(env: Env, root: string, required: boolean): Signer | null {
+  const signer = loadSigner(env, root);
+  if (!signer && required) {
+    throw new Error(
+      "서명이 필요한 모드(운영 배포 또는 CONTENT_REQUIRE_SIG)인데 서명 키가 없어 승인하지 않습니다. 운영 사이트는 content/approver.pub의 키로 서명된 승인만 인정하므로, " +
+      "서명 없이 기록하면 글이 공개되지 않고 그대로 내려가 있게 됩니다. 승인 키가 있는 계정에서 MUSTIP_APPROVER_KEY(개인키 파일 경로)와 MUSTIP_APPROVER_ALIAS를 설정하고 다시 실행하거나, " +
+      "텔레그램 승인 버튼(pnpm content:send)을 쓰세요 (signatures are required: set MUSTIP_APPROVER_KEY and MUSTIP_APPROVER_ALIAS)",
+    );
+  }
+  return signer;
+}
+
+/**
+ * The loud warning `approve` prints when it would write an UNSIGNED approval although content/approver.pub
+ * exists (local mode): production ignores it, so the page stays down there. null when there is a signer
+ * or no approver.pub.
+ */
+export function unsignedApprovalWarning(root: string, signer: Signer | null): string | null {
+  if (signer) return null;
+  const found = findEntry(root, "approver.pub");
+  if (!found) return null;
+  return "!! 경고: 서명 키(MUSTIP_APPROVER_KEY)가 없어 서명 없이 승인합니다. 서명 없이 승인하면 운영 배포에서는 무시됩니다 (이 글은 운영 사이트에 공개되지 않습니다). " +
+    "운영에 쓰려면 승인 키로 다시 승인하거나 텔레그램 승인 버튼을 쓰세요. (unsigned approval: production ignores it)";
+}
+
+/** Why this signer must not sign for this file's reviewer (Korean), or null: the signer signs only for MUSTIP_APPROVER_ALIAS. */
+export function signerReviewerProblem(signer: Signer, reviewer: string | undefined): string | null {
+  if (reviewer === signer.alias) return null;
+  return `이 파일의 검수 변리사(reviewedBy "${reviewer ?? ""}")가 서명 키에 설정된 변리사(MUSTIP_APPROVER_ALIAS=${signer.alias})와 다릅니다: 서명하지 않습니다 (reviewedBy is not MUSTIP_APPROVER_ALIAS)`;
+}
+
 export type CliArgs = { ok: true; slug: string; lang: Lang; rest: string[] } | { ok: false; reason: string };
 
 /**
- * Arguments of `request`, `approve` and `revoke` (request's --no-pdf/--again are removed before).
+ * Arguments of `request`, `send`, `approve` and `revoke` (request's --no-pdf/--again are removed before).
  * The language is given ONLY as `--lang <ko|en|ja|zh>` (or `--lang=xx`), default ko; the first other
- * word is the slug and every word after it is `rest`: nothing for request, the 12-character code for
+ * word is the slug and every word after it is `rest`: nothing for request and send, the 12-character code for
  * approve, the reason for revoke. A positional language is not recognised on purpose: in
  * `revoke <slug> en banc wording` the words "en banc wording" are the reason and ko is revoked.
  */
@@ -119,13 +170,17 @@ export function parseCliArgs(cmd: string, argv: readonly string[]): CliArgs {
   }
   const [slug, ...rest] = words;
   if (!slug) return { ok: false, reason: "no slug" };
-  if (cmd === "request" && rest.length !== 0) return { ok: false, reason: `unexpected argument "${rest[0]}" (the language is given as --lang ${rest[0]})` };
+  if ((cmd === "request" || cmd === "send") && rest.length !== 0) return { ok: false, reason: `unexpected argument "${rest[0]}" (the language is given as --lang ${rest[0]})` };
   if (cmd === "approve" && rest.length !== 1) return { ok: false, reason: "approve needs exactly one confirmation code (the language is given as --lang xx)" };
   if (cmd === "revoke" && rest.length === 0) return { ok: false, reason: "no reason" };
   return { ok: true, slug, lang: lang ?? "ko", rest };
 }
 
-/** null when the ledger parsed cleanly, otherwise the Korean refusal `approve` prints (any parse error makes the file untrusted). */
-export function ledgerUsable(errors: string[]): string | null {
-  return errors.length === 0 ? null : `승인 기록(reviews/*.jsonl)에 오류가 있어 승인할 수 없습니다: ${errors[0]}`;
+/**
+ * null when the ledger parsed cleanly and has no integrity problem (duplicate signature, broken chain:
+ * pass ledger.ts integrityProblems), otherwise the Korean refusal (any of them makes the file untrusted).
+ */
+export function ledgerUsable(errors: string[], integrity: string[] = []): string | null {
+  const all = [...errors, ...integrity];
+  return all.length === 0 ? null : `승인 기록(reviews/*.jsonl)에 오류가 있어 처리할 수 없습니다: ${all[0]}`;
 }

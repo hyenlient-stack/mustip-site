@@ -64,3 +64,7 @@ public/clients/*.zip
 
 # generated review packs (draft legal text for the attorney)
 /review-packs/
+
+# approver private keys (never commit)
+*.key
+approver.key

@@ -26,8 +26,22 @@ export function addMonths(isoDate: string, n: number): string {
   return `${String(y).padStart(4, "0")}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-/** How long one approval may last: `expires` is at most this many months after `asOf` (CLI and gate). */
+/** isoDate + n calendar days (n may be negative). Pure date arithmetic (no time zone). */
+export function addDays(isoDate: string, n: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || !isRealDate(isoDate) || !Number.isInteger(n)) throw new Error(`not a real date: ${isoDate}`);
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** The UPPER bound the gate accepts: `expires` at most this many months after `asOf` (older approvals stay valid). */
 export const APPROVAL_MONTHS = 6;
+
+/**
+ * How long a NEW approval lasts (Wave E): the bot and `pnpm content approve` write expires = asOf + 90 days.
+ * Shorter than the gate's bound on purpose: it limits how long an earlier signed approval could be revived
+ * by truncating a ledger (see CLAUDE.md, Known limitations).
+ */
+export const APPROVAL_DAYS = 90;
 
 const isoDate = z
   .string()
