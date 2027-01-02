@@ -2,6 +2,7 @@
 // The labels a guide shows (author, lastVerified), shared by the guides index and the guide page so
 // the two can never disagree. A translation is not reviewed itself: it shows the Korean MASTER's
 // author and lastVerified (the gate also requires its author and reviewedBy to equal the master's).
+// `author` is returned as stored ("firm" for the public byline); the reviewer is never displayed.
 // Plain TS, types only: usable from the pages (webpack), Playwright and Node type-stripping.
 import type { GuideEntry } from "./load.ts";
 

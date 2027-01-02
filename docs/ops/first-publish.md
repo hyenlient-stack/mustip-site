@@ -41,7 +41,7 @@ AI는 초안과 검수 자료까지만 만듭니다. 아래는 AI가 대신할 �
 ## 5. 승인 키 만들기와 지문 고정 (소유자)
 
 - [ ] **소유자**: 저장소 폴더에서 `pnpm approver:keygen` (4번을 했다면 승인 전용 계정의 폴더로 `--out <저장소 밖의 경로>`). 개인키는 저장소 밖에 만들어지고(기본 `%LOCALAPPDATA%\mustip-approver\approver.key`), 공개키는 `content/approver.pub`에 만들어지며, 출력에 **지문**(64자리 16진수)이 나옵니다. 개인키는 출력되지 않습니다. AI는 이 명령을 실행하거나 출력된 파일을 열지 않습니다.
-- [ ] **소유자**: 환경변수 `MUSTIP_APPROVER_KEY`에 개인키 **파일 경로**를, `MUSTIP_APPROVER_ALIAS`에 서명하는 변리사의 별칭 `featured2`를 설정합니다 (승인 봇을 돌리는 계정에). 별칭이 없으면 봇과 `approve`가 서명을 거부하고, 글의 `reviewedBy`가 이 별칭과 다르면 그 글에는 서명하지 않습니다.
+- [ ] **소유자**: 환경변수 `MUSTIP_APPROVER_KEY`에 개인키 **파일 경로**를, `MUSTIP_APPROVER_ALIAS`에 서명하는 변리사의 별칭 `featured2`를 설정합니다 (승인 봇을 돌리는 계정에). 별칭이 없으면 봇과 `approve`가 서명을 거부하고, 글의 `reviewedBy`가 이 별칭과 다르면 그 글에는 서명하지 않습니다. (`reviewedBy`는 내부 기록일 뿐이고 공개 페이지의 작성자는 사무소(`author: firm`)입니다. 페이지에 표시되는 변리사 이름은 광고 규정 제3조제2항에 따른 광고책임변리사(`lib/site.ts`의 `AD_RESPONSIBLE_ATTORNEY`) 하나뿐입니다.)
 - [ ] **소유자**: `content/approver.pub`을 commit 합니다 (공개키라 올려도 됩니다. 개인키 `*.key`는 `.gitignore`로 막혀 있지만 어떤 경우에도 올리지 않습니다).
 - [ ] **소유자**: Vercel > Settings > Environment Variables에 `APPROVER_KEY_FPR` = 방금 출력된 지문을 **모든 환경(Production과 Preview)**에 추가합니다. 빠진 환경의 배포(예: Preview)에서는 어떤 글도 공개되지 않습니다. 환경변수는 다음 배포부터 적용됩니다.
 - [ ] **소유자**: `APPROVER_KEY_FPR`·`CONTENT_REQUIRE_SIG`·`CONTENT_HOLD`·`REVOKED_HASHES`는 **Vercel 설정에만** 둡니다. 저장소의 `.env`, `.env.local`, `.env.production` 같은 파일에 (주석으로라도) 적으면 `pnpm content:check`가 실패하고 운영 빌드는 아무것도 공개하지 않습니다.
@@ -74,7 +74,7 @@ AI는 초안과 검수 자료까지만 만듭니다. 아래는 AI가 대신할 �
 - [ ] **소유자**: 글 맨 위의 `status: draft`를 `status: published`로 직접 바꿉니다 (AI는 바꾸지 않습니다. `status`는 승인 해시에 들어가지 않으므로 승인이 유지됩니다. 본문과 날짜는 이미 1번에서 끝났어야 합니다).
 - [ ] **소유자**: commit + push 합니다 (소유자가 이 세션에서 지시한 경우에만 AI가 대신할 수 있습니다).
 - [ ] **소유자**: Vercel > Deployments에서 새 Production 배포가 Ready인지 보고, 빌드 로그에 **`signatures: required, key fingerprint ok`** 가 있는지 확인합니다. `mismatch`나 `absent`이면 5번의 `APPROVER_KEY_FPR`과 `content/approver.pub`을 다시 확인합니다 (이때는 어떤 글도 공개되지 않습니다).
-- [ ] **소유자**: 글 주소가 열리는지, 목록에 보이는지, "Korean original reviewed by …"류의 표시와 날짜가 맞는지 봅니다. https://www.mustip.co.kr/sitemap.xml 에 글 주소가 들어 있는지도 봅니다.
+- [ ] **소유자**: 글 주소가 열리는지, 목록에 보이는지, 작성자 줄에 "작성 머스트 특허법률사무소"(영어 페이지는 "Written by MUST Patent Law Firm")와 "광고책임변리사 김영애"(영어 페이지는 "Attorney responsible for this advertisement Youngae Kim")가 보이고(인쇄 미리보기에서도), 검수 변리사 이름이나 "검수" 줄이 없는지, 번역본의 "The Korean original was reviewed by the firm on …" 문구와 날짜가 맞는지 봅니다. https://www.mustip.co.kr/sitemap.xml 에 글 주소가 들어 있는지도 봅니다.
 
 ## 10. 검색엔진에 사이트맵 제출 (첫 글이 공개된 뒤, 소유자)
 

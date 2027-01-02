@@ -41,6 +41,13 @@ test.describe("schema", () => {
     expect(frontmatterSchema.safeParse({ ...base, author: "featured0" }).success).toBe(false);
     expect(frontmatterSchema.safeParse({ ...base, author: "featured12" }).success).toBe(true);
   });
+  test("byline: author may be the firm alias; reviewedBy must still be an attorney key", () => {
+    expect(frontmatterSchema.safeParse({ ...base, author: "firm" }).success).toBe(true);
+    expect(frontmatterSchema.safeParse({ ...base, author: "featured2" }).success).toBe(true); // an attorney key still validates
+    for (const bad of ["Firm", "firm ", "office", "사무소", "featured"]) expect(frontmatterSchema.safeParse({ ...base, author: bad }).success, bad).toBe(false);
+    expect(frontmatterSchema.safeParse({ ...base, reviewedBy: "firm" }).success).toBe(false);
+    expect(frontmatterSchema.safeParse({ ...base, reviewedBy: "featured2" }).success).toBe(true);
+  });
   test("rejects http and javascript source URLs", () => {
     for (const url of ["http://example.com/a", "javascript:alert(1)"]) {
       expect(frontmatterSchema.safeParse({ ...base, sources: [{ label: "src", url }] }).success).toBe(false);
@@ -1284,7 +1291,14 @@ test.describe("cli", () => {
     expect(p.html).toContain(f.description);
     expect(p.html).toContain(f.reviewDue!);
     expect(p.html).toContain(f.lastVerified!);
-    for (const k of [f.author!, f.reviewedBy!]) expect(p.html).toContain(`[${k}]`);
+    // internal record: the reviewing attorney is named; the public author is the firm
+    expect(f.author).toBe("firm");
+    expect(p.html).toContain(`[${f.reviewedBy!}]`);
+    expect(p.html).toMatch(/<tr><th>작성자<\/th><td>사무소\(firm\)<\/td><\/tr>/);
+    expect(p.html).not.toContain("이름을 공개해도 되나요");
+    expect(p.html).toContain("공개 페이지의 작성자 표시는 사무소 이름이고");
+    expect(p.html).toContain("광고책임변리사(김영애)의 이름이 모든 가이드 페이지에 표시됩니다");
+    expect(p.html).toContain("검수 변리사(공대우 변리사 [featured2])는 공개되지 않고");
     expect(p.html).toContain("2026-01-01");
     // deterministic for unchanged input
     expect(buildPack("sample-fixture", "ko", T).packHash).toBe(p.packHash);
@@ -1712,12 +1726,30 @@ test.describe("wave B", () => {
   test("B8: the fixture translation carries the master's author and reviewer", async () => {
     const r = await gate();
     expect(entry("en").frontmatter.reviewedBy).toBe(entry("ko").frontmatter.reviewedBy);
+    // byline decision: the public author is the firm; the reviewing attorney stays in the record
+    expect(entry("ko").frontmatter.author).toBe("firm");
+    expect(entry("en").frontmatter.author).toBe("firm");
+    expect(entry("ko").frontmatter.reviewedBy).toBe("featured2");
     expect(entry("en").frontmatter.lastVerified).not.toBe(entry("ko").frontmatter.lastVerified);
     expect(r("en")).toMatchObject({ state: "published", blockers: [] });
+    expect(r("ko")).toMatchObject({ state: "published", blockers: [] });
+  });
+  test("byline: a firm author passes the gate, an unknown author does not, and the firm can never review", async () => {
+    const root = copy();
+    edit(file(root, "ko"), (s) => s.replace("author: firm", "author: featured99"));
+    approve(root, "ko");
+    expect((await gate())("ko").blockers).toContain('author "featured99" is not a known attorney');
+    const root2 = copy();
+    edit(file(root2, "ko"), (s) => s.replace("reviewedBy: featured2", "reviewedBy: firm"));
+    expect(loadGuides().errors.some((e) => e.file.includes(`${SLUG}/ko.md`) || e.file.includes(`${SLUG}\\ko.md`))).toBe(true);
+  });
+  test("byline: the fixture ja keeps an attorney-key author, which validates but differs from the firm master", async () => {
+    expect(entry("ja").frontmatter.author).toBe("featured1");
+    expect((await gate())("ja").blockers).toContain("translation author must equal the Korean master's (featured1 here, firm in the master)");
   });
   test("B8: a translation whose author or reviewer differs from the master's is withdrawn", async () => {
     const root = copy();
-    edit(file(root, "en"), (s) => s.replace("author: featured1", "author: featured2"));
+    edit(file(root, "en"), (s) => s.replace("author: firm", "author: featured2"));
     approve(root, "en");
     expect((await gate())("en")).toMatchObject({ state: "withdrawn", blockers: [expect.stringMatching(/^translation author must equal the Korean master's/)] });
     const root2 = copy();
@@ -2238,8 +2270,8 @@ test.describe("wave C", () => {
     const all = lg().entries;
     const ko = all.find((e) => e.lang === "ko")!;
     const en = all.find((e) => e.lang === "en")!;
-    expect(displayMeta(en, ko)).toEqual({ author: "featured1", lastVerified: "2026-12-10" });
-    expect(displayMeta(ko, undefined)).toEqual({ author: "featured1", lastVerified: "2026-12-10" });
+    expect(displayMeta(en, ko)).toEqual({ author: "firm", lastVerified: "2026-12-10" });
+    expect(displayMeta(ko, undefined)).toEqual({ author: "firm", lastVerified: "2026-12-10" });
     for (const f of ["app/[locale]/guides/page.tsx", "app/[locale]/guides/[slug]/page.tsx"]) expect(readFileSync(path.resolve(f), "utf8"), f).toContain("displayMeta(");
   });
 
@@ -4487,7 +4519,8 @@ test.describe("writing tools", () => {
     const text = readFileSync(p, "utf8");
     const { addDays } = await import("../lib/content/schema.ts");
     expect(text).toContain("status: draft");
-    expect(text).toContain("author: featured2");
+    expect(text).toContain("author: firm"); // byline decision: the public author is the firm
+    expect(text).not.toContain("author: featured");
     expect(text).toContain("reviewedBy: featured2");
     expect(text).toContain(`reviewDue: ${addDays(todayKST(new Date()), 90)}`);
     expect(text).toContain("sources: []");
@@ -5101,7 +5134,13 @@ test.describe("fact metadata", () => {
     expect(real.errors).toEqual([]);
     expect(real.entries.length).toBe(3);
     const rg = loadGlossary().digest;
-    for (const e of real.entries) expect(contentHash(e, rg), e.file).toBe(legacyHash(e, rg));
+    // the real guides now use retrievedOn/quote on some facts (attorney round 2027-01-01); those keys are
+    // part of the hash by design, so compare with them removed: without the new keys the hash is the legacy one
+    for (const e of real.entries) {
+      const bare = structuredClone(e);
+      bare.frontmatter.facts = bare.frontmatter.facts.map(({ quote: _q, retrievedOn: _r, ...rest }) => rest); // eslint-disable-line @typescript-eslint/no-unused-vars
+      expect(contentHash(bare, rg), e.file).toBe(legacyHash(bare, rg));
+    }
   });
 
   test("hash compatibility: the fixture ledger (locked with the old code) still publishes ko and en", async () => {
@@ -5353,7 +5392,7 @@ test.describe("fees", () => {
     expect(lines.every((l) => l.startsWith("|"))).toBe(true);
     expect(lines.length).toBe(2 + 5);
     expect(r.stdout).toContain("| 4~6년차 | 36,000원 | 20,000원 |");
-    expect(r.stderr).toMatch(/출처: https:\/\/www\.patent\.go\.kr\/\S+ \(확인일 2026-12-31\)/);
+    expect(r.stderr).toMatch(/출처: https:\/\/www\.patent\.go\.kr\/\S+ \(확인일 2027-01-01\)/);
     const en = runFees(["patent-annual", "--lang", "en"], { CONTENT_TODAY: "2026-12-31" });
     expect(en.status, en.stderr).toBe(0);
     expect(en.stdout).toContain("KRW 324,000");
@@ -5520,50 +5559,102 @@ test.describe("review fixes 3b", () => {
   });
 
   // I2
-  test("I2: a table with an unverified start date says 시행일 미확인 and never claims a legal start date", async () => {
+  // the attorney confirmed the legal start dates of these four tables on 2027-01-01 (checklist item 11)
+  const CONFIRMED_START: Record<string, string> = {
+    "patent-annual-late": "2014-03-01",
+    "patent-oa-extension": "2013-01-01",
+    "patent-reexam": "2009-07-01",
+    "trademark-oa-extension": "2013-01-01",
+  };
+  /** the real data with one table turned back into an unverified one (only `checkedOn`), for the unverified path */
+  const asUnverified = (j: any, id: string, checkedOn = "2026-12-31") => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const x = structuredClone(j);
+    x.tables[id].effectiveFromVerified = false;
+    delete x.tables[id].effectiveFrom;
+    x.tables[id].checkedOn = checkedOn;
+    return x;
+  };
+
+  test("I2: verified start dates work for --as-of on or after them; an unverified table says 시행일 미확인 and never claims a legal start date", async () => {
     const { loadFeesFile, feeTableFor, parseFees } = await import("../lib/content/fees.ts");
     const r = loadFeesFile(path.resolve("content/data/fees.json"));
     if (!r.ok) throw new Error(r.error);
     const d = r.data;
     expect(d.tables["patent-annual"].effectiveFromVerified).toBe(true);
     expect(d.tables["patent-recovery"].effectiveFromVerified).toBe(true);
-    for (const id of ["patent-annual-late", "patent-oa-extension", "patent-reexam", "trademark-oa-extension"]) {
+    const dayBefore = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    for (const [id, from] of Object.entries(CONFIRMED_START)) {
       const t = d.tables[id];
-      expect(t.effectiveFromVerified, id).toBe(false);
-      expect(t.checkedOn, id).toBe("2026-12-31");
-      expect(t.effectiveFrom, id).toBeUndefined();
-      expect(t.note, id).not.toContain("effectiveFrom은");
-      const no = feeTableFor(d, id, "ko", "2026-12-30");
+      expect(t.effectiveFromVerified, id).toBe(true);
+      expect(t.effectiveFrom, id).toBe(from);
+      expect(t.checkedOn, id).toBeUndefined();
+      expect(t.note, id).toContain(from);
+      expect(t.note, id).not.toContain("시행일 미확인");
+      expect(feeTableFor(d, id, "ko", from).ok, id).toBe(true);
+      expect(feeTableFor(d, id, "ko", "2027-01-01").ok, id).toBe(true);
+      const no = feeTableFor(d, id, "ko", dayBefore(from));
+      expect(no.ok, id).toBe(false);
+      if (!no.ok) {
+        expect(no.reason).toContain(`${from}부터 적용됩니다`);
+        expect(no.reason).not.toContain("시행일 미확인");
+      }
+    }
+    // the unverified path still holds for any table that carries only checkedOn
+    const good = JSON.parse(readFileSync("content/data/fees.json", "utf8"));
+    for (const id of Object.keys(CONFIRMED_START)) {
+      const u = parseFees(asUnverified(good, id));
+      expect(u.ok, id).toBe(true);
+      if (!u.ok) continue;
+      const no = feeTableFor(u.data, id, "ko", "2026-12-30");
       expect(no.ok).toBe(false);
       if (!no.ok) {
         expect(no.reason).toContain("시행일 미확인: 2026-12-31 확인 기준 자료입니다. 그 이전 기준일은 지원하지 않습니다");
         expect(no.reason).not.toMatch(/부터 적용됩니다/);
       }
-      expect(feeTableFor(d, id, "ko", "2026-12-31").ok).toBe(true);
+      expect(feeTableFor(u.data, id, "ko", "2026-12-31").ok).toBe(true);
     }
     // schema: verified needs effectiveFrom and no checkedOn; unverified needs checkedOn and no effectiveFrom
-    const good = JSON.parse(readFileSync("content/data/fees.json", "utf8"));
-    const bad = (f: (x: any) => void) => { const x = structuredClone(good); f(x); return parseFees(x).ok; }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const bad = (f: (x: any) => void, base: unknown = good) => { const x = structuredClone(base) as any; f(x); return parseFees(x).ok; }; // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(bad((x) => { delete x.tables["patent-annual"].effectiveFromVerified; })).toBe(false);
     expect(bad((x) => { x.tables["patent-annual"].checkedOn = "2026-12-31"; })).toBe(false);
     expect(bad((x) => { delete x.tables["patent-annual"].effectiveFrom; })).toBe(false);
-    expect(bad((x) => { x.tables["patent-reexam"].effectiveFrom = "2026-12-31"; })).toBe(false);
-    expect(bad((x) => { delete x.tables["patent-reexam"].checkedOn; })).toBe(false);
+    expect(bad((x) => { x.tables["patent-reexam"].checkedOn = "2026-12-31"; })).toBe(false);
+    expect(bad((x) => { delete x.tables["patent-reexam"].effectiveFrom; })).toBe(false);
+    const unv = asUnverified(good, "patent-reexam");
+    expect(bad(() => {}, unv)).toBe(true);
+    expect(bad((x) => { x.tables["patent-reexam"].effectiveFrom = "2026-12-31"; }, unv)).toBe(false);
+    expect(bad((x) => { delete x.tables["patent-reexam"].checkedOn; }, unv)).toBe(false);
   });
 
   const runFees = (args: string[], env: Record<string, string | undefined> = {}) => {
     const e: Record<string, string | undefined> = { ...process.env, ...env };
-    delete e.NODE_ENV; delete e.VERCEL; delete e.CONTENT_DIR;
+    delete e.NODE_ENV; delete e.VERCEL;
+    if (!("CONTENT_DIR" in env)) delete e.CONTENT_DIR;
     return spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/content/fees.ts", ...args], { encoding: "utf8", env: e as NodeJS.ProcessEnv, cwd: path.resolve(".") });
   };
   test("I2 CLI: 시행일 미확인 on stderr for unverified tables, the note on refusals too", () => {
-    const ok = runFees(["patent-reexam"], { CONTENT_TODAY: "2027-01-01" });
+    // the real tables are all verified now: no 시행일 미확인 line, --as-of on or after the start date works
+    for (const [id, from] of Object.entries(CONFIRMED_START)) {
+      const v = runFees([id], { CONTENT_TODAY: "2027-01-01" });
+      expect(v.status, `${id} ${v.stderr}`).toBe(0);
+      expect(v.stderr, id).not.toContain("시행일 미확인");
+      expect(runFees([id, "--as-of", from]).status, id).toBe(0);
+    }
+    const verified = runFees(["patent-annual"], { CONTENT_TODAY: "2027-01-01" });
+    expect(verified.stderr).not.toContain("시행일 미확인");
+    const before = runFees(["patent-reexam", "--as-of", "2009-06-30"]);
+    expect(before.status).toBe(2);
+    expect(before.stderr).toContain("2009-07-01부터 적용됩니다");
+    expect(before.stderr).toContain("참고:");
+    // an unverified table (temp content root) still prints 시행일 미확인 and refuses dates before checkedOn
+    const d = tmp("fees-unv-");
+    mkdirSync(path.join(d, "data"));
+    writeFileSync(path.join(d, "data", "fees.json"), JSON.stringify(asUnverified(JSON.parse(readFileSync("content/data/fees.json", "utf8")), "patent-reexam"), null, 2));
+    const ok = runFees(["patent-reexam"], { CONTENT_DIR: d, CONTENT_TODAY: "2027-01-01" });
     expect(ok.status, ok.stderr).toBe(0);
     expect(ok.stderr).toContain("시행일 미확인");
     expect(ok.stdout).not.toContain("시행일");
-    const verified = runFees(["patent-annual"], { CONTENT_TODAY: "2027-01-01" });
-    expect(verified.stderr).not.toContain("시행일 미확인");
-    const early = runFees(["patent-reexam", "--as-of", "2026-06-01"]);
+    const early = runFees(["patent-reexam", "--as-of", "2026-06-01"], { CONTENT_DIR: d });
     expect(early.status).toBe(2);
     expect(early.stderr).toContain("시행일 미확인: 2026-12-31 확인 기준 자료입니다");
     expect(early.stderr).toContain("참고:");
@@ -5689,5 +5780,50 @@ test.describe("review fixes 3b", () => {
     const f = (q: string) => frontmatterSchema.safeParse({ ...base, facts: [{ id: "f1", claim: "a claim here", source: "https://example.com/a", quote: q }] }).success;
     for (const c of ["\uFE0F", "\u3164", "\u034F", "\u2800", "\u115F", "\uFFA0", "\u{E0100}", "\u180B"]) expect(f(`가${c}나`), c.codePointAt(0)!.toString(16)).toBe(false);
     expect(f("가 나")).toBe(true);
+  });
+});
+
+test.describe("ad-responsible attorney (광고책임변리사)", () => {
+  // 대한변리사회 변리사 광고에 관한 규정 제3조제2항: the name must be shown on every guide page.
+  const LOCALES = ["ko", "en", "ja", "zh"] as const;
+  const msgs = (l: string) => JSON.parse(readFileSync(path.resolve(`messages/${l}.json`), "utf8"));
+
+  test("the site constant names an attorney key that has a non-empty name in every locale file", async () => {
+    const { AD_RESPONSIBLE_ATTORNEY } = await import("../lib/site.ts");
+    expect(AD_RESPONSIBLE_ATTORNEY).toMatch(/^featured[1-9]\d*$/);
+    for (const l of LOCALES) {
+      const name = msgs(l).attorneys?.[`${AD_RESPONSIBLE_ATTORNEY}Name`];
+      expect(typeof name === "string" && name.trim().length > 0, `${l}: attorneys.${AD_RESPONSIBLE_ATTORNEY}Name`).toBe(true);
+    }
+    expect(msgs("ko").attorneys[`${AD_RESPONSIBLE_ATTORNEY}Name`]).toBe("김영애");
+  });
+
+  test("the row label exists in every locale", () => {
+    const want = { ko: "광고책임변리사", en: "Attorney responsible for this advertisement", ja: "広告責任弁理士", zh: "广告责任专利代理人" };
+    for (const l of LOCALES) expect(msgs(l).guides?.adResponsible, l).toBe(want[l]);
+  });
+
+  test("the review pack tells the attorney what the public byline shows", async () => {
+    const saved = process.env.CONTENT_DIR;
+    const d = mkdtempSync(path.join(tmpdir(), "packad-"));
+    try {
+      cpSync(path.resolve("e2e/fixtures/content"), d, { recursive: true });
+      process.env.CONTENT_DIR = d;
+      const { buildPack } = await import("../scripts/content/pack-lib.ts");
+      for (const lang of ["ko", "en"] as const) {
+        const p = buildPack("sample-fixture", lang, "2026-12-31");
+        expect(p.html, lang).toContain("공개 표시: 작성 = 사무소, 광고책임변리사 = 김영애 (사이트 공통 설정, 승인 해시에는 포함되지 않음)");
+      }
+    } finally {
+      if (saved === undefined) delete process.env.CONTENT_DIR;
+      else process.env.CONTENT_DIR = saved;
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  test("the constant is not part of the content hash (site-wide, not frontmatter)", () => {
+    for (const f of ["lib/content/canon.ts", "lib/content/schema.ts"]) {
+      expect(readFileSync(path.resolve(f), "utf8"), f).not.toMatch(/AD_RESPONSIBLE_ATTORNEY|adResponsible/);
+    }
   });
 });

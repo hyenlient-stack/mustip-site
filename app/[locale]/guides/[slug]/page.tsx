@@ -9,8 +9,8 @@ import { Markdown } from "@/components/markdown";
 import { Toc } from "@/components/toc";
 import { uniqueHeadingIds } from "@/lib/content/headings";
 import { pageMetadata } from "@/lib/metadata";
-import { site } from "@/lib/site";
-import { articleLd, breadcrumbLd, personId } from "@/lib/structured-data";
+import { AD_RESPONSIBLE_ATTORNEY, site } from "@/lib/site";
+import { articleLd, breadcrumbLd } from "@/lib/structured-data";
 import { LANGS, type Lang } from "@/lib/content/schema";
 import { getPublishedGuide, publishedGuides, publishedLangs } from "@/lib/content/gate";
 import { displayMeta } from "@/lib/content/display";
@@ -49,30 +49,20 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
   if (!g) notFound();
 
   const t = await getTranslations("guides");
+  const tc = await getTranslations("common");
   const ta = await getTranslations("attorneys");
-  type AKey = Parameters<typeof ta>[0];
-  const person = (key?: string) =>
-    key && ta.has(`${key}Name` as AKey)
-      ? { id: personId(locale, key), name: ta(`${key}Name` as AKey) }
-      : undefined;
   const f = g.frontmatter;
   const isTranslation = lang !== "ko";
-  // A translation is not reviewed itself. The only review it can cite is the Korean master's, and its
-  // labels (author, lastVerified) are the master's too: displayMeta, shared with the guides index (the
-  // gate also requires the translation's own author/reviewedBy to equal the master's).
+  // Owner's decision: the public author credit is the FIRM only, in the byline and in the JSON-LD (an
+  // attorney-key `author`, still valid in the schema, is shown as the firm too); the reviewing attorney
+  // (reviewedBy) is the internal record (approvals, signatures, ledger) only and is never shown.
+  // The one attorney named is the firm's 광고책임변리사 (site constant AD_RESPONSIBLE_ATTORNEY), a
+  // mandatory line under 대한변리사회 변리사 광고에 관한 규정 제3조제2항, on screen and in print.
+  // A translation is not reviewed itself: its lastVerified is the Korean master's (displayMeta, shared
+  // with the guides index; the gate also requires its author/reviewedBy to equal the master's).
   const master = isTranslation ? getPublishedGuide(slug, "ko") : undefined;
-  const meta = displayMeta(g, master);
-  const author = person(meta.author);
-  const lastVerified = meta.lastVerified!;
-  const masterReviewer = person(master?.frontmatter.reviewedBy);
-  const reviewer = isTranslation ? undefined : person(f.reviewedBy);
+  const lastVerified = displayMeta(g, master).lastVerified!;
   const path = `/guides/${slug}`;
-  // The attorneys page has no per-person anchors (its cards carry no ids), so the name links to the page.
-  const PersonLink = ({ name }: { name: string }) => (
-    <Link href="/attorneys" className="underline underline-offset-2 hover:text-ink">
-      {name}
-    </Link>
-  );
 
   const ld = [
     ...articleLd({
@@ -82,8 +72,7 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
       description: f.description,
       datePublished: f.datePublished!,
       dateModified: f.dateModified!,
-      author,
-      reviewer: reviewer && { ...reviewer, lastReviewed: f.lastVerified! },
+      author: { kind: "firm", locale },
       citations: f.sources.map((s) => s.url),
     }),
     breadcrumbLd(locale, [
@@ -109,22 +98,15 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
 
         <p className="mt-4 max-w-(--measure) text-lg leading-relaxed text-ink">{f.description}</p>
         <dl className="mt-4 flex max-w-(--measure) flex-wrap gap-x-6 gap-y-1 text-sm text-ink-subtle">
-          {author && (
-            <div className="flex gap-1.5">
-              <dt>{t("writtenBy")}</dt>
-              <dd className="text-ink-muted">
-                <PersonLink name={author.name} />
-              </dd>
-            </div>
-          )}
-          {reviewer && (
-            <div className="flex gap-1.5">
-              <dt>{t("reviewedBy")}</dt>
-              <dd className="text-ink-muted">
-                <PersonLink name={reviewer.name} />
-              </dd>
-            </div>
-          )}
+          <div className="flex gap-1.5">
+            <dt>{t("writtenBy")}</dt>
+            <dd className="text-ink-muted">{tc("firmName")}</dd>
+          </div>
+          {/* Mandatory (광고규정 제3조제2항): never print:hidden, in every locale. */}
+          <div className="flex gap-1.5">
+            <dt>{t("adResponsible")}</dt>
+            <dd className="text-ink-muted">{ta(`${AD_RESPONSIBLE_ATTORNEY}Name`)}</dd>
+          </div>
           <div className="flex gap-1.5">
             <dt>{t("lastVerified")}</dt>
             <dd className="text-ink-muted">
@@ -145,11 +127,17 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
           </div>
         </dl>
 
+        {/* Short disclaimer right under the byline, on screen and in print (the site footer is print:hidden;
+            the full disclaimer also closes the article). */}
+        <p data-guide-disclaimer="top" className="mt-3 max-w-(--measure) text-sm text-ink-muted">
+          {t("disclaimerShort")}
+        </p>
+
         {isTranslation && (
           <p className="mt-6 max-w-(--measure) rounded-lg bg-surface px-4 py-3 text-sm text-ink-muted">
-            {master && masterReviewer && (
+            {master && (
               <>
-                {t("translationReviewedNote", { name: masterReviewer.name, date: master.frontmatter.lastVerified! })}{" "}
+                {t("translationReviewedNote", { date: master.frontmatter.lastVerified! })}{" "}
               </>
             )}
             {t("aiTranslation")}{" "}
@@ -180,7 +168,7 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
           </ul>
         </section>
 
-        <p className="mt-10 max-w-(--measure) text-sm leading-relaxed text-ink-subtle">{t("disclaimer")}</p>
+        <p data-guide-disclaimer="full" className="mt-10 max-w-(--measure) text-sm leading-relaxed text-ink-subtle">{t("disclaimer")}</p>
       </article>
     </>
   );

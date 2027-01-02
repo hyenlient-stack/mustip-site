@@ -23,3 +23,10 @@ export const site = {
     linkedin: "", // TODO(firm): 실제 LinkedIn 회사 URL. 없으면 빈 문자열(sameAs에서 제외됨).
   },
 };
+
+// The firm's designated 광고책임변리사 (attorney responsible for advertising) under
+// 대한변리사회 변리사 광고에 관한 규정 제3조제2항: every guide page (screen and print) shows this
+// attorney's name, read from messages `attorneys.<key>Name` in each locale. A site-wide setting, not
+// guide frontmatter, so it is NOT in the content hash or the approval. Only the owner changes it, when
+// the firm's designation changes (AI tools never edit it); the unit spec checks every locale has the name.
+export const AD_RESPONSIBLE_ATTORNEY = "featured1";

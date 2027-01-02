@@ -232,7 +232,7 @@ export type Scaffold = { ok: true; relPath: string; content: string } | { ok: fa
 
 /**
  * The text of a new Korean draft guide. Pure: the caller decides where to write it and never overwrites.
- * Frontmatter: draft, author/reviewedBy featured2, reviewDue = today + 90 days, no lastVerified/datePublished/dateModified,
+ * Frontmatter: draft, author firm (the public byline is the firm only), reviewedBy featured2 (internal record), reviewDue = today + 90 days, no lastVerified/datePublished/dateModified,
  * `sources: []`, `facts: []` with a commented example, a description with a marker, question headings with
  * answer-first placeholders and the closing general-information line. The markers keep it from ever publishing.
  */
@@ -252,7 +252,8 @@ export function scaffoldGuide(o: { slug: string; title: string; lang: string; to
 title: ${JSON.stringify(title)}
 description: ${JSON.stringify("[확인 필요: 설명 문장] 검색 결과에 보일 요약 문장을 여기에 쓰세요.")}
 status: draft
-author: featured2
+# author: 공개 페이지의 작성자 표시는 사무소(firm)뿐입니다. reviewedBy: 검수 변리사(내부 기록, 공개되지 않음).
+author: firm
 reviewedBy: featured2
 reviewDue: ${reviewDue}
 # lastVerified, datePublished, dateModified: 출처를 확인하고 변리사 검수를 마친 뒤에 채웁니다 (지금은 비워 둡니다).

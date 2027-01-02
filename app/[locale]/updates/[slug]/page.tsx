@@ -62,7 +62,7 @@ export default async function UpdateArticlePage({
     dateModified: article.updated ?? article.date,
     author:
       article.author && authorName
-        ? { id: personId(locale, article.author), name: authorName }
+        ? { kind: "person", id: personId(locale, article.author), name: authorName }
         : undefined,
   });
 

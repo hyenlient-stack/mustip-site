@@ -6,7 +6,7 @@ datePublished: 2026-12-01
 dateModified: 2026-12-15
 lastVerified: 2026-12-10
 reviewDue: 2027-06-30
-author: featured1
+author: firm
 reviewedBy: featured2
 sources:
   - label: 시험용 출처

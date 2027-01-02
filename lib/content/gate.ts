@@ -24,7 +24,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { LANGS, checkDates, type Lang } from "./schema.ts";
+import { FIRM_AUTHOR, LANGS, checkDates, type Lang } from "./schema.ts";
 import {
   contentRoot, findEntry, loadAttorneys, loadGlossary, loadGuides, loadLedgerFile, messagesKoPath,
   type Glossary, type GuideEntry, type LoadError,
@@ -197,7 +197,8 @@ export function evaluate(e: GuideEntry, ctx: GateContext): Evaluation {
   // dates and people
   for (const p of checkDates(f, ctx.today)) add("other", p);
   if (!f.author) add("other", "no author");
-  else if (!ctx.attorneys.has(f.author)) add("other", `author "${f.author}" is not a known attorney`);
+  // the public byline is the firm (owner's decision); an attorney-key author must be a known attorney
+  else if (f.author !== FIRM_AUTHOR && !ctx.attorneys.has(f.author)) add("other", `author "${f.author}" is not a known attorney`);
   if (!f.reviewedBy) add("other", "no reviewing attorney");
   else if (!ctx.attorneys.has(f.reviewedBy)) add("other", `reviewer "${f.reviewedBy}" is not a known attorney`);
   if (!f.reviewDue) add("other", "no reviewDue");
@@ -316,9 +317,9 @@ function translationRules(e: GuideEntry, ctx: GateContext, add: (kind: Kind, msg
   // this file already, so the master is judged as if the site were not on hold.)
   const m = evaluate(master, { ...ctx, hold: false });
   if (m.state !== "published") add("stale", `the Korean master is not publishable (${m.state})`);
-  // A translation page shows the MASTER's author, reviewer and lastVerified (it is not reviewed
-  // itself); its own labels must not drift from them. Its approval is by its reviewedBy, i.e. the
-  // master's reviewer.
+  // A translation page shows the MASTER's author (the firm) and lastVerified (it is not reviewed
+  // itself); its own author and reviewedBy must not drift from the master's. Its approval is by its
+  // reviewedBy, i.e. the master's reviewer (internal record, never shown publicly).
   const mf = master.frontmatter;
   if (f.author !== mf.author) add("other", `translation author must equal the Korean master's (${f.author ?? "none"} here, ${mf.author ?? "none"} in the master)`);
   if (f.reviewedBy !== mf.reviewedBy) add("other", `translation reviewedBy must equal the Korean master's (${f.reviewedBy ?? "none"} here, ${mf.reviewedBy ?? "none"} in the master)`);

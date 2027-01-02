@@ -50,6 +50,13 @@ const isoDate = z
   .refine(isRealDate, "not a real calendar date");
 // Whether the key exists in messages/ko.json is checked in the gate (loadAttorneys in load.ts, read by loadContext), not here.
 const attorneyKey = z.string().regex(/^featured[1-9]\d*$/, 'attorney key such as "featured1"');
+/**
+ * The owner's byline decision: a public guide is credited to the FIRM only. `author: firm` is the
+ * public byline; `reviewedBy` stays an attorney key (the internal record: approvals, signatures and
+ * the ledger use it) and is never shown publicly. An attorney key as author still validates.
+ */
+export const FIRM_AUTHOR = "firm";
+const authorKey = z.union([z.literal(FIRM_AUTHOR), attorneyKey], { error: 'author must be "firm" or an attorney key such as "featured1"' });
 const httpsUrl = z.url().refine((u) => u.startsWith("https://"), "must be an https:// URL");
 
 export const sourceSchema = z.object({ label: z.string().min(2), url: httpsUrl }).strict();
@@ -100,7 +107,7 @@ export const frontmatterSchema = z
     lastVerified: isoDate.optional(),
     // Required for publishing; the gate checks it, the schema keeps it optional for drafts.
     reviewDue: isoDate.optional(),
-    author: attorneyKey.optional(),
+    author: authorKey.optional(),
     reviewedBy: attorneyKey.optional(),
     sources: z.array(sourceSchema).default([]),
     facts: z.array(factSchema).default([]),

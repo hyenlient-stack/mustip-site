@@ -6,14 +6,14 @@ datePublished: 2026-12-01
 dateModified: 2026-12-15
 lastVerified: 2026-12-20
 reviewDue: 2027-06-30
-author: featured1
+author: firm
 reviewedBy: featured2
 sources:
   - label: Test source
     url: https://example.com/source
 translation:
   from: ko
-  fromHash: "d49c51f955b038ddc1e33983d07e0cef23bc577e84d474ef7080737d934060c2"
+  fromHash: "93cf9763956648ddbbf8dcfde6e7187d67d8375c4bacbe3634743f57239c9f51"
   checks:
     backTranslation: true
     glossary: true

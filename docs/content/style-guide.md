@@ -97,6 +97,10 @@ facts:
 | 검수 요청 준비(요청 문구와 열린 항목 목록 정리) | `pnpm content request`, `pnpm content:send`, 승인은 소유자(승인은 `pnpm content approve` 또는 승인 봇), 승인 기록 작성 |
 | 변경 내용 설명 | commit과 push |
 
+**작성자 표시(변리사 결정).** 공개 페이지와 JSON-LD의 작성자는 **사무소**입니다: frontmatter는 `author: firm`, `reviewedBy: featured2`로 씁니다. `reviewedBy`(검수 변리사)는 승인 기록·서명·승인 장부에만 쓰이고 사이트에 표시되지 않습니다. 본문에도 "○○ 변리사가 검수" 같은 개인 이름을 쓰지 않습니다. 번역본의 `author`·`reviewedBy`는 한국어 원문과 같아야 합니다.
+
+**광고책임변리사 표시(필수).** 대한변리사회 변리사 광고에 관한 규정 제3조제2항에 따라 모든 가이드 페이지(화면과 인쇄, 네 언어 모두)의 작성자 줄에 "광고책임변리사: 김영애"가 표시됩니다. 이름은 사이트 공통 설정 `lib/site.ts`의 `AD_RESPONSIBLE_ATTORNEY`(현재 `featured1`)와 `messages/*.json`의 `attorneys.featured1Name`에서 옵니다. 글마다 frontmatter에 적지 않고 승인 해시에도 들어가지 않습니다. 지정이 바뀌면 **소유자가** 그 상수를 바꿉니다. AI는 이 상수를 고치지 않고, 본문에 이 이름을 따로 쓰지도 않습니다.
+
 AI는 승인 기록을 쓰지 않고, 승인 키와 봇 토큰을 읽지 않으며, `pnpm content request`, `pnpm content approve`, `pnpm content:send`, `pnpm approver:*`를 실행하지 않습니다. 용어집의 `reviewed: true`와 번역본의 `translation.checks`도 AI가 true로 바꾸지 않습니다. 자세한 규칙은 `CLAUDE.md`에 있습니다.
 
 ## 9. 작성 순서

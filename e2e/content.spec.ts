@@ -182,43 +182,88 @@ test.describe("sitemap", () => {
 });
 
 test.describe("pages", () => {
-  test("a published guide shows who wrote and reviewed it, when, and the sources, in the served HTML", async ({ request }) => {
+  test("a published guide is credited to the firm, with dates and sources, in the served HTML", async ({ request }) => {
     const html = await (await request.get("/ko/guides/sample-fixture")).text();
-    const body = stripScripts(html);
+    const body = stripScripts(html).replace(/<!-- -->/g, "");
     expect(body).toContain("시험용 연차등록료 기한은 4개월입니다.");
-    expect(body).toContain("김영애"); // author featured1
-    expect(body).toContain("공대우"); // reviewer featured2
+    expect(body).toMatch(/작성<\/dt><dd[^>]*>머스트 특허법률사무소<\/dd>/);
+    // 대한변리사회 변리사 광고에 관한 규정 제3조제2항: the 광고책임변리사 is named on the page
+    expect(body).toMatch(/광고책임변리사<\/dt><dd[^>]*>김영애<\/dd>/);
     expect(body).toContain("2026-12-15");
     expect(body).toContain("https://example.com/source");
     expect(body).toContain("법률 자문이 아닙니다");
+    // the short disclaimer sits right after the byline, before the body; the full one closes the article
+    const top = body.indexOf('data-guide-disclaimer="top"');
+    expect(top).toBeGreaterThan(body.indexOf("</dl>"));
+    expect(top).toBeLessThan(body.indexOf("시험용 연차등록료 기한은 4개월입니다."));
+    expect(body.slice(top, body.indexOf("</p>", top))).toContain("기한은 통지서와 특허로에서 직접 확인하세요.");
+    expect(body).toMatch(/data-guide-disclaimer="full"[^>]*>[^<]*실제 기한과 금액은 지식재산처의 통지서·특허로에서 확인하세요/);
     expect(body).toContain("<table");
     expect(html).toMatch(/<link rel="canonical" href="[^"]*\/ko\/guides\/sample-fixture"/);
     expect([...html.matchAll(/hrefLang="([^"]+)"/g)].map((m) => m[1])).toEqual(["ko", "en", "x-default"]);
     expect(html).not.toContain('content="noindex');
   });
 
-  test("the Article and WebPage schema carry author, reviewer, dates and citations", async ({ request }) => {
-    const nodes = ld(await (await request.get("/ko/guides/sample-fixture")).text());
-    const article = nodes.find((n) => n["@type"] === "Article");
-    const webpage = nodes.find((n) => n["@type"] === "WebPage");
-    expect(article.author.name).toBe("김영애");
-    expect(article.dateModified).toBe("2026-12-15");
-    expect(article.citation).toEqual(["https://example.com/source"]);
-    expect(webpage.reviewedBy.name).toBe("공대우");
-    expect(webpage.lastReviewed).toBe("2026-12-10");
-    expect(article.mainEntityOfPage["@id"]).toBe(webpage["@id"]);
-    expect(nodes.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+  test("the Article schema credits the firm's Organization node, with dates and citations, and no Person or reviewer", async ({ request }) => {
+    for (const lang of ["ko", "en"] as const) {
+      const nodes = ld(await (await request.get(`/${lang}/guides/sample-fixture`)).text());
+      const article = nodes.find((n) => n["@type"] === "Article");
+      const org = nodes.find((n) => Array.isArray(n["@type"]) && n["@type"].includes("LegalService"));
+      expect(org, "the site's Organization node is on the page").toBeTruthy();
+      expect(article.author["@id"]).toBe(org["@id"]);
+      expect(article.author["@type"]).toBe("Organization");
+      expect(article.author.name).toBe(org.name);
+      expect(article.author.name).toBe(lang === "ko" ? "머스트 특허법률사무소" : "MUST Patent Law Firm");
+      expect(article.publisher).toEqual({ "@id": org["@id"] });
+      expect(article.dateModified).toBe("2026-12-15");
+      expect(article.datePublished).toBe("2026-12-01");
+      expect(article.citation).toEqual(["https://example.com/source"]);
+      expect(nodes.some((n) => n["@type"] === "WebPage")).toBe(false);
+      const all = JSON.stringify(nodes);
+      for (const s of ["reviewedBy", "lastReviewed", '"Person"', "/attorneys#"]) expect(all, `${lang}: ${s}`).not.toContain(s);
+      expect(nodes.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+    }
   });
 
-  test("a translation says the Korean original was reviewed, by whom and when, and claims no review of its own", async ({ request }) => {
+  test("a guide page names only the 광고책임변리사 (in its byline row): no reviewer name, reviewer label or attorneys link (ko, en)", async ({ request }) => {
+    const names = (file: string) => {
+      const a = JSON.parse(readFileSync(file, "utf8")).attorneys as Record<string, unknown>;
+      return Object.entries(a).filter(([k, v]) => /Name$/.test(k) && typeof v === "string" && v).map(([k, v]) => [k, v as string] as const);
+    };
+    const all = [...names("messages/ko.json"), ...names("messages/en.json")];
+    expect(all.map(([, v]) => v)).toContain("공대우");
+    const ad = { ko: "김영애", en: "Youngae Kim" } as const; // attorneys.featured1Name (AD_RESPONSIBLE_ATTORNEY)
+    const others = all.filter(([k]) => k !== "featured1Name").map(([, v]) => v);
+    expect(others).toContain("공대우");
+    expect(others).toContain("Daewoo Kong");
+    for (const p of ["/ko/guides/sample-fixture", "/en/guides/sample-fixture", "/ko/guides", "/en/guides"]) {
+      const html = await (await request.get(p)).text();
+      const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? html;
+      const text = stripScripts(main).replace(/<!-- -->/g, "");
+      for (const n of others) expect(text, `${p}: ${n}`).not.toContain(n);
+      for (const [, n] of all) expect(JSON.stringify(ld(html)), `${p} JSON-LD: ${n}`).not.toContain(n);
+      for (const w of ["검수자", "Reviewed by", "reviewed by Daewoo", "검수</dt>"]) expect(text, `${p}: ${w}`).not.toContain(w);
+      expect(text, p).not.toMatch(/<article[\s\S]*href="\/(?:ko|en)\/attorneys"[\s\S]*<\/article>/);
+      const lang = p.startsWith("/ko") ? "ko" : "en";
+      if (p.endsWith("/guides")) {
+        // the list is not an article: no attorney name at all
+        expect(text, p).not.toContain(ad[lang]);
+      } else {
+        // the 광고책임변리사 name appears exactly once, in its own byline row
+        expect(text.split(ad[lang]).length - 1, p).toBe(1);
+        expect(text, p).toMatch(new RegExp(`</dt><dd[^>]*>${ad[lang]}</dd>`));
+      }
+    }
+  });
+
+  test("a translation says the Korean original was reviewed by the firm and when, names no person, and claims no review of its own", async ({ request }) => {
     const html = await (await request.get("/en/guides/sample-fixture")).text();
     const body = stripScripts(html);
-    expect(body).toContain("This is a translation. The Korean original was reviewed by");
-    // The note names the Korean master's reviewer (featured2) and date; the en file's own lastVerified is 2026-12-20
+    // The note gives the Korean master's date; the en file's own lastVerified is 2026-12-20
     // (Wave B8: its author/reviewedBy must equal the master's, so only the date can differ).
     const note = body.replace(/<!-- -->/g, "").match(/This is a translation\.[^<]*/)?.[0] ?? "";
-    expect(note).toContain("was reviewed by Daewoo Kong on 2026-12-10.");
-    expect(note).not.toContain("Youngae Kim");
+    expect(note).toContain("This is a translation. The Korean original was reviewed by the firm on 2026-12-10.");
+    for (const n of ["Daewoo Kong", "Youngae Kim", "공대우", "김영애"]) expect(note).not.toContain(n);
     expect(note).not.toContain("2026-12-20");
     expect(body).toContain("AI translation");
     expect(body).toMatch(/href="\/ko\/guides\/sample-fixture"/);
@@ -238,10 +283,10 @@ test.describe("pages", () => {
     // the en file's own lastVerified is 2026-12-20; the page must show the Korean master's 2026-12-10
     expect(body).not.toContain("2026-12-20");
     expect(body).toMatch(/Last verified<\/dt><dd[^>]*><time dateTime="2026-12-10">2026-12-10<\/time><\/dd>/);
-    expect(body).toMatch(/Written by<\/dt><dd[^>]*><a [^>]*>Youngae Kim<\/a><\/dd>/);
+    expect(body).toMatch(/Written by<\/dt><dd[^>]*>MUST Patent Law Firm<\/dd>/);
     expect(body).toMatch(/<a [^>]*hrefLang="ko"[^>]*href="\/ko\/guides\/sample-fixture"|<a [^>]*href="\/ko\/guides\/sample-fixture"[^>]*hrefLang="ko"/i);
     const article = ld(html).find((n) => n["@type"] === "Article");
-    expect(article.author.name).toBe("Youngae Kim");
+    expect(article.author.name).toBe("MUST Patent Law Firm");
   });
 
   test("wave C: the guides index shows the Korean master's lastVerified for a translation, like the page", async ({ request }) => {
@@ -415,21 +460,25 @@ test.describe("pass 2: trust block, header link, language switcher", () => {
   });
 
   for (const lang of ["ko", "en"] as const) {
-    test(`${lang}: the byline has author and reviewer (Korean only) linked to the attorneys page, and time elements`, async ({ page }) => {
+    test(`${lang}: the byline credits the firm and names the 광고책임변리사 (no reviewer row, no links), with time elements`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(GUIDE[lang]);
       const times = await page.locator("article dl time").evaluateAll((els) => els.map((e) => [e.getAttribute("datetime"), e.textContent]));
       expect(times.map((t) => t[0])).toEqual(["2026-12-10", "2026-12-01", "2026-12-15"]);
       for (const [dt, text] of times) expect(text).toBe(dt);
-      const links = page.locator("article dl a");
-      const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-      expect(hrefs).toEqual(lang === "ko" ? [`/ko/attorneys`, `/ko/attorneys`] : [`/en/attorneys`]);
-      await expect(links.first()).toHaveText(lang === "ko" ? "김영애" : "Youngae Kim");
-      if (lang === "ko") await expect(links.nth(1)).toHaveText("공대우");
-      else await expect(page.locator("article dl")).not.toContainText("Daewoo Kong"); // no reviewer row on a translation
-      const res = await page.request.get(hrefs[0]!);
-      expect(res.status()).toBe(200);
+      expect(await page.locator("article dl a").count()).toBe(0);
+      const rows = await page.locator("article dl > div").evaluateAll((els) => els.map((e) => [e.querySelector("dt")?.textContent, e.querySelector("dd")?.textContent]));
+      expect(rows).toEqual(lang === "ko"
+        ? [["작성", "머스트 특허법률사무소"], ["광고책임변리사", "김영애"], ["최종 확인", "2026-12-10"], ["게시", "2026-12-01"], ["수정", "2026-12-15"]]
+        : [["Written by", "MUST Patent Law Firm"], ["Attorney responsible for this advertisement", "Youngae Kim"], ["Last verified", "2026-12-10"], ["Published", "2026-12-01"], ["Updated", "2026-12-15"]]);
+      const text = await page.locator("main").innerText();
+      for (const n of ["공대우", "Daewoo Kong", "검수자", "Reviewed by"]) expect(text, n).not.toContain(n);
+      // only the 광고책임변리사 is named, once (the Korean name on ko, the romanised one on en)
+      const ad = lang === "ko" ? "김영애" : "Youngae Kim";
+      expect(text.split(ad).length - 1).toBe(1);
+      expect(text).not.toContain(lang === "ko" ? "Youngae Kim" : "김영애");
       await page.locator("article dl").screenshot({ path: `${SHOT}/${lang}-byline.png` });
+      await page.locator("article dl").screenshot({ path: `C:/Users/hyenl/AppData/Local/Temp/claude/s/478441888941/scratchpad/adline/${lang}-byline-desktop.png` });
     });
 
     test(`${lang}: the header links to the guides, in the desktop nav and in the mobile menu`, async ({ page }) => {
@@ -566,7 +615,16 @@ test.describe("pass 2: print stylesheet", () => {
       await expect(page.locator("main section a[href='/contact']")).toHaveCount(0); // no CTA on a guide; if one is added it must be hidden
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("article dl")).toBeVisible();
+      // the 광고책임변리사 row prints (대한변리사회 변리사 광고에 관한 규정 제3조제2항)
+      const adRow = page.locator("article dl > div", { hasText: lang === "ko" ? "광고책임변리사" : "Attorney responsible for this advertisement" });
+      await expect(adRow).toBeVisible();
+      await expect(adRow.locator("dd")).toHaveText(lang === "ko" ? "김영애" : "Youngae Kim");
+      await expect(adRow.locator("dd")).toBeVisible();
+      await page.screenshot({ path: `C:/Users/hyenl/AppData/Local/Temp/claude/s/478441888941/scratchpad/adline/${lang}-print-top.png` });
       await expect(page.locator("article > p.text-ink-subtle").last()).toBeVisible(); // disclaimer
+      // the guide's own disclaimer prints at the top (under the byline) and at the end, not only in the hidden footer
+      await expect(page.locator('article [data-guide-disclaimer="top"]')).toBeVisible();
+      await expect(page.locator('article [data-guide-disclaimer="full"]')).toBeVisible();
       // the heading anchors are hidden
       const anchors = page.locator("article a[aria-label][href^='#']");
       expect(await anchors.count()).toBeGreaterThan(0);
@@ -587,7 +645,7 @@ test.describe("pass 2: print stylesheet", () => {
       const after = await ext.evaluate((e) => getComputedStyle(e, "::after").content);
       expect(after).toContain(href!);
       expect(await ext.evaluate((e) => getComputedStyle(e, "::after").overflowWrap)).toBe("anywhere");
-      const internal = page.locator("article dl a").first();
+      const internal = page.locator("article a[href^='/']").first();
       expect(await internal.evaluate((e) => getComputedStyle(e, "::after").content)).toMatch(/^(none|normal)$/);
       // tables: not clipped, rows kept together, header row repeats, tabular figures
       const wrap = page.locator("[role=region].table-scroll").first();

@@ -21,7 +21,8 @@ import { approvalCode, contentHash, shortHash } from "../../lib/content/canon.ts
 import { waivers } from "../../lib/content/rules.ts";
 import { markdownOptions } from "../../lib/content/markdown-options.ts";
 import { renderText } from "../../lib/content/render-text.ts";
-import type { Lang } from "../../lib/content/schema.ts";
+import { FIRM_AUTHOR, type Lang } from "../../lib/content/schema.ts";
+import { AD_RESPONSIBLE_ATTORNEY } from "../../lib/site.ts";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** A glossary rendering, or an em dash when the term has none for that language. */
@@ -45,11 +46,16 @@ export function buildPack(slug: string, lang: Lang, today: string): Pack {
   const gloss = loadGlossary();
   const hash = contentHash(entry, gloss.digest);
   const names = attorneyNames();
-  const who = (key?: string) => (key ? `${names[`${key}Name`] ?? "(이름 없음)"} 변리사 [${key}]` : "(미정)");
+  // Internal document: the reviewing attorney is named here. The public author credit is the firm
+  // (owner's decision), so `author: firm` reads 사무소(firm); the public 광고책임변리사 line is shown below.
+  const who = (key?: string) => (key === FIRM_AUTHOR ? "사무소(firm)" : key ? `${names[`${key}Name`] ?? "(이름 없음)"} 변리사 [${key}]` : "(미정)");
   const bodyHtml = renderToStaticMarkup(createElement(ReactMarkdown, { ...markdownOptions }, entry.body));
   const ws = waivers(entry.body);
   const dash = (s?: string) => (s ? esc(s) : "-");
   const code = approvalCode(hash);
+  // What every guide page shows publicly: the firm as author, and the 광고책임변리사 (site constant,
+  // 대한변리사회 변리사 광고에 관한 규정 제3조제2항). Not frontmatter, so not in the hash.
+  const adName = names[`${AD_RESPONSIBLE_ATTORNEY}Name`] ?? "(이름 없음)";
   // The optional fact fields (quote, retrievedOn) are hashed when present, so the attorney sees them:
   // two extra columns, only when at least one fact has one (packs of older files look as before).
   const meta = f.facts.some((x) => x.quote !== undefined || x.retrievedOn !== undefined);
@@ -87,6 +93,7 @@ export function buildPack(slug: string, lang: Lang, today: string): Pack {
 <h1>검수 요청: ${esc(f.title)}</h1>
 <p class="meta">파일 ${esc(entry.file)} (${lang}) · 상태 ${esc(f.status)} · 작성일 ${esc(today)} · 확인번호 <b>${code}</b></p>
 <div class="draft">초안입니다. 변리사 확인 전에는 사이트에 게시되지 않습니다.</div>
+<div class="box">공개 표시: 작성 = 사무소, 광고책임변리사 = ${esc(adName)} (사이트 공통 설정, 승인 해시에는 포함되지 않음)</div>
 
 <h2>0. 이 문서에서 부탁드리는 것</h2>
 <ol>
@@ -101,7 +108,7 @@ export function buildPack(slug: string, lang: Lang, today: string): Pack {
 <tr><th>제목</th><td>${esc(f.title)}</td></tr>
 <tr><th>설명</th><td>${esc(f.description)}</td></tr>
 <tr><th>작성자</th><td>${esc(who(f.author))}</td></tr>
-<tr><th>검수자</th><td>${esc(who(f.reviewedBy))}</td></tr>
+<tr><th>검수자(내부 기록, 공개되지 않음)</th><td>${esc(who(f.reviewedBy))}</td></tr>
 <tr><th>상태(status)</th><td>${esc(f.status)}</td></tr>
 <tr><th>최초 게시일(datePublished)</th><td>${dash(f.datePublished)}</td></tr>
 <tr><th>최종 수정일(dateModified)</th><td>${dash(f.dateModified)}</td></tr>
@@ -142,7 +149,7 @@ ${f.facts.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.claim)}</td><td class
  <tr><td>다른 변리사·사무소와의 비교나 비방이 없다</td><td class="cb">☐</td></tr>
  <tr><td>업무 결과에 대한 부당한 기대를 일으키지 않는다(보장, 반드시 등)</td><td class="cb">☐</td></tr>
  <tr><td>사례가 나오면 익명화되어 있고 결과를 보장하지 않는다는 문구가 있다</td><td class="cb">☐</td></tr>
- <tr><td>저자·검수자 표시가 사실과 같다</td><td class="cb">☐</td></tr>
+ <tr><td>작성자 표시(사무소), 광고책임변리사 표시(${esc(adName)})와 검수 변리사 기록이 사실과 같다</td><td class="cb">☐</td></tr>
 </table>
 <h3>광고 검사 예외(waiver) 목록</h3>
 <p class="meta">자동 검사는 보조 수단일 뿐이며, 판단은 위 체크리스트로 해 주세요. 아래 문장은 작성자가 자동 검사에서 예외로 표시한 것입니다.</p>
@@ -150,7 +157,7 @@ ${ws.length ? `<ul>${ws.map((w) => `<li>본문 ${w.line}행: ${esc(w.reason)} ($
 
 <h2>5. 변리사님께 묻는 질문</h2>
 <ol>
- <li>이 글의 <b>작성자·검수자</b>로 이름을 공개해도 되나요? (작성 ${esc(who(f.author))}, 검수 ${esc(who(f.reviewedBy))})</li>
+ <li>참고: 공개 페이지의 작성자 표시는 사무소 이름이고, 광고 규정(대한변리사회 변리사 광고에 관한 규정 제3조제2항)에 따라 광고책임변리사(${esc(adName)})의 이름이 모든 가이드 페이지에 표시됩니다. 검수 변리사(${esc(who(f.reviewedBy))})는 공개되지 않고 내부 승인 기록에만 남습니다.</li>
  <li>이 글은 공개 후 얼마 뒤에 다시 확인해야 하나요? (제안: 법령 개정이 잦으면 6개월, 아니면 1년${f.reviewDue ? `; 현재 ${esc(f.reviewDue)}` : ""})</li>
  <li>본문에 <b>빠진 중요한 예외나 주의사항</b>이 있나요?</li>
 </ol>
